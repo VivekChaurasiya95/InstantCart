@@ -16,10 +16,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@instantcart/shared-kernel": "workspace:*"
+    "@instantcart/shared-kernel": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0"
   },
   "devDependencies": {
     "typescript": "^5.7.2"
   }
 }
-

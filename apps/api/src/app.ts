@@ -1,5 +1,10 @@
 import Fastify, { FastifyInstance } from "fastify";
-import { LocalMockMapsAdapter, LocalMockPaymentAdapter } from "@instantcart/adapters";
+import {
+  LocalMockMapsAdapter,
+  LocalMockPaymentAdapter,
+  SimpleBearerOAuthProvider,
+  SwiggyMcpReadOnlyImporter
+} from "@instantcart/adapters";
 import { CartPricingService, FallbackPreference } from "@instantcart/cart-pricing";
 import { CatalogService } from "@instantcart/catalog";
 import { InMemoryIdempotencyStore, InMemoryInboxStore, InMemoryOutboxStore } from "@instantcart/db";
@@ -11,6 +16,7 @@ import { OrderCoreService, asMerchantOrderId, asParentOrderId } from "@instantca
 import { PaymentsLedgerService } from "@instantcart/payments-ledger";
 import { InMemoryPolicyService } from "@instantcart/policy-config";
 import { RatingsSupportService, SupportIssueType } from "@instantcart/ratings-support";
+import { RecoveryService, RecoveryStrategy } from "@instantcart/recovery";
 import {
   AssignmentId,
   CorrelationContext,
@@ -34,6 +40,7 @@ export interface AppServices {
   readonly kitchenOrchestration: KitchenOrchestrationService;
   readonly ratingsSupport: RatingsSupportService;
   readonly paymentsLedger: PaymentsLedgerService;
+  readonly recovery: RecoveryService;
 }
 
 export function buildApp(): FastifyInstance & { services: AppServices } {
@@ -55,6 +62,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   const kitchenOrchestration = new KitchenOrchestrationService(catalog, orderCore, mapsAdapter, policyService);
   const ratingsSupport = new RatingsSupportService(orderCore, catalog);
   const paymentsLedger = new PaymentsLedgerService(orderCore, dispatch, paymentAdapter);
+  const recovery = new RecoveryService(orderCore, dispatch, policyService);
 
   seedDemoData(identity, catalog, dispatch);
 
@@ -267,6 +275,75 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return { cart };
   });
 
+  // Dev-friendly payment capture for customer-web UPI/Card/Wallet checkout flow
+  app.post<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/pay-demo", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    const order = orderCore.getOrder(asParentOrderId(req.params.parentOrderId));
+    if (order.customerId !== user.id) {
+      throw new DomainError("FORBIDDEN", "Cannot pay for another customer's order", 403);
+    }
+    if (order.status !== "PAYMENT_PENDING") {
+      return { order };
+    }
+    const payload = {
+      eventId: `demo_pay_${order.id}_${Date.now()}`,
+      providerRef: order.paymentIntent.providerRef,
+      eventType: "payment.captured" as const
+    };
+    const rawBody = JSON.stringify(payload);
+    const sig = paymentAdapter.signWebhookPayload(rawBody);
+    const res = await orderCore.handlePaymentWebhook(rawBody, sig, payload);
+    return { order: res.order };
+  });
+
+  // Dev-friendly pipeline stepper to preview Instant Cart kitchen hold/release & multi-stop delivery
+  app.post<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/simulate-step", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const order = orderCore.getOrder(parentOrderId);
+    if (order.customerId !== user.id) {
+      throw new DomainError("FORBIDDEN", "Cannot simulate another customer's order", 403);
+    }
+
+    if (order.status === "CONFIRMED") {
+      for (const mo of order.merchantOrders) {
+        if (mo.status === "AWAITING_ACCEPTANCE") {
+          await orderCore.merchantAccept(parentOrderId, mo.id);
+        }
+      }
+      if (order.merchantOrders.length > 1) {
+        await kitchenOrchestration.computeSchedulesForOrder(parentOrderId);
+      }
+    } else if (order.status === "IN_FULFILLMENT") {
+      const readyToPrep = order.merchantOrders.filter((m) => m.status === "READY_TO_PREP");
+      const preparing = order.merchantOrders.filter((m) => m.status === "PREPARING");
+      if (readyToPrep.length > 0) {
+        for (const mo of readyToPrep) {
+          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "PREPARING");
+          kitchenOrchestration.onMerchantMilestone(parentOrderId, mo.id, "PREPARING");
+        }
+      } else if (preparing.length > 0) {
+        for (const mo of preparing) {
+          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "READY_FOR_PICKUP");
+        }
+      } else if (order.merchantOrders.every((m) => m.status === "READY_FOR_PICKUP")) {
+        const { assignment } = await dispatch.createPlanAndOffer(parentOrderId);
+        dispatch.acceptAssignment(assignment.id, assignment.riderId);
+        for (const mo of order.merchantOrders) {
+          await dispatch.confirmPickup(assignment.id, mo.id);
+        }
+      }
+    } else if (order.status === "OUT_FOR_DELIVERY") {
+      for (const mo of order.merchantOrders) {
+        if (mo.status === "PICKED_UP") {
+          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "COMPLETED");
+        }
+      }
+    }
+
+    return { order: orderCore.getOrder(parentOrderId), deliveryPlan: dispatch.getPlanForOrder(parentOrderId) };
+  });
+
   // Signed Payment Webhook
   app.post<{
     Body: { eventId: string; providerRef: string; eventType: "payment.captured" | "payment.failed" };
@@ -277,6 +354,16 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   });
 
   // Merchant Partner Endpoints
+  app.get("/v1/merchant/orders", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const orders = orderCore.listAllOrders().map((o) => ({
+      ...o,
+      schedules: kitchenOrchestration.getSchedulesForOrder(o.id)
+    }));
+    return { orders };
+  });
+
   app.post<{ Params: { parentOrderId: string; merchantOrderId: string } }>(
     "/v1/merchant/orders/:parentOrderId/:merchantOrderId/accept",
     async (req) => {
@@ -497,6 +584,122 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return { records: ratingsSupport.listAuditRecords() };
   });
 
+  // Sync real Swiggy restaurants & menus into our CatalogService via read-only Swiggy MCP
+  app.post<{
+    Body: { addressId: string; query: string; swiggyAccessToken?: string };
+  }>("/v1/ops/import-swiggy-mcp", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+
+    const importer = new SwiggyMcpReadOnlyImporter({
+      authProvider: req.body.swiggyAccessToken
+        ? new SimpleBearerOAuthProvider(req.body.swiggyAccessToken)
+        : undefined
+    });
+
+    const restaurants = await importer.searchRestaurants(req.body.addressId, req.body.query);
+    const importedMerchantIds: string[] = [];
+
+    for (const r of restaurants) {
+      const merchantId = asId<MerchantId>(r.externalId);
+      const menuItems = await importer.getRestaurantMenu(r.externalId);
+      catalog.registerMerchant(
+        {
+          id: merchantId,
+          ownerUserId: "merchant-user-1",
+          name: r.name,
+          slug: r.externalId,
+          city: r.city,
+          area: r.area,
+          address: `${r.area}, ${r.city}`,
+          lat: r.lat,
+          lng: r.lng,
+          cuisines: r.cuisines,
+          costForTwoMinor: r.costForTwoMinor,
+          isVegOnly: r.isVegOnly,
+          isOpen: true,
+          busyPrepBoostSec: 0,
+          baselinePrepSec: 900,
+          avgRating: r.avgRating,
+          totalRatingsString: "Swiggy Live"
+        },
+        menuItems.map((m) => ({
+          id: m.externalId,
+          merchantId,
+          categoryName: m.categoryName,
+          name: m.name,
+          description: m.description,
+          dietaryTag: m.dietaryTag,
+          basePriceMinor: m.priceMinor,
+          packagingMinor: 1500,
+          holdingPolicyClass: "STANDARD",
+          inStock: m.inStock,
+          isRecommended: true,
+          variants: [],
+          addonGroups: []
+        }))
+      );
+      importedMerchantIds.push(merchantId);
+    }
+
+    return { importedCount: importedMerchantIds.length, importedMerchantIds };
+  });
+
+  // Phase 4: Dynamic Recovery, Split Delivery, Customer Consent & Ops Override Workbench
+  app.post<{
+    Params: { parentOrderId: string };
+    Body: { delayedMerchantOrderId: string; additionalDelaySeconds: number };
+  }>("/v1/recovery/evaluate/:parentOrderId", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN", "MERCHANT"]);
+    const recoveryCase = await recovery.evaluateDelay({
+      parentOrderId: asParentOrderId(req.params.parentOrderId),
+      delayedMerchantOrderId: asMerchantOrderId(req.body.delayedMerchantOrderId),
+      additionalDelaySeconds: req.body.additionalDelaySeconds
+    });
+    return { recoveryCase };
+  });
+
+  app.post<{
+    Params: { caseId: string };
+    Body: { chosenStrategy: RecoveryStrategy; reason: string };
+  }>("/v1/recovery/cases/:caseId/override", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    return {
+      recoveryCase: recovery.overrideCase(
+        req.params.caseId,
+        user.id,
+        req.body.chosenStrategy,
+        req.body.reason
+      )
+    };
+  });
+
+  app.post<{ Params: { caseId: string } }>("/v1/recovery/cases/:caseId/execute-split", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    return recovery.executeSplitDelivery(req.params.caseId);
+  });
+
+  app.post<{
+    Params: { parentOrderId: string };
+    Body: { decision: "ACCEPT_SPLIT" | "CONTINUE_WAIT" | "CANCEL_ALL" };
+  }>("/v1/orders/:parentOrderId/consent", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    const order = orderCore.getOrder(asParentOrderId(req.params.parentOrderId));
+    if (order.customerId !== user.id) {
+      throw new DomainError("FORBIDDEN", "Cannot resolve consent for another customer's order", 403);
+    }
+    return { order: recovery.resolveCustomerConsent(order.id, req.body.decision) };
+  });
+
+  app.get("/v1/ops/recovery-cases", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    return { cases: recovery.listCases(), audits: recovery.listAudits() };
+  });
+
   // Ops Endpoints
   app.get("/v1/ops/orders", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
@@ -514,7 +717,8 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     dispatch,
     kitchenOrchestration,
     ratingsSupport,
-    paymentsLedger
+    paymentsLedger,
+    recovery
   };
   return Object.assign(app, { services });
 }

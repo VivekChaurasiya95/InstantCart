@@ -1,0 +1,39 @@
+{
+  "name": "@instantcart/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "tsx src/stdio.ts"
+  },
+  "dependencies": {
+    "@instantcart/adapters": "workspace:*",
+    "@instantcart/cart-pricing": "workspace:*",
+    "@instantcart/catalog": "workspace:*",
+    "@instantcart/db": "workspace:*",
+    "@instantcart/discovery": "workspace:*",
+    "@instantcart/dispatch-routing": "workspace:*",
+    "@instantcart/identity": "workspace:*",
+    "@instantcart/kitchen-orchestration": "workspace:*",
+    "@instantcart/order-core": "workspace:*",
+    "@instantcart/policy-config": "workspace:*",
+    "@instantcart/shared-kernel": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
+

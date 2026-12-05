@@ -22,6 +22,7 @@
     "@instantcart/payments-ledger": "workspace:*",
     "@instantcart/policy-config": "workspace:*",
     "@instantcart/ratings-support": "workspace:*",
+    "@instantcart/recovery": "workspace:*",
     "@instantcart/shared-kernel": "workspace:*",
     "fastify": "^5.2.0"
   },

@@ -6,6 +6,7 @@ import { MerchantId, RiderId, asId } from "@instantcart/shared-kernel";
 export const SEED_MERCHANT_1_ID = asId<MerchantId>("11111111-1111-1111-1111-111111111111");
 export const SEED_MERCHANT_2_ID = asId<MerchantId>("22222222-2222-2222-2222-222222222222");
 export const SEED_RIDER_1_ID = asId<RiderId>("99999999-9999-9999-9999-999999999999");
+export const SEED_RIDER_2_ID = asId<RiderId>("88888888-8888-8888-8888-888888888888");
 
 export function seedDemoData(
   identity: IdentityService,
@@ -154,6 +155,14 @@ export function seedDemoData(
     isOnline: true,
     lat: 12.934,
     lng: 77.622,
+    lastLocationAt: new Date().toISOString()
+  });
+  dispatch.registerRider({
+    id: SEED_RIDER_2_ID,
+    name: "Suresh Babu",
+    isOnline: true,
+    lat: 12.937,
+    lng: 77.621,
     lastLocationAt: new Date().toISOString()
   });
 }

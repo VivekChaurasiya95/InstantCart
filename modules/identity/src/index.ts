@@ -81,8 +81,9 @@ export class IdentityService {
   }
 
   issueToken(user: User): string {
-    const sig = createHmac("sha256", this.tokenSecret).update(user.id).digest("hex").slice(0, 16);
-    const token = `${user.id}.${sig}`;
+    const payloadB64 = Buffer.from(JSON.stringify(user), "utf8").toString("base64url");
+    const sig = createHmac("sha256", this.tokenSecret).update(payloadB64).digest("hex").slice(0, 16);
+    const token = `${payloadB64}.${sig}`;
     this.sessions.set(token, user);
     return token;
   }
@@ -92,11 +93,25 @@ export class IdentityService {
       throw new DomainError("UNAUTHORIZED", "Missing Bearer token", 401);
     }
     const token = authHeader.slice("Bearer ".length).trim();
-    const user = this.sessions.get(token);
-    if (!user) {
-      throw new DomainError("UNAUTHORIZED", "Invalid or expired session token", 401);
+    const cached = this.sessions.get(token);
+    if (cached) return cached;
+
+    const parts = token.split(".");
+    if (parts.length === 2) {
+      const [payloadB64, sig] = parts as [string, string];
+      const expectedSig = createHmac("sha256", this.tokenSecret)
+        .update(payloadB64)
+        .digest("hex")
+        .slice(0, 16);
+      if (sig === expectedSig) {
+        const user = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as User;
+        this.seedUser(user);
+        this.sessions.set(token, user);
+        return user;
+      }
     }
-    return user;
+
+    throw new DomainError("UNAUTHORIZED", "Invalid or expired session token", 401);
   }
 
   requireRole(user: User, allowed: readonly UserRole[]): void {

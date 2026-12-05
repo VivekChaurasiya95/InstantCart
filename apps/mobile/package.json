@@ -10,10 +10,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@instantcart/dls-tokens": "workspace:*"
+    "@instantcart/dls-tokens": "workspace:*",
+    "react": "^19.0.0"
   },
   "devDependencies": {
+    "@types/react": "^19.0.10",
     "typescript": "^5.7.2"
   }
 }
-

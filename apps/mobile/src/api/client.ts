@@ -49,7 +49,7 @@ export class InstantCartApiClient {
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
+      ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(this.token ? { Authorization: `Bearer ${this.token}` } : {})
     };
     const res = await fetch(`${this.baseUrl}${path}`, {
