@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/modify_order_layout"
+    android:background="@drawable/dls_ck_modify_order_bg"
+    android:paddingLeft="@dimen/dls_ck_dimen_12dp"
+    android:paddingTop="@dimen/dls_ck_dimen_10dp"
+    android:paddingRight="@dimen/dls_ck_dimen_12dp"
+    android:paddingBottom="@dimen/dls_ck_dimen_10dp"
+    android:layout_width="@dimen/dls_ck_dimen_0dp"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_12dp"
+    android:paddingVertical="@dimen/dls_ck_dimen_10dp">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:layout_gravity="start"
+        android:id="@+id/modify_order_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyleV2="body3_neutral_bold"/>
+    <in.swiggy.dls.componentkit.orderTracking.DlsCkCancelOrderProgressView
+        android:layout_gravity="end|center_vertical"
+        android:id="@+id/small_timer_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dls_ck_dimen_12dp"
+        app:dls_ck_activeBarCount="3"
+        app:dls_ck_activeBarDrawable="@drawable/dls_ck_track_cancel_progress_active"
+        app:dls_ck_barMargin="@dimen/dls_ck_dimen_2dp"
+        app:dls_ck_barWidth="@dimen/dls_ck_dimen_4dp"
+        app:dls_ck_inactiveBarDrawable="@drawable/dls_ck_track_cancel_progress_inactive"
+        app:dls_ck_maxBarCount="5"/>
+</FrameLayout>

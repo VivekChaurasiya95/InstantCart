@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/pathway_grid_layout_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <FrameLayout
+        android:id="@+id/pathwaySelectionIndicator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="@+id/pathway_horizontal_recycler_home"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+        <in.swiggy.android.mxn.views.CurvedPlateauView
+            android:id="@+id/curve"
+            android:tag="binding_1"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"/>
+    </FrameLayout>
+    <in.swiggy.android.commonsui.view.SwiggyCommonRecyclerView
+        android:id="@+id/pathway_horizontal_recycler_home"
+        android:tag="binding_2"
+        android:background="@color/transparent"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="ifContentScrolls"
+        android:translationX="@dimen/dimen_40dp"
+        android:importantForAccessibility="yes"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

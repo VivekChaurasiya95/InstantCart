@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:id="@+id/highlight_item_root"
+    android:paddingLeft="@dimen/dls_ck_dimen_8dp"
+    android:paddingTop="@dimen/dls_ck_dimen_2dp"
+    android:paddingRight="@dimen/dls_ck_dimen_8dp"
+    android:paddingBottom="@dimen/dls_ck_dimen_2dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_8dp"
+    android:paddingVertical="@dimen/dls_ck_dimen_2dp">
+    <com.google.android.material.imageview.ShapeableImageView
+        android:layout_gravity="center"
+        android:id="@+id/logo_image"
+        android:layout_width="@dimen/dls_ck_dimen_11dp"
+        android:layout_height="@dimen/dls_ck_dimen_11dp"
+        android:scaleType="centerCrop"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_3dp"
+        app:shapeAppearanceOverlay="@style/DlsCkShapeableImageViewAppearance.Corner.2dp"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/primary_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_0_2dp"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyleV2="body3_neutral_medium"/>
+</LinearLayout>

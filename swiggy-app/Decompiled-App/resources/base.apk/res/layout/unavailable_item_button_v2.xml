@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:layout_gravity="center"
+        android:id="@+id/unavailable_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/spacing_xx_small"
+        android:layout_marginRight="@dimen/spacing_xx_small"
+        android:text="@string/add_button_unavailable"
+        android:maxLines="2"
+        android:importantForAccessibility="no"
+        android:textAlignment="center"
+        android:layout_marginHorizontal="@dimen/spacing_xx_small"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyleV2="body3_neutral_medium"/>
+</merge>

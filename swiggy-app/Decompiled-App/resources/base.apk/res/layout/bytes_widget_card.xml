@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/bytes_widget_card_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:cardBackgroundColor="@android:color/black"
+    app:cardCornerRadius="@dimen/dimen_4dp"
+    app:cardElevation="0dp"
+    app:rippleColor="@android:color/transparent">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:foreground="@drawable/bytes_widget_card_background">
+        <FrameLayout
+            android:layout_gravity="center_horizontal"
+            android:id="@+id/video_player_view_container"
+            android:tag="binding_2"
+            android:visibility="visible"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <in.swiggy.dls.componentkit.reels.v2.BytesDetailOverlayLayout
+            android:tag="binding_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="24dp"
+    android:width="115dp"
+    android:viewportWidth="115"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@drawable/_bg_aip_price_pill__0_res_0x7f080014"
+        android:pathData="M0,16V8C0,4.23 0,2.34 1.17,1.17C2.34,0 4.23,0 8,0H107C110.77,0 112.66,0 113.83,1.17C115,2.34 115,4.23 115,8V16C115,19.77 115,21.66 113.83,22.83C112.66,24 110.77,24 107,24H8C4.23,24 2.34,24 1.17,22.83C0,21.66 0,19.77 0,16Z"/>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M8,0.5H107C108.9,0.5 110.27,0.5 111.32,0.64C112.36,0.78 113,1.05 113.47,1.53C113.95,2 114.22,2.64 114.36,3.68C114.5,4.73 114.5,6.1 114.5,8V16C114.5,17.9 114.5,19.27 114.36,20.32C114.22,21.36 113.95,22 113.47,22.47C113,22.95 112.36,23.22 111.32,23.36C110.27,23.5 108.9,23.5 107,23.5H8C6.1,23.5 4.73,23.5 3.68,23.36C2.64,23.22 2,22.95 1.53,22.47C1.05,22 0.78,21.36 0.64,20.32C0.5,19.27 0.5,17.9 0.5,16V8C0.5,6.1 0.5,4.73 0.64,3.68C0.78,2.64 1.05,2 1.53,1.53C2,1.05 2.64,0.78 3.68,0.64C4.46,0.54 5.43,0.51 6.67,0.5L8,0.5Z"
+        android:strokeColor="@drawable/_bg_aip_price_pill__1_res_0x7f080015"
+        android:strokeWidth="1"
+        android:strokeAlpha="0.05"/>
+</vector>

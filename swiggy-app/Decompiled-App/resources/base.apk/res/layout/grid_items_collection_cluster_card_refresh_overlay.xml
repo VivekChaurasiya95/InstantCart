@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/grid_items_collection_cluster_card_refresh_overlay_0"
+    android:focusable="true"
+    android:clickable="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <View
+        android:background="@drawable/cluster_card_refresh_glow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"/>
+    <LinearLayout
+        android:gravity="center_horizontal"
+        android:layout_gravity="center"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/items_collection_cluster_card_refresh_content_bottom_offset"
+        android:paddingStart="@dimen/im_ck_dimen_16dp"
+        android:paddingEnd="@dimen/im_ck_dimen_16dp">
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:tag="binding_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:indeterminate="false"
+            app:indicatorSize="@dimen/items_collection_cluster_card_refresh_spinner_size"
+            app:trackCornerRadius="@dimen/dimen_8dp"
+            app:trackThickness="@dimen/items_collection_cluster_card_refresh_track_thickness"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:gravity="center"
+            android:tag="binding_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/items_collection_cluster_card_refresh_text_top_margin"
+            android:textAlignment="center"
+            app:dlsTextStyleV2="subheading1_neutral_black"/>
+    </LinearLayout>
+</FrameLayout>

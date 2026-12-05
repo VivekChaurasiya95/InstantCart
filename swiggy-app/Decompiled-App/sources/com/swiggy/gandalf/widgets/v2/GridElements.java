@@ -1,0 +1,84 @@
+package com.swiggy.gandalf.widgets.v2;
+
+import com.squareup.wire.AnyMessage;
+import com.squareup.wire.FieldEncoding;
+import com.squareup.wire.Message;
+import com.squareup.wire.ProtoAdapter;
+import com.squareup.wire.Syntax;
+import com.squareup.wire.WireField;
+import java.util.ArrayList;
+import kotlin.Metadata;
+import kotlin.collections.CollectionsKt;
+import kotlin.jvm.internal.DefaultConstructorMarker;
+import kotlin.jvm.internal.Intrinsics;
+import okio.ByteString;
+import org.bouncycastle.crypto.params.SkeinParameters;
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes5.dex */
+@Metadata(d1 = {"\u0000\u001a\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0010\u0001\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0007\u0018\u00002\u000e\u0012\u0004\u0012\u00020\u0000\u0012\u0004\u0012\u00020\u00020\u0001B\u001d\u0012\n\b\u0002\u0010\u0004\u001a\u0004\u0018\u00010\u0003\u0012\b\b\u0002\u0010\u0006\u001a\u00020\u0005¢\u0006\u0004\b\u0007\u0010\bR\u001c\u0010\u0004\u001a\u0004\u0018\u00010\u00038\u0006X\u0087\u0004¢\u0006\f\n\u0004\b\u0004\u0010\t\u001a\u0004\b\n\u0010\u000b¨\u0006\f"}, d2 = {"Lcom/swiggy/gandalf/widgets/v2/GridElements;", "Lcom/squareup/wire/Message;", "", "Lcom/squareup/wire/AnyMessage;", "info_with_style", "Lokio/ByteString;", "unknownFields", "<init>", "(Lcom/squareup/wire/AnyMessage;Lokio/ByteString;)V", "Lcom/squareup/wire/AnyMessage;", "getInfo_with_style", "()Lcom/squareup/wire/AnyMessage;", "widgets"}, k = 1, mv = {2, 1, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public final class GridElements extends Message {
+
+    @NotNull
+    public static final ProtoAdapter<GridElements> ADAPTER = new m9(FieldEncoding.LENGTH_DELIMITED, kotlin.jvm.internal.q.a(GridElements.class), "type.googleapis.com/swiggy.gandalf.widgets.v2.GridElements", Syntax.PROTO_3, null, "swiggy/gandalf/widgets/v2/card.proto");
+    private static final long serialVersionUID = 0;
+
+    @WireField(adapter = "com.squareup.wire.AnyMessage#ADAPTER", jsonName = "infoWithStyle", label = WireField.Label.OMIT_IDENTITY, schemaIndex = 0, tag = 1)
+    private final AnyMessage info_with_style;
+
+    public /* synthetic */ GridElements(AnyMessage anyMessage, ByteString byteString, int i2, DefaultConstructorMarker defaultConstructorMarker) {
+        this((i2 & 1) != 0 ? null : anyMessage, (i2 & 2) != 0 ? ByteString.f88811d : byteString);
+    }
+
+    public final boolean equals(Object obj) {
+        if (obj == this) {
+            return true;
+        }
+        if (!(obj instanceof GridElements)) {
+            return false;
+        }
+        GridElements gridElements = (GridElements) obj;
+        return Intrinsics.e(unknownFields(), gridElements.unknownFields()) && Intrinsics.e(this.info_with_style, gridElements.info_with_style);
+    }
+
+    public final AnyMessage getInfo_with_style() {
+        return this.info_with_style;
+    }
+
+    public final int hashCode() {
+        int i2 = this.hashCode;
+        if (i2 != 0) {
+            return i2;
+        }
+        int iHashCode = unknownFields().hashCode() * 37;
+        AnyMessage anyMessage = this.info_with_style;
+        int iHashCode2 = iHashCode + (anyMessage != null ? anyMessage.hashCode() : 0);
+        this.hashCode = iHashCode2;
+        return iHashCode2;
+    }
+
+    @Override // com.squareup.wire.Message
+    public final /* synthetic */ Message.Builder newBuilder() {
+        throw new AssertionError("Builders are deprecated and only available in a javaInterop build; see https://square.github.io/wire/wire_compiler/#kotlin");
+    }
+
+    @Override // com.squareup.wire.Message
+    public final String toString() {
+        ArrayList arrayList = new ArrayList();
+        AnyMessage anyMessage = this.info_with_style;
+        if (anyMessage != null) {
+            arrayList.add("info_with_style=" + anyMessage);
+        }
+        return CollectionsKt.b0(arrayList, ", ", "GridElements{", "}", null, 56);
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public GridElements() {
+        this(null, 0 == true ? 1 : 0, 3, 0 == true ? 1 : 0);
+    }
+
+    public GridElements(AnyMessage anyMessage, @NotNull ByteString byteString) {
+        super(ADAPTER, byteString);
+        this.info_with_style = anyMessage;
+    }
+}

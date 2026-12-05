@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge>
+    <androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/chip_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_gravity="center_vertical"
+            android:id="@+id/prefix_icon"
+            android:visibility="gone"
+            android:layout_width="@dimen/im_ck_dimen_16dp"
+            android:layout_height="@dimen/im_ck_dimen_16dp"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="@dimen/im_ck_dimen_8dp"/>
+        <com.google.android.material.textview.MaterialTextView
+            android:textAppearance="@style/TextAppearance.GradientChip"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:layout_gravity="center_vertical"
+            android:id="@+id/label_text"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:minHeight="@dimen/im_ck_dimen_32dp"
+            android:maxLines="1"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_gravity="center_vertical"
+            android:id="@+id/suffix_icon"
+            android:visibility="gone"
+            android:layout_width="@dimen/im_ck_dimen_16dp"
+            android:layout_height="@dimen/im_ck_dimen_16dp"
+            android:importantForAccessibility="no"
+            android:layout_marginEnd="@dimen/im_ck_dimen_8dp"/>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</merge>

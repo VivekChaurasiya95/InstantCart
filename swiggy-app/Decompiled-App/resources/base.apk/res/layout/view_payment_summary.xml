@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:tag="layout/view_payment_summary_0"
+    android:padding="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/price"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/dimen_64dp"
+        android:text="@string/total"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="body3_neutral_medium"
+        app:layout_constraintRight_toLeftOf="@+id/amount"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/amount"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentRight="true"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="body3_neutral_medium"
+        app:layout_constraintRight_toRightOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

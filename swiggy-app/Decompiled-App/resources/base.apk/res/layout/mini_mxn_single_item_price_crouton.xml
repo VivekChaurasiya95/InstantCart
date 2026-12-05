@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/mini_mxn_single_item_price_crouton_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <View
+        android:id="@+id/divider"
+        android:background="?attr/colorBorderTertiary"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginLeft="@dimen/dimen_16dp"
+        android:layout_marginRight="@dimen/dimen_16dp"
+        android:layout_marginHorizontal="@dimen/dimen_16dp"/>
+    <include
+        android:id="@+id/item_details_strip"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/dimen_16dp"
+        android:layout_marginTop="@dimen/im_ck_dimen_18dp"
+        android:layout_marginRight="@dimen/dimen_16dp"
+        android:layout_marginHorizontal="@dimen/dimen_16dp"
+        layout="@layout/item_detail_strip"/>
+    <include
+        android:id="@+id/pdp_price_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/im_pdp_price_header_layout"/>
+</LinearLayout>

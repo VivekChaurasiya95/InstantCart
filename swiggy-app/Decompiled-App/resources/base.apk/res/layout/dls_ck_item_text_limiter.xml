@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.componentkit.util.ExpandCollapseDlsTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/expand_collapse_text_view"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/dls_ck_dimen_8dp"/>

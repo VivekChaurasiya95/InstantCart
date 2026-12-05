@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/riveContainer"
+    android:tag="layout/layout_referral_media_rive_content_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:gravity="center"
+        android:orientation="vertical"
+        android:id="@+id/riveLoader"
+        android:visibility="visible"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_ticket_printer"
+            android:contentDescription="@null"/>
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="@dimen/spacing_small"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:text="@string/toing_printer"
+            app:dlsTextColor="text_color_med_emphasis"
+            app:dlsTextStyleV2="body1_neutral_regular"/>
+    </LinearLayout>
+    <ImageView
+        android:id="@+id/riveFallbackImage"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:contentDescription="@string/referral_media_content_desc"/>
+</FrameLayout>

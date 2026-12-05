@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.cardcontainer.CardContainer xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/popup_card_container"
+    android:tag="layout/dls_ck_popup_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.recyclerview.widget.RecyclerView
+        android:scrollbarSize="@dimen/dls_ck_dimen_4dp"
+        android:scrollbarThumbVertical="@drawable/dls_ck_custom_scrollbar_thumb"
+        android:scrollbarTrackVertical="@android:color/transparent"
+        android:id="@+id/dropdown_recycler_view"
+        android:paddingLeft="@dimen/dls_ck_dimen_1dp"
+        android:paddingRight="@dimen/dls_ck_dimen_1dp"
+        android:scrollbars="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fadeScrollbars="true"
+        android:paddingHorizontal="@dimen/dls_ck_dimen_1dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
+</in.swiggy.android.dls.cardcontainer.CardContainer>

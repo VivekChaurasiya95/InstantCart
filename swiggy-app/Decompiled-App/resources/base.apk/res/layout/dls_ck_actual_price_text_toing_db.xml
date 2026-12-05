@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Toing"
+    android:id="@+id/horizontal_item_price_colored_container"
+    android:tag="layout/dls_ck_actual_price_text_toing_db_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:elevation="@dimen/dls_ck_dimen_0dp"
+    app:cardElevation="@dimen/dls_ck_dimen_0dp"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"
+    app:strokeWidth="@dimen/dls_ck_dimen_0dp">
+    <com.google.android.material.textview.MaterialTextView
+        android:textColor="?attr/specialPriceText"
+        android:gravity="center"
+        android:id="@+id/horizontal_item_price_colored"
+        android:tag="binding_1"
+        android:background="@drawable/dls_ck_bg_coloured_price_toing"
+        android:paddingLeft="@dimen/dls_ck_dimen_6dp"
+        android:paddingTop="@dimen/dls_ck_dimen_1dp"
+        android:paddingRight="@dimen/dls_ck_dimen_6dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_1dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_0.5dp"
+        android:paddingHorizontal="@dimen/dls_ck_dimen_6dp"
+        android:paddingVertical="@dimen/dls_ck_dimen_1dp"/>
+</com.google.android.material.card.MaterialCardView>

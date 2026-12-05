@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.cardcontainer.CardContainer xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/parent_container"
+    android:tag="layout/fragment_voucher_detail_dialog_0"
+    android:background="?attr/colorBackgroundPrimary"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.do_component_kit.vouchercard.ui.DetailHalfCardView
+        android:id="@+id/voucher_detail_half_card"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/fragment_voucher_card_shimmer"
+        android:tag="binding_2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/dimen_4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shimmer_base_alpha="1"
+        app:shimmer_direction="left_to_right"
+        app:shimmer_duration="2000"
+        app:shimmer_highlight_alpha="0.5"
+        app:shimmer_shape="linear">
+        <include
+            android:id="@+id/voucher_card_shimmer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            layout="@layout/voucher_card_shimmer"/>
+    </com.facebook.shimmer.ShimmerFrameLayout>
+    <include
+        android:id="@+id/dineout_error"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/dimen_12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/dineout_steal_deal_error_layout"/>
+</in.swiggy.android.dls.cardcontainer.CardContainer>

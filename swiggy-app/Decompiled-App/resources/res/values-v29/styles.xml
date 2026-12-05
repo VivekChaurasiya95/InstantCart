@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AddressV2TranslucentActivityTheme" parent="@style/Theme.Swiggy.Storefront.Light">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:statusBarColor">@color/white100</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="Base.Theme.SplashScreen" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowLayoutInDisplayCutoutMode">1</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+    <style name="Base.Theme.SplashScreen.Light" parent="@style/Base.Theme.SplashScreen">
+    </style>
+    <style name="DashTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="FullTranslucentActivityThemeDls" parent="@style/Theme.Swiggy.Storefront.Light">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <style name="LynxTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorControlActivated">@color/nasty_orange</item>
+        <item name="colorControlHighlight">@color/transparent</item>
+        <item name="colorControlNormal">@color/blackGrape10</item>
+        <item name="colorPrimary">@color/white</item>
+        <item name="colorPrimaryDark">@color/white</item>
+        <item name="md_color_button_text">@color/primary_common_color</item>
+        <item name="md_color_content">@color/blackGrape70</item>
+        <item name="md_color_title">@color/blackGrape100</item>
+        <item name="md_font_body">@font/gilroy_regular</item>
+        <item name="md_font_button">@font/gilroy_bold</item>
+        <item name="md_font_title">@font/gilroy_medium</item>
+        <item name="md_ripple_color">@color/orange70</item>
+        <item name="md_text_size_body">@dimen/dimen_14dp</item>
+        <item name="md_text_size_button">@dimen/dimen_14dp</item>
+        <item name="md_text_size_title">@dimen/dimen_16dp</item>
+    </style>
+    <style name="NavDrawerAppTheme" parent="@style/Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">@color/white100</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/white100</item>
+        <item name="android:navigationBarColor">@color/white100</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:navigationBarDividerColor">@color/blackGrape0</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorAccent">@color/accent_color</item>
+        <item name="colorControlActivated">@color/primary_common_color</item>
+        <item name="colorControlHighlight">@color/transparent</item>
+        <item name="colorControlNormal">@color/fifteen_percent_black</item>
+        <item name="colorPrimary">@color/primary_color</item>
+        <item name="colorPrimaryDark">@color/primary_color_dark</item>
+        <item name="drawerArrowStyle">@style/DrawerArrowStyle</item>
+        <item name="md_color_button_text">@color/primary_common_color</item>
+        <item name="md_color_content">@color/blackGrape70</item>
+        <item name="md_color_title">@color/blackGrape100</item>
+        <item name="md_font_body">@font/gilroy_regular</item>
+        <item name="md_font_button">@font/gilroy_bold</item>
+        <item name="md_font_title">@font/gilroy_medium</item>
+        <item name="md_ripple_color">@color/orange70</item>
+        <item name="md_text_size_body">@dimen/dimen_14dp</item>
+        <item name="md_text_size_button">@dimen/dimen_14dp</item>
+        <item name="md_text_size_title">@dimen/dimen_16dp</item>
+    </style>
+    <style name="SplashTheme" parent="@style/NavDrawerAppTheme">
+        <item name="android:windowBackground">@drawable/splash_image_layer</item>
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarDividerColor">@color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+    <style name="StorefrontLightActivityTheme" parent="@style/Theme.Swiggy.Storefront.Light">
+        <item name="android:windowBackground">@drawable/splash_image_layer</item>
+        <item name="android:autofilledHighlight">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorAccent">?attr/colorPrimary</item>
+    </style>
+    <style name="Theme.GuidedShoppingItemCollection" parent="@style/NavDrawerAppTheme">
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+    <style name="Theme.Swiggy.ComposeHost.Transparent" parent="@style/Theme.Swiggy.Storefront.Light">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentTransitions">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+</resources>

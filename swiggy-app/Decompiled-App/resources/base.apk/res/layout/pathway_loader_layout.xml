@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/pathway_loader_layout_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <in.swiggy.dls.componentkit.progresswheel.DlsCkProgressWheel
+        android:layout_gravity="center"
+        android:tag="binding_1"
+        android:layout_width="@dimen/dimen_60dp"
+        android:layout_height="@dimen/dimen_60dp"
+        android:elevation="@dimen/spacing_x_small"
+        app:dls_ck_matProg_barColor="?attr/colorPrimary"
+        app:dls_ck_matProg_barWidth="@dimen/spacing_xx_small"
+        app:dls_ck_matProg_circleRadius="@dimen/dimen_24dp"
+        app:dls_ck_matProg_progressIndeterminate="true"
+        app:dls_ck_matProg_rimColor="#02060c26"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

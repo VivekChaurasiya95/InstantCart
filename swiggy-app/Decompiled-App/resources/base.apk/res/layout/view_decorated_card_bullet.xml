@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:tag="layout/view_decorated_card_bullet_0"
+    android:padding="2dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:textAllCaps="false"
+    app:dlsTextColor="text_color_med_emphasis_inverse"
+    app:dlsTextStyleV2="over_line_neutral_medium"/>

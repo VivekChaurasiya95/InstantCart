@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/dls_ck_pay_modal_tooltip_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.cardcontainer.CardContainer
+        android:theme="@style/Theme.Swiggy.Storefront.Light"
+        android:id="@+id/root_card_container"
+        android:paddingTop="@dimen/spacing_small"
+        android:paddingBottom="@dimen/spacing_small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/spacing_small"
+        android:paddingEnd="@dimen/spacing_small">
+        <ImageView
+            android:id="@+id/tooltip_icon"
+            android:layout_width="@dimen/dls_ck_dimen_16dp"
+            android:layout_height="@dimen/dls_ck_dimen_16dp"
+            android:src="@drawable/dls_ck_offers_icon"
+            android:contentDescription="@string/app_name"
+            android:layout_marginEnd="@dimen/dimen_8dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:gravity="start"
+            android:id="@+id/tooltip_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dls_ck_dimen_8dp"
+            app:dlsTextColor="text_color_highest_emphasis_inverse"
+            app:dlsTextStyle="body3_regular"
+            app:layout_constraintStart_toEndOf="@+id/tooltip_icon"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </in.swiggy.android.dls.cardcontainer.CardContainer>
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_gravity="end"
+        android:id="@+id/tooltip_bottom_arrow"
+        android:layout_width="@dimen/dls_ck_dimen_16dp"
+        android:layout_height="@dimen/dimen_10dp"
+        android:layout_marginTop="-2dp"
+        android:src="@drawable/dls_ck_arrow_down"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+</LinearLayout>

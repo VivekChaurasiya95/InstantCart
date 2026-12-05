@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView
+        android:id="@+id/max_saver_background"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/im_ck_pass_price_small_background"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/max_saver_price"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textAlignment="textStart"
+        android:layout_marginStart="@dimen/im_ck_dimen_4dp"
+        app:dlsTextColor="item_pass_primary"
+        app:dlsTextStyleV2="body2_neutral_bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginStart="@dimen/im_ck_dimen_6dp"/>
+    <View
+        android:id="@+id/divider"
+        android:background="#1a015e16"
+        android:layout_width="@dimen/im_ck_dimen_0.5dp"
+        android:layout_height="@dimen/im_ck_dimen_12dp"
+        android:layout_marginStart="@dimen/im_ck_dimen_4dp"
+        app:layout_constraintBottom_toBottomOf="@+id/max_saver_price"
+        app:layout_constraintStart_toEndOf="@+id/max_saver_price"
+        app:layout_constraintTop_toTopOf="@+id/max_saver_price"/>
+    <TextView
+        android:textAppearance="@style/TextAppearance.Swiggy.PassPrice.TagLine.Top"
+        android:id="@+id/tag_line_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="PASS PRICE"
+        android:maxLines="1"
+        android:textAlignment="textStart"
+        android:layout_marginStart="@dimen/im_ck_dimen_4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/divider"
+        app:layout_constraintTop_toTopOf="@+id/max_saver_price"/>
+</merge>

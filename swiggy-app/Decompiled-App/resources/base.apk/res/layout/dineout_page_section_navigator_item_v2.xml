@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pagesection_item_container"
+    android:tag="layout/dineout_page_section_navigator_item_v2_0"
+    android:background="@android:color/transparent"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.do_component_kit.pagesection.ui.PageSectionNavigatorWidgetV2
+        android:id="@+id/nav_widget"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

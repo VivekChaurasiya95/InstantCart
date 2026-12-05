@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/sounds_exciting_state_text_bot_0"
+    android:paddingLeft="@dimen/dimen_16dp"
+    android:paddingRight="@dimen/dimen_16dp"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/dimen_0dp"
+    android:layout_marginTop="@dimen/dimen_24dp"
+    android:layout_marginBottom="@dimen/dimen_4dp"
+    android:paddingHorizontal="@dimen/dimen_16dp">
+    <in.swiggy.dls.common_component_kit.view.stackedimageview.StackedImagesView
+        android:id="@+id/source_image"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/animatedExcitingText"
+        android:tag="binding_2"
+        android:paddingBottom="@dimen/dimen_16dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_3dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="body1_neutral_medium"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/source_image"
+        app:layout_goneMarginTop="@dimen/dimen_0dp"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

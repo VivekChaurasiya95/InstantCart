@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<View xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/view1"
+    android:background="@drawable/shimmer_circle"
+    android:layout_width="@dimen/dimen_48dp"
+    android:layout_height="@dimen/dimen_48dp"
+    android:backgroundTint="?attr/colorBackgroundSecondaryAlpha"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"/>

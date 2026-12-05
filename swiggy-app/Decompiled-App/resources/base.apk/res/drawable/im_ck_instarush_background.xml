@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="22dp"
+    android:width="110dp"
+    android:viewportWidth="110"
+    android:viewportHeight="22">
+    <path
+        android:fillColor="@drawable/_im_ck_instarush_background__0_res_0x7f0800ca"
+        android:pathData="M0 11C0 4.92 4.92 0 11 0h99v22H11C4.92 22 0 17.08 0 11z"/>
+</vector>

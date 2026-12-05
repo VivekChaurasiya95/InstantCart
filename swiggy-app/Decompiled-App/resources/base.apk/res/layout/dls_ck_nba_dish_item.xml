@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:id="@+id/nba_dish_item"
+    android:tag="layout/dls_ck_nba_dish_item_0"
+    android:paddingTop="@dimen/spacing_x_small"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.componentkit.view.dietindicator.VegClassifierImageView
+        android:id="@+id/veg_classifier_icon"
+        android:layout_width="@dimen/dls_ck_dimen_12dp"
+        android:layout_height="@dimen/dls_ck_dimen_12dp"
+        android:importantForAccessibility="noHideDescendants"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/dish_item_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:layout_marginStart="@dimen/spacing_xx_small"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyle="body2_medium"/>
+</LinearLayout>

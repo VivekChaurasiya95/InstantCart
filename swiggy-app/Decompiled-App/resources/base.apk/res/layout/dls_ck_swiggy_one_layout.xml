@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/swiggy_one_iv_layout"
+    android:background="@drawable/dls_ck_circle_bg"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/swiggy_one_iv"
+        android:layout_width="@dimen/dls_ck_dimen_18dp"
+        android:layout_height="@dimen/dls_ck_dimen_18dp"
+        android:layout_margin="@dimen/spacing_xx_small"/>
+</FrameLayout>

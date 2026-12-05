@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageButton
+        android:id="@+id/btnPrevious"
+        android:background="@drawable/dls_ck_page_indicator_button_style"
+        android:padding="@dimen/spacing_medium"
+        android:layout_width="@dimen/dls_ck_dimen_44dp"
+        android:layout_height="@dimen/dls_ck_dimen_44dp"
+        android:layout_marginRight="@dimen/dls_ck_dimen_12dp"
+        android:src="@drawable/dls_ic_chevron_left_12dp"
+        android:contentDescription="@string/dls_ck_buy_deal_no_inventory_msg"
+        app:strokeWidth="@dimen/dls_ck_dimen_1dp"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:id="@+id/currentPageCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/dls_ck_dimen_10dp"
+        android:layout_marginStart="@dimen/dls_ck_dimen_8dp"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_black"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:id="@+id/totalPageCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:minWidth="@dimen/dls_ck_dimen_6dp"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_8dp"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_black"/>
+    <ImageButton
+        android:id="@+id/btnNext"
+        android:background="@drawable/dls_ck_page_indicator_button_style"
+        android:padding="@dimen/spacing_medium"
+        android:layout_width="@dimen/dls_ck_dimen_44dp"
+        android:layout_height="@dimen/dls_ck_dimen_44dp"
+        android:layout_marginLeft="@dimen/dls_ck_dimen_12dp"
+        android:src="@drawable/dls_ic_chevron_right_12dp"
+        android:contentDescription="@string/dls_ck_buy_deal_no_inventory_msg"
+        app:strokeWidth="@dimen/dls_ck_dimen_1dp"/>
+</merge>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/create_group_order_with_more_layout_0"
+    android:paddingTop="@dimen/dimen_8dp"
+    android:paddingBottom="@dimen/dimen_8dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/dimen_8dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:theme="@style/Theme.Swiggy.Storefront.Light"
+        android:id="@+id/group_order_invite"
+        android:tag="binding_1"
+        android:padding="@dimen/dimen_10dp"
+        android:layout_width="@dimen/dimen_35dp"
+        android:layout_height="@dimen/dimen_35dp"
+        android:src="@drawable/group_order_invite"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.icon.DlsIcon
+        android:gravity="center"
+        android:id="@+id/more_vertical_icon"
+        android:tag="binding_2"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:clickable="true"
+        android:layout_width="@dimen/dimen_16dp"
+        android:layout_height="@dimen/dimen_16dp"
+        android:contentDescription="More options"
+        android:layout_marginStart="@dimen/dimen_12dp"
+        app:dlsIcon="dls_kebab_20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/group_order_invite"
+        app:layout_constraintTop_toTopOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

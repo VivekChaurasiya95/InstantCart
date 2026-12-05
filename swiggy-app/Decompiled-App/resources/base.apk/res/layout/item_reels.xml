@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.componentkit.reels.ReelView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reels_view"
+    android:tag="layout/item_reels_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"/>

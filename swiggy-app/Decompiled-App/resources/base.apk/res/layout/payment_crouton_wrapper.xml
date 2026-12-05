@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/payment_crouton_wrapper_container"
+    android:tag="layout/payment_crouton_wrapper_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <ViewStub
+        android:layout_gravity="bottom"
+        android:id="@+id/payment_crouton_stub"
+        android:tag="binding_1"
+        android:layout="@layout/payment_crouton"
+        android:inflatedId="@+id/payment_crouton_stub"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_outlet_root_view"
+    android:tag="layout/item_phone_number_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/dimen_5dp"
+    app:cardBackgroundColor="?attr/colorBackgroundPrimary"
+    app:cardCornerRadius="@dimen/dimen_12dp"
+    app:cardElevation="@dimen/dimen_1dp">
+    <LinearLayout
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:id="@+id/item_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/phone_number"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/dls_ck_dimen_16dp"
+            android:layout_marginTop="@dimen/dls_ck_dimen_16dp"
+            android:layout_marginRight="@dimen/dls_ck_dimen_16dp"
+            android:layout_marginBottom="@dimen/dls_ck_dimen_16dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="@dimen/dls_ck_dimen_16dp"
+            android:layout_marginVertical="@dimen/dls_ck_dimen_16dp"
+            app:dlsTextColor="text_color_high_emphasis"
+            app:dlsTextStyle="body1_bold"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/dimen_22dp"
+            android:layout_height="@dimen/dimen_22dp"
+            android:tint="?attr/textColorHighEmphasis"
+            android:layout_marginEnd="@dimen/dimen_20dp"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

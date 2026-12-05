@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:tag="layout/layout_shopping_list_search_info_popup_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:cardBackgroundColor="@color/screen_bg_color"
+    app:cardCornerRadius="@dimen/im_ck_dimen_12dp"
+    app:cardElevation="0dp">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:padding="@dimen/dimen_16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:id="@+id/info"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsIcon="generic_info_16dp"
+            app:dlsIconTint="text_color_high_emphasis"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:id="@+id/close"
+            android:tag="binding_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsIcon="generic_close_12dp"
+            app:dlsIconTint="text_color_high_emphasis"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/tv"
+            android:layout_width="@dimen/im_ck_dimen_0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/dimen_12dp"
+            android:layout_marginRight="@dimen/dimen_12dp"
+            android:text="@string/shopping_list_search_popup_text"
+            android:layout_marginHorizontal="@dimen/dimen_12dp"
+            app:dlsTextColor="text_color_high_emphasis"
+            app:dlsTextStyleV2="over_line_neutral_regular"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/close"
+            app:layout_constraintStart_toEndOf="@+id/info"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.cardview.widget.CardView>

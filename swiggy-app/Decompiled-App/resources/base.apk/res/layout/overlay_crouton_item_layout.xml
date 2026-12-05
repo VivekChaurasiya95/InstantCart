@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/crouton_item_container"
+    android:tag="layout/overlay_crouton_item_layout_0"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <in.swiggy.dls.componentkit.basecrouton.ui.CroutonView
+        android:id="@+id/base_crouton"
+        android:tag="binding_1"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ViewStub
+        android:id="@+id/stub_crouton_dark"
+        android:tag="binding_2"
+        android:layout="@layout/overlay_crouton_dark_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</FrameLayout>

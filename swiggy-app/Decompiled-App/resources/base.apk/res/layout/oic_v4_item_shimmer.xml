@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <View
+        android:id="@+id/image"
+        android:background="@drawable/shimmer_bg_secondary_alpha_12dp"
+        android:layout_width="@dimen/dimen_100dp"
+        android:layout_height="@dimen/dimen_120dp"/>
+    <View
+        android:id="@+id/brand"
+        android:background="@drawable/shimmer_bg_secondary_alpha_4dp"
+        android:layout_width="@dimen/dimen_100dp"
+        android:layout_height="@dimen/dimen_32dp"
+        android:layout_marginTop="@dimen/margin_6dp"/>
+    <View
+        android:id="@+id/descriptionLine1"
+        android:background="@drawable/shimmer_bg_secondary_alpha_4dp"
+        android:layout_width="@dimen/dimen_72dp"
+        android:layout_height="@dimen/dimen_16dp"
+        android:layout_marginTop="@dimen/margin_6dp"/>
+    <View
+        android:id="@+id/descriptionLine2"
+        android:background="@drawable/shimmer_bg_secondary_alpha_4dp"
+        android:layout_width="@dimen/dimen_56dp"
+        android:layout_height="@dimen/dimen_14dp"
+        android:layout_marginTop="@dimen/margin_6dp"/>
+    <View
+        android:id="@+id/price"
+        android:background="@drawable/shimmer_bg_secondary_alpha_4dp"
+        android:layout_width="@dimen/dimen_72dp"
+        android:layout_height="@dimen/dimen_18dp"
+        android:layout_marginTop="@dimen/spacing_xxx_small"/>
+</androidx.appcompat.widget.LinearLayoutCompat>

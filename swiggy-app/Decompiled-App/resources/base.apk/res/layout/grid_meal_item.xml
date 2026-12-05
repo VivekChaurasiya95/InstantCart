@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.swiggy.android.dw.renderer.view.DynamicWidget xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:id="@+id/parent_container"
+    android:tag="layout/grid_meal_item_0"
+    android:layout_width="@dimen/dimen_0dp"
+    android:layout_height="@dimen/dimen_0dp"/>

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="aip_restaurants_closing_message">
+        <item quantity="one">%1$d restaurant will stop taking orders in</item>
+        <item quantity="other">%1$d restaurants will stop taking orders in</item>
+    </plurals>
+    <plurals name="bill_item_count">
+        <item quantity="one">%d Item</item>
+        <item quantity="other">%d Items</item>
+    </plurals>
+    <plurals name="cart_crouton_item">
+        <item quantity="one"> Item</item>
+        <item quantity="other"> Items</item>
+    </plurals>
+    <plurals name="cart_crouton_item_with_added">
+        <item quantity="one"> Item added</item>
+        <item quantity="other"> Items added</item>
+    </plurals>
+    <plurals name="cart_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="cart_item_text_with_rupee">
+        <item quantity="one">%d Item | ₹%s</item>
+        <item quantity="other">%d Items | ₹%s</item>
+    </plurals>
+    <plurals name="collection_item_quantity">
+        <item quantity="one">%d Item</item>
+        <item quantity="other">%d Items</item>
+    </plurals>
+    <plurals name="custom_order_item_count">
+        <item quantity="one">You requested %d item</item>
+        <item quantity="other">You requested %d items</item>
+    </plurals>
+    <plurals name="dineout_menu_search_result_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="dish_count_plural">
+        <item quantity="one">%d dish</item>
+        <item quantity="other">%d dishes</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_less_covers_msg">
+        <item quantity="one">Only %d seat available for the selected offer. Please select another slot or change number of guests.</item>
+        <item quantity="other">Only %d seats available for the selected offer. Please select another slot or change number of guests.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_max_cover_msg">
+        <item quantity="one">Maximum %d guest can be added in a single booking.</item>
+        <item quantity="other">Maximum %d guests can be added in a single booking.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_max_seats_msg">
+        <item quantity="one">Maximum %d seat can be added to complete your booking</item>
+        <item quantity="other">Maximum %d seats can be added to complete your booking</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_min_cover_msg">
+        <item quantity="one">Minimum %d guest required for booking. Please add more guests.</item>
+        <item quantity="other">Minimum %d guests required for booking. Please add more guests.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_min_seats_msg">
+        <item quantity="one">Minimum %d seat is required to be added to complete your booking</item>
+        <item quantity="other">Minimum %d seats is required to be added to complete your booking</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_no_slot_inventory_msg">
+        <item quantity="one">This slot only has %d seat available. Please select another time or change number of seats to book.</item>
+        <item quantity="other">This slot only has %d seats available. Please select another time or change number of seats to book.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_proceed_max_proceed_error">
+        <item quantity="one">Maximum %d seat can be booked together for this offer.</item>
+        <item quantity="other">Maximum %d seats can be booked together for this offer.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_proceed_min_proceed_error">
+        <item quantity="one">Selection of min %d guest is required to proceed.</item>
+        <item quantity="other">Selection of min %d guests is required to proceed.</item>
+    </plurals>
+    <plurals name="dls_ck_buy_deal_slot_group_disabled_msg">
+        <item quantity="one">This date only has %d seat available. Please select another date or change number of seats to book.</item>
+        <item quantity="other">This date only has %d seats available. Please select another date or change number of seats to book.</item>
+    </plurals>
+    <plurals name="dls_ck_combined_inv_guest_count_content_desc">
+        <item quantity="one">%1d guest</item>
+        <item quantity="other">%1d guests</item>
+    </plurals>
+    <plurals name="dls_ck_offers_count">
+        <item quantity="one">%d offer</item>
+        <item quantity="other">%d offers</item>
+    </plurals>
+    <plurals name="dls_ck_offers_count_v2">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
+    <plurals name="dls_ck_ticket_count">
+        <item quantity="one">%d ticket</item>
+        <item quantity="other">%d tickets</item>
+    </plurals>
+    <plurals name="document">
+        <item quantity="one">document</item>
+        <item quantity="other">documents</item>
+    </plurals>
+    <plurals name="document_capitalized">
+        <item quantity="one">Document</item>
+        <item quantity="other">Documents</item>
+    </plurals>
+    <plurals name="eta_mins_plural">
+        <item quantity="one"> min</item>
+        <item quantity="other"> mins</item>
+    </plurals>
+    <plurals name="events_count">
+        <item quantity="one">%1$s event</item>
+        <item quantity="other">%1$s events</item>
+    </plurals>
+    <plurals name="exo_controls_fastforward_by_amount_description">
+        <item quantity="one">Fast forward %d second</item>
+        <item quantity="other">Fast forward %d seconds</item>
+    </plurals>
+    <plurals name="exo_controls_rewind_by_amount_description">
+        <item quantity="one">Rewind %d second</item>
+        <item quantity="other">Rewind %d seconds</item>
+    </plurals>
+    <plurals name="guest_text">
+        <item quantity="one">%d Guest</item>
+        <item quantity="other">%d Guests</item>
+    </plurals>
+    <plurals name="itemCountPlural">
+        <item quantity="one">Item</item>
+        <item quantity="other">Items</item>
+    </plurals>
+    <plurals name="item_quantity">
+        <item quantity="one">%d Item</item>
+        <item quantity="other">%d Items</item>
+    </plurals>
+    <plurals name="menu_cart_crouton_item">
+        <item quantity="one">Item</item>
+        <item quantity="other">Items</item>
+    </plurals>
+    <plurals name="menu_cart_crouton_item_added">
+        <item quantity="one">Item added</item>
+        <item quantity="other">Items added</item>
+    </plurals>
+    <plurals name="menu_category_title">
+        <item quantity="one">%1$s • %2$d item</item>
+        <item quantity="other">%1$s • %2$d items</item>
+    </plurals>
+    <plurals name="menu_group_cart_items">
+        <item quantity="one">%1$d Item</item>
+        <item quantity="other">%1$d Items</item>
+    </plurals>
+    <plurals name="menu_reorder_view_more_dishes">
+        <item quantity="one">View %d more dish</item>
+        <item quantity="other">View %d more dishes</item>
+    </plurals>
+    <plurals name="mtrl_badge_content_description">
+        <item quantity="one">%d new notification</item>
+        <item quantity="other">%d new notifications</item>
+    </plurals>
+    <plurals name="num_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="num_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="oos_item_count">
+        <item quantity="one">%1$s sold out item</item>
+        <item quantity="other">%1$s sold out items</item>
+    </plurals>
+    <plurals name="options_text">
+        <item quantity="one">%1$d option</item>
+        <item quantity="other">%1$d options</item>
+    </plurals>
+    <plurals name="page_count">
+        <item quantity="one">%d Page</item>
+        <item quantity="other">%d Pages</item>
+    </plurals>
+    <plurals name="restaurant_count_plural">
+        <item quantity="one">%d restaurant</item>
+        <item quantity="other">%d restaurants</item>
+    </plurals>
+    <plurals name="reupload_unsuccessful_documents">
+        <item quantity="one">Re-upload failed document</item>
+        <item quantity="other">Re-upload failed documents</item>
+    </plurals>
+    <plurals name="uploading_document">
+        <item quantity="one">Uploading Document</item>
+        <item quantity="other">Uploading Documents</item>
+    </plurals>
+    <plurals name="validating_your_doc">
+        <item quantity="one">Validating Document</item>
+        <item quantity="other">Validating Documents</item>
+    </plurals>
+    <plurals name="view_more_dishes_plural">
+        <item quantity="one">View %d more dish</item>
+        <item quantity="other">View %d more dishes</item>
+    </plurals>
+    <plurals name="vouchers_count">
+        <item quantity="one">%d voucher</item>
+        <item quantity="other">%d vouchers</item>
+    </plurals>
+</resources>

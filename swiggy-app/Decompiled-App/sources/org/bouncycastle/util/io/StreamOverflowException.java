@@ -1,0 +1,7 @@
+package org.bouncycastle.util.io;
+
+import java.io.IOException;
+
+/* JADX INFO: loaded from: classes8.dex */
+public class StreamOverflowException extends IOException {
+}

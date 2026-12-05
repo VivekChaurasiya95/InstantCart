@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="3dp"
+    android:width="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="3">
+    <path
+        android:fillColor="@drawable/_im_grid_marker_divider__0_res_0x7f0800df"
+        android:pathData="M1.5,0L38.5,0A1.5,1.5 0,0 1,40 1.5L40,1.5A1.5,1.5 0,0 1,38.5 3L1.5,3A1.5,1.5 0,0 1,0 1.5L0,1.5A1.5,1.5 0,0 1,1.5 0z"/>
+</vector>

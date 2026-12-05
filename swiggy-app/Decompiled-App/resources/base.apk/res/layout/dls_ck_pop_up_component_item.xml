@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingLeft="@dimen/dimen_12dp"
+    android:paddingRight="@dimen/dimen_12dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/dimen_14dp"
+    android:paddingHorizontal="@dimen/dimen_12dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/lhs_action_icon"
+        android:layout_width="@dimen/dimen_20dp"
+        android:layout_height="@dimen/dimen_20dp"
+        android:src="@drawable/ai_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/action_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:layout_marginStart="@dimen/dimen_8dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="body3_neutral_medium"
+        app:layout_constraintBottom_toBottomOf="@+id/lhs_action_icon"
+        app:layout_constraintStart_toEndOf="@+id/lhs_action_icon"
+        app:layout_constraintTop_toTopOf="@+id/lhs_action_icon"/>
+    <View
+        android:id="@+id/divider_view"
+        android:background="@drawable/dls_ck_divider"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/dimen_1dp"
+        android:layout_marginTop="@dimen/dls_ck_dimen_14dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/action_text"
+        app:layout_constraintWidth_min="@dimen/dimen_112dp"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/filter_suggestions_card"
+    android:tag="layout/food_filter_suggestions_container_0"
+    android:background="@color/transparent"
+    android:visibility="gone"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:orientation="vertical"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:elevation="@dimen/dimen_2dp">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/filter_suggestions_recycler"
+            android:tag="binding_2"
+            android:clipToPadding="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:overScrollMode="never"
+            android:nestedScrollingEnabled="false"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/no_results_text"
+            android:tag="binding_3"
+            android:paddingLeft="@dimen/dimen_22dp"
+            android:paddingRight="@dimen/dimen_22dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No relevant matches found!"
+            android:paddingHorizontal="@dimen/dimen_22dp"
+            app:dlsTextColor="color_negative"
+            app:dlsTextStyleV2="body2_neutral_medium"/>
+    </LinearLayout>
+</FrameLayout>

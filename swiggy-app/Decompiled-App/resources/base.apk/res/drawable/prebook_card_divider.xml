@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="6dp"
+    android:width="316dp"
+    android:viewportWidth="316"
+    android:viewportHeight="6">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M144,3L-0,3"
+        android:strokeColor="@drawable/_prebook_card_divider__0_res_0x7f080106"
+        android:strokeWidth="0.6"
+        android:strokeAlpha="0.7"
+        android:fillAlpha="0.7"/>
+    <path
+        android:fillColor="#a77531"
+        android:pathData="M155,3L157.83,0L160.66,3L157.83,6L155,3Z"/>
+    <path
+        android:fillColor="#a77531"
+        android:pathData="M166,3C166,3.88 165.33,4.59 164.5,4.59C163.67,4.59 163,3.88 163,3C163,2.12 163.67,1.41 164.5,1.41C165.33,1.41 166,2.12 166,3Z"/>
+    <path
+        android:fillColor="#a77531"
+        android:pathData="M153,3C153,3.88 152.33,4.59 151.5,4.59C150.67,4.59 150,3.88 150,3C150,2.12 150.67,1.41 151.5,1.41C152.33,1.41 153,2.12 153,3Z"/>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M172,3H316"
+        android:strokeColor="@drawable/_prebook_card_divider__1_res_0x7f080107"
+        android:strokeWidth="0.6"
+        android:strokeAlpha="0.7"
+        android:fillAlpha="0.7"/>
+</vector>

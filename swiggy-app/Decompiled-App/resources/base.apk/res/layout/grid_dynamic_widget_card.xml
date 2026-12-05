@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/grid_dynamic_widget_card_0"
+    android:layout_width="@dimen/dimen_0dp"
+    android:layout_height="@dimen/dimen_0dp">
+    <com.swiggy.android.dw.renderer.view.DynamicWidget
+        android:theme="@style/Theme.Swiggy.Storefront.Light"
+        android:id="@+id/parent_container"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ImageButton
+        android:layout_gravity="center"
+        android:id="@+id/video_placeholder_play_button"
+        android:tag="binding_2"
+        android:background="@android:color/transparent"
+        android:padding="@dimen/dimen_0dp"
+        android:layout_width="@dimen/dimen_48dp"
+        android:layout_height="@dimen/dimen_48dp"
+        android:src="@drawable/ic_dynamic_creative_play_button"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/dynamic_creative_play_video"/>
+</FrameLayout>

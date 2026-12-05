@@ -1,0 +1,248 @@
+package com.google.android.exoplayer2.trackselection;
+
+import android.os.SystemClock;
+import com.google.android.exoplayer2.o0;
+import com.google.android.exoplayer2.source.l1;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.l0;
+import com.google.common.collect.s1;
+import com.newrelic.agent.android.instrumentation.LogInstrumentation;
+import java.util.ArrayList;
+import java.util.List;
+
+/* JADX INFO: loaded from: classes3.dex */
+public final class b extends c {
+
+    /* JADX INFO: renamed from: g, reason: collision with root package name */
+    public final com.google.android.exoplayer2.upstream.q f19233g;
+
+    /* JADX INFO: renamed from: h, reason: collision with root package name */
+    public final long f19234h;
+
+    /* JADX INFO: renamed from: i, reason: collision with root package name */
+    public final long f19235i;
+
+    /* JADX INFO: renamed from: j, reason: collision with root package name */
+    public final long f19236j;
+
+    /* JADX INFO: renamed from: k, reason: collision with root package name */
+    public final int f19237k;
+
+    /* JADX INFO: renamed from: l, reason: collision with root package name */
+    public final int f19238l;
+
+    /* JADX INFO: renamed from: m, reason: collision with root package name */
+    public final float f19239m;
+    public final float n;
+    public final ImmutableList o;
+    public final com.google.android.exoplayer2.util.t p;
+    public float q;
+    public int r;
+    public int s;
+    public long t;
+    public com.google.android.exoplayer2.source.chunk.k u;
+
+    public b(l1 l1Var, int[] iArr, com.google.android.exoplayer2.upstream.q qVar, long j2, long j3, long j4, ImmutableList immutableList) {
+        super(l1Var, iArr);
+        if (j4 < j2) {
+            LogInstrumentation.w("AdaptiveTrackSelection", "Adjusting minDurationToRetainAfterDiscardMs to be at least minDurationForQualityIncreaseMs");
+            j4 = j2;
+        }
+        this.f19233g = qVar;
+        this.f19234h = j2 * 1000;
+        this.f19235i = j3 * 1000;
+        this.f19236j = j4 * 1000;
+        this.f19237k = 1279;
+        this.f19238l = 719;
+        this.f19239m = 0.7f;
+        this.n = 0.75f;
+        this.o = ImmutableList.j(immutableList);
+        this.p = com.google.android.exoplayer2.util.t.f19753a;
+        this.q = 1.0f;
+        this.s = 0;
+        this.t = -9223372036854775807L;
+    }
+
+    public static void u(ArrayList arrayList, long[] jArr) {
+        long j2 = 0;
+        for (long j3 : jArr) {
+            j2 += j3;
+        }
+        for (int i2 = 0; i2 < arrayList.size(); i2++) {
+            l0 l0Var = (l0) arrayList.get(i2);
+            if (l0Var != null) {
+                l0Var.I(new a(j2, jArr[i2]));
+            }
+        }
+    }
+
+    public static long w(List list) {
+        if (!list.isEmpty()) {
+            com.google.android.exoplayer2.source.chunk.k kVar = (com.google.android.exoplayer2.source.chunk.k) s1.d(list);
+            long j2 = kVar.f18214g;
+            if (j2 != -9223372036854775807L) {
+                long j3 = kVar.f18215h;
+                if (j3 != -9223372036854775807L) {
+                    return j3 - j2;
+                }
+            }
+        }
+        return -9223372036854775807L;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.p
+    public final int a() {
+        return this.r;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.c, com.google.android.exoplayer2.trackselection.p
+    public final void disable() {
+        this.u = null;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.c, com.google.android.exoplayer2.trackselection.p
+    public final void g(float f2) {
+        this.q = f2;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.p
+    public final Object h() {
+        return null;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.c, com.google.android.exoplayer2.trackselection.p
+    public final void m() {
+        this.t = -9223372036854775807L;
+        this.u = null;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.c, com.google.android.exoplayer2.trackselection.p
+    public final int n(long j2, List list) {
+        int i2;
+        int i3;
+        this.p.getClass();
+        long jElapsedRealtime = SystemClock.elapsedRealtime();
+        long j3 = this.t;
+        if (j3 != -9223372036854775807L && jElapsedRealtime - j3 < 1000 && (list.isEmpty() || ((com.google.android.exoplayer2.source.chunk.k) s1.d(list)).equals(this.u))) {
+            return list.size();
+        }
+        this.t = jElapsedRealtime;
+        this.u = list.isEmpty() ? null : (com.google.android.exoplayer2.source.chunk.k) s1.d(list);
+        if (list.isEmpty()) {
+            return 0;
+        }
+        int size = list.size();
+        long jV = com.google.android.exoplayer2.util.x.v(((com.google.android.exoplayer2.source.chunk.k) list.get(size - 1)).f18214g - j2, this.q);
+        long j4 = this.f19236j;
+        if (jV >= j4) {
+            w(list);
+            o0 o0Var = this.f19242d[v(jElapsedRealtime)];
+            for (int i4 = 0; i4 < size; i4++) {
+                com.google.android.exoplayer2.source.chunk.k kVar = (com.google.android.exoplayer2.source.chunk.k) list.get(i4);
+                o0 o0Var2 = kVar.f18211d;
+                if (com.google.android.exoplayer2.util.x.v(kVar.f18214g - j2, this.q) >= j4 && o0Var2.f18085h < o0Var.f18085h && (i2 = o0Var2.r) != -1 && i2 <= this.f19238l && (i3 = o0Var2.q) != -1 && i3 <= this.f19237k && i2 < o0Var.r) {
+                    return i4;
+                }
+            }
+        }
+        return size;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.p
+    public final void p(long j2, long j3, long j4, List list, com.google.android.exoplayer2.source.chunk.l[] lVarArr) {
+        long jW;
+        this.p.getClass();
+        long jElapsedRealtime = SystemClock.elapsedRealtime();
+        int i2 = this.r;
+        if (i2 >= lVarArr.length || !lVarArr[i2].next()) {
+            int length = lVarArr.length;
+            int i3 = 0;
+            while (true) {
+                if (i3 >= length) {
+                    jW = w(list);
+                    break;
+                }
+                com.google.android.exoplayer2.source.chunk.l lVar = lVarArr[i3];
+                if (lVar.next()) {
+                    jW = lVar.l() - lVar.j();
+                    break;
+                }
+                i3++;
+            }
+        } else {
+            com.google.android.exoplayer2.source.chunk.l lVar2 = lVarArr[this.r];
+            jW = lVar2.l() - lVar2.j();
+        }
+        int i4 = this.s;
+        if (i4 == 0) {
+            this.s = 1;
+            this.r = v(jElapsedRealtime);
+            return;
+        }
+        int i5 = this.r;
+        int iO = list.isEmpty() ? -1 : o(((com.google.android.exoplayer2.source.chunk.k) s1.d(list)).f18211d);
+        if (iO != -1) {
+            i4 = ((com.google.android.exoplayer2.source.chunk.k) s1.d(list)).f18212e;
+            i5 = iO;
+        }
+        int iV = v(jElapsedRealtime);
+        if (!c(i5, jElapsedRealtime)) {
+            o0[] o0VarArr = this.f19242d;
+            o0 o0Var = o0VarArr[i5];
+            o0 o0Var2 = o0VarArr[iV];
+            long jMin = this.f19234h;
+            if (j4 != -9223372036854775807L) {
+                jMin = Math.min((long) ((jW != -9223372036854775807L ? j4 - jW : j4) * this.n), jMin);
+            }
+            int i6 = o0Var2.f18085h;
+            int i7 = o0Var.f18085h;
+            if ((i6 > i7 && j3 < jMin) || (i6 < i7 && j3 >= this.f19235i)) {
+                iV = i5;
+            }
+        }
+        if (iV != i5) {
+            i4 = 3;
+        }
+        this.s = i4;
+        this.r = iV;
+    }
+
+    @Override // com.google.android.exoplayer2.trackselection.p
+    public final int s() {
+        return this.s;
+    }
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public final int v(long j2) {
+        long j3;
+        com.google.android.exoplayer2.upstream.q qVar = this.f19233g;
+        synchronized (qVar) {
+            j3 = qVar.f19656l;
+        }
+        long j4 = (long) (j3 * this.f19239m);
+        this.f19233g.getClass();
+        long j5 = (long) (j4 / this.q);
+        if (!this.o.isEmpty()) {
+            int i2 = 1;
+            while (i2 < this.o.size() - 1 && ((a) this.o.get(i2)).f19232a < j5) {
+                i2++;
+            }
+            a aVar = (a) this.o.get(i2 - 1);
+            a aVar2 = (a) this.o.get(i2);
+            long j6 = aVar.f19232a;
+            float f2 = (j5 - j6) / (aVar2.f19232a - j6);
+            long j7 = aVar.b;
+            j5 = j7 + ((long) (f2 * (aVar2.b - j7)));
+        }
+        int i3 = 0;
+        for (int i4 = 0; i4 < this.b; i4++) {
+            if (j2 == Long.MIN_VALUE || !c(i4, j2)) {
+                if (this.f19242d[i4].f18085h <= j5) {
+                    return i4;
+                }
+                i3 = i4;
+            }
+        }
+        return i3;
+    }
+}

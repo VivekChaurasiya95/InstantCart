@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/item_pass_cluster_card_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:cardCornerRadius="@dimen/dls_ck_corner_radius_16dp"
+    app:cardElevation="@dimen/dls_ck_dimen_0dp">
+    <in.swiggy.android.widget.clustercard.itemwidget.ItemPassClusterCardComponent
+        android:theme="@style/Theme.Swiggy.Instamart.Light"
+        android:id="@+id/item_pass_cluster_card"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</com.google.android.material.card.MaterialCardView>

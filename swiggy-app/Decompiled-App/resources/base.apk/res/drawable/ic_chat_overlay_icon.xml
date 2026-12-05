@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="65dp"
+    android:width="50dp"
+    android:autoMirrored="true"
+    android:viewportWidth="50"
+    android:viewportHeight="65">
+    <path
+        android:fillColor="#282c3f"
+        android:pathData="M6.41 0h21.363a6.41 6.41 0 0 1 6.409 6.41v51.272a6.41 6.41 0 0 1-6.41 6.409H6.41A6.41 6.41 0 0 1 0 57.68V6.41A6.41 6.41 0 0 1 6.41 0z"
+        android:fillAlpha="0.7"/>
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M4.273 6.41H29.91a2.136 2.136 0 0 1 2.136 2.136v47a2.136 2.136 0 0 1-2.136 2.136H4.273a2.136 2.136 0 0 1-2.136-2.137v-47A2.136 2.136 0 0 1 4.273 6.41z"/>
+    <path
+        android:fillColor="@drawable/_ic_chat_overlay_icon__0_res_0x7f080080"
+        android:pathData="M32.045 52.34c8.85 0 16.023-7.173 16.023-16.022 0-8.849-7.173-16.023-16.023-16.023-8.849 0-16.022 7.174-16.022 16.023 0 8.85 7.173 16.023 16.022 16.023z"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="2.1364"/>
+    <path
+        android:pathData="M39.68 36.224c0-2.313 0-3.469-0.644-4.243-0.108-0.13-0.229-0.25-0.36-0.36-0.773-0.644-1.93-0.644-4.242-0.644h-4.62c-2.312 0-3.468 0-4.242 0.645-0.13 0.108-0.251 0.229-0.36 0.36-0.644 0.773-0.644 1.93-0.644 4.242 0 2.312 0 3.468 0.644 4.243 0.109 0.13 0.23 0.25 0.36 0.36 0.774 0.643 1.93 0.643 4.242 0.643h1.759c0.117 0 0.175 0 0.228 0.023 0.052 0.022 0.093 0.064 0.174 0.148l2.848 2.964c0.406 0.423 0.61 0.634 0.784 0.564 0.175-0.07 0.175-0.363 0.175-0.95v-2.394c0-0.07 0-0.106 0.006-0.135 0.023-0.107 0.106-0.19 0.213-0.213 0.03-0.007 0.064-0.007 0.135-0.007 0.706 0 1.059 0 1.351-0.063 1.066-0.232 1.898-1.064 2.13-2.13 0.064-0.293 0.064-0.645 0.064-1.351v-1.702z"
+        android:strokeColor="#ffffff"
+        android:strokeWidth="1.0682"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeAlpha="0.9"/>
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M28.05 37.801c0.769 0 1.392-0.623 1.392-1.393 0-0.769-0.623-1.392-1.392-1.392-0.77 0-1.393 0.623-1.393 1.392 0 0.77 0.624 1.393 1.393 1.393zm4.178 0c0.769 0 1.392-0.623 1.392-1.393 0-0.769-0.623-1.392-1.392-1.392-0.77 0-1.393 0.623-1.393 1.392 0 0.77 0.623 1.393 1.393 1.393zm4.178 0c0.77 0 1.393-0.623 1.393-1.393 0-0.769-0.623-1.392-1.393-1.392-0.769 0-1.392 0.623-1.392 1.392 0 0.77 0.623 1.393 1.392 1.393z"
+        android:fillAlpha="0.85"/>
+    <path
+        android:fillColor="@drawable/_ic_chat_overlay_icon__1_res_0x7f080081"
+        android:pathData="M17.091 26.705a4.273 4.273 0 1 1 8.545 0 4.273 4.273 0 1 1-8.545 0"/>
+</vector>

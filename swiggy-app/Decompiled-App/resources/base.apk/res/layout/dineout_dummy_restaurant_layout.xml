@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.view.VisibilityControlledShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shimmer_layout_root"
+    android:tag="layout/dineout_dummy_restaurant_layout_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="noHideDescendants">
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:orientation="vertical"
+        android:id="@+id/liner_layout_root"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:orientation="horizontal"
+            android:id="@+id/linear_layout_shimmer"
+            android:tag="binding_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="@dimen/dimen_14dp"/>
+        <include
+            android:id="@+id/collection_shimmer_layout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            layout="@layout/common_shimmer_dineout"/>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</in.swiggy.android.view.VisibilityControlledShimmerFrameLayout>

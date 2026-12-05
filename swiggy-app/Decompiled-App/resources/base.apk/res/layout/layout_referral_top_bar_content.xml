@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/layout_referral_top_bar_content_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:id="@+id/topBarContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:id="@+id/backButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsIcon="generic_nav_arrow_back_20dp"
+            app:dlsIconTint="text_color_high_emphasis"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:gravity="center"
+            android:id="@+id/titleText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:dlsTextColor="text_color_high_emphasis"
+            app:dlsTextStyleV2="body1_neutral_medium"/>
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:id="@+id/infoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsIcon="generic_info_20dp"
+            app:dlsIconTint="text_color_high_emphasis"/>
+    </LinearLayout>
+    <View
+        android:id="@+id/stickyDivider"
+        android:background="?attr/containerBorderTertiary"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"/>
+</LinearLayout>

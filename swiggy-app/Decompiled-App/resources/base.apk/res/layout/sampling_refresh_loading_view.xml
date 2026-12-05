@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.commonsui.view.RoundedFrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/sampling_refresh_loading_view_0"
+    android:focusable="true"
+    android:clickable="true"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/iv_sampling_loading_bg"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no"/>
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:padding="@dimen/dimen_24dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/iv_sampling_loading_center"
+            android:tag="binding_2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            app:layout_constraintBottom_toTopOf="@+id/tv_sampling_loading_text"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed"/>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:gravity="center"
+            android:id="@+id/tv_sampling_loading_text"
+            android:tag="binding_3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_12dp"
+            app:dlsTextColor="text_color_med_emphasis"
+            app:dlsTextStyleV2="body2_neutral_medium"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/iv_sampling_loading_center"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</in.swiggy.android.commonsui.view.RoundedFrameLayout>

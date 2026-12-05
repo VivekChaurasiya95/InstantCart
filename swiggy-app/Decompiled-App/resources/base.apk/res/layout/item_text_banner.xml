@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.componentkit.textbanner.TextBanner xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:id="@+id/text_banner"
+    android:tag="layout/item_text_banner_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"/>

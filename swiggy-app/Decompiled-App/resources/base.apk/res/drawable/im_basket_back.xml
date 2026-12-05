@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="64dp"
+    android:width="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="@drawable/_im_basket_back__0_res_0x7f0800c5"
+        android:pathData="M34.073,5.002C51.054,5.107 58.049,8.82 60.643,10.903C61.628,11.695 61.941,12.965 61.832,14.225L58.993,47.034C58.456,53.237 53.264,58 47.037,58H19.137C13.107,58 8.014,53.524 7.237,47.545L3.048,15.299C2.802,13.405 3.498,11.518 5.161,10.58C9.035,8.395 17.792,4.901 34.073,5.002ZM24.773,9C23.669,9 22.773,9.895 22.773,11H42.89C42.89,9.896 41.994,9 40.89,9H24.773Z"/>
+</vector>

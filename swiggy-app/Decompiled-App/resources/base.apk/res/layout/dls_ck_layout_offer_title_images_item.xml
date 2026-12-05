@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/offer_container"
+    android:tag="layout/dls_ck_layout_offer_title_images_item_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/offer_title_image"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dls_ck_dimen_16dp"
+        android:scaleType="fitCenter"
+        android:adjustViewBounds="true"
+        app:layout_constraintEnd_toStartOf="@+id/offer_title_text"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/offer_title_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:layout_marginStart="@dimen/dls_ck_dimen_2dp"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="caption_neutral_bold"
+        app:layout_constraintBottom_toBottomOf="@+id/offer_title_image"
+        app:layout_constraintStart_toEndOf="@+id/offer_title_image"
+        app:layout_constraintTop_toTopOf="@+id/offer_title_image"/>
+    <View
+        android:id="@+id/separator_widget"
+        android:background="?attr/dividerColor"
+        android:layout_width="@dimen/dls_ck_dimen_1dp"
+        android:layout_height="@dimen/dls_ck_spacing_10"
+        android:layout_marginLeft="@dimen/dls_ck_dimen_8dp"
+        android:layout_marginRight="@dimen/dls_ck_dimen_8dp"
+        android:layout_marginHorizontal="@dimen/dls_ck_dimen_8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/offer_title_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/offer_title_text"
+        app:layout_constraintTop_toTopOf="@+id/offer_title_text"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

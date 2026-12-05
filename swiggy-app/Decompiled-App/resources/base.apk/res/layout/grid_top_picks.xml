@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.widget.instamart.item.component.TopPicksComponent xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Instamart.Light"
+    android:id="@+id/top_picks_item"
+    android:tag="layout/grid_top_picks_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"/>

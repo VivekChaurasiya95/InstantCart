@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/dimen_4dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_gravity="center"
+        android:id="@+id/purchase_tnc_image"
+        android:visibility="gone"
+        android:layout_width="@dimen/dimen_12dp"
+        android:layout_height="@dimen/dimen_12dp"
+        android:layout_marginEnd="@dimen/dimen_8dp"
+        app:srcCompat="@drawable/tick"
+        app:tint="#9902060c"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:textSize="@dimen/dls_ck_dimen_14dp"
+        android:id="@+id/purchase_tnc_textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyle="body2_medium"/>
+</LinearLayout>

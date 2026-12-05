@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:ellipsize="end"
+    android:id="@+id/voucher_details_line_1"
+    android:tag="layout/item_offer_detail_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/dls_ck_dimen_6dp"
+    android:text="Pizza+Fries+Fries"
+    android:layout_marginStart="@dimen/spacing_medium"
+    android:layout_marginEnd="@dimen/spacing_medium"
+    app:dlsTextColor="text_color_highest_emphasis"
+    app:dlsTextStyle="body2_regular"
+    app:layout_constraintStart_toStartOf="@+id/ticket_background"
+    app:layout_constraintTop_toBottomOf="@+id/header_title"/>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.exoplayer2.ui.AspectRatioFrameLayout
+        android:id="@+id/frame"
+        android:tag="layout/bottom_media_sheet_0"
+        android:background="@color/transparent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="noHideDescendants"
+        app:resize_mode="fixed_width">
+        <in.swiggy.android.dls.imagecard.ImageCard
+            android:id="@+id/image"
+            android:tag="binding_1"
+            android:background="@color/transparent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no"
+            app:imageCardCornerRadius="@dimen/dimen_0dp"
+            app:imageCardElevation="@dimen/dimen_0dp"
+            app:imageCardPlaceholder="@color/transparent"/>
+        <in.swiggy.android.dls.DLSLottieAnimationView
+            android:id="@+id/lottie"
+            android:tag="binding_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"/>
+        <ImageButton
+            android:id="@+id/dismissButton"
+            android:tag="binding_3"
+            android:background="@color/transparent"
+            android:padding="@dimen/dimen_12dp"
+            android:layout_width="@dimen/dimen_48dp"
+            android:layout_height="@dimen/dimen_48dp"
+            android:layout_marginLeft="@dimen/dimen_4dp"
+            android:layout_marginTop="@dimen/dimen_12dp"
+            android:layout_marginRight="@dimen/dimen_4dp"
+            android:layout_marginBottom="@dimen/dimen_12dp"
+            android:importantForAccessibility="no"
+            android:layout_marginHorizontal="@dimen/dimen_4dp"
+            android:layout_marginVertical="@dimen/dimen_12dp"/>
+    </com.google.android.exoplayer2.ui.AspectRatioFrameLayout>
+</merge>

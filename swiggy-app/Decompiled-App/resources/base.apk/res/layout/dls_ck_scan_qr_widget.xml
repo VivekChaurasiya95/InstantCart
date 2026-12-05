@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/page_container"
+    android:tag="layout/dls_ck_scan_qr_widget_0"
+    android:background="@android:color/transparent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <FrameLayout
+        android:id="@+id/cameraPreviewContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <LinearLayout
+        android:gravity="center"
+        android:orientation="vertical"
+        android:id="@+id/camera_permission_denied_box"
+        android:background="@drawable/dls_ck_camera_shape"
+        android:visibility="gone"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:gravity="center"
+            android:id="@+id/permission_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/dls_ck_dimen_24dp"
+            android:layout_marginRight="@dimen/dls_ck_dimen_24dp"
+            android:maxLines="2"
+            android:layout_marginHorizontal="@dimen/dls_ck_dimen_24dp"
+            app:dlsTextColor="text_color_highest_emphasis_inverse"
+            app:dlsTextStyleV2="body1_neutral_medium"/>
+        <in.swiggy.android.dls.button.NormalButton
+            android:id="@+id/enable_camera_btn"
+            android:tag="binding_1"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/dls_ck_dimen_44dp"
+            android:layout_marginTop="@dimen/dls_ck_dimen_24dp"/>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

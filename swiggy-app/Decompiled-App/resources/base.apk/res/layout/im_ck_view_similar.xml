@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:id="@+id/view_similar_text"
+    android:background="@drawable/im_ck_view_similar_bg"
+    android:paddingLeft="4dp"
+    android:paddingTop="3dp"
+    android:paddingRight="5dp"
+    android:paddingBottom="4dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:maxLines="1"
+    app:dlsTextColor="color_primary"
+    app:dlsTextStyleV2="caption_neutral_medium"/>

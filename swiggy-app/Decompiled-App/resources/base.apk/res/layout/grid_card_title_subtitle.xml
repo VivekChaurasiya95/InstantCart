@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:id="@+id/titleSubtitleContainer"
+    android:tag="layout/grid_card_title_subtitle_0"
+    android:paddingLeft="@dimen/dls_ck_dimen_16dp"
+    android:paddingRight="@dimen/dls_ck_dimen_16dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_16dp">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:gravity="center"
+        android:id="@+id/title"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="2"
+        android:textAllCaps="true"
+        android:textAlignment="center"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="header_h2_bigger"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:gravity="center"
+        android:id="@+id/subtitle"
+        android:tag="binding_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:textAlignment="center"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_medium"/>
+</LinearLayout>

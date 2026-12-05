@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/dls_ck_guest_drop_down_list_item_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:id="@+id/text_guest_count"
+        android:paddingLeft="@dimen/dls_ck_dimen_16dp"
+        android:paddingTop="@dimen/dls_ck_dimen_12dp"
+        android:paddingRight="@dimen/dls_ck_dimen_16dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_12dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/dls_ck_dimen_16dp"
+        android:paddingVertical="@dimen/dls_ck_dimen_12dp"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="body3_neutral_bold"/>
+    <View
+        android:id="@+id/separator"
+        android:background="?attr/colorBorderSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"/>
+</LinearLayout>

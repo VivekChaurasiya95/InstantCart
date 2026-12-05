@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cl_message"
+    android:tag="layout/user_message_0"
+    android:paddingLeft="@dimen/dimen_16dp"
+    android:paddingRight="@dimen/dimen_16dp"
+    android:paddingBottom="8dp"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dimen_200dp"
+    android:paddingHorizontal="@dimen/dimen_16dp">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/tv_message"
+        android:tag="binding_1"
+        android:background="@drawable/bg_user_message"
+        android:padding="@dimen/dimen_16dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_24dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="body1_neutral_medium"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_max="256dp"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

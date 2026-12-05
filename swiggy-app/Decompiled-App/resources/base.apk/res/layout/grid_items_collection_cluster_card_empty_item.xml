@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:tag="layout/grid_items_collection_cluster_card_empty_item_0"
+    android:paddingLeft="@dimen/dimen_20dp"
+    android:paddingRight="@dimen/dimen_20dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dimen_20dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="@dimen/dimen_48dp"
+        android:layout_height="@dimen/dimen_48dp"
+        android:src="@drawable/img_empty_response"
+        android:importantForAccessibility="no"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_4dp"
+        android:text="@string/items_collection_tab_empty_title"
+        android:fontFamily="@font/gilroy_black"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="body1_neutral_black"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_4dp"
+        android:text="@string/items_collection_tab_empty_subtitle"
+        android:fontFamily="@font/gilroy_black"
+        app:dlsTextColor="text_color_low_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_regular"/>
+</LinearLayout>

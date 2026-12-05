@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:tag="layout/layout_im_pdp_obd_callout_0"
+    android:background="@drawable/rounded_cornor_with_gradient_bg"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dimen_52dp"
+    android:layout_marginLeft="@dimen/dimen_16dp"
+    android:layout_marginRight="@dimen/dimen_16dp"
+    android:paddingStart="@dimen/dimen_12dp"
+    android:layout_marginHorizontal="@dimen/dimen_16dp">
+    <LinearLayout
+        android:layout_gravity="start|center_vertical"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginEnd="@dimen/dimen_8dp">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:ellipsize="end"
+            android:id="@+id/obd_text"
+            android:tag="binding_1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            app:dlsTextStyleV2="body3_neutral_bold"/>
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:layout_gravity="center_vertical"
+            android:id="@+id/obd_chevron"
+            android:layout_width="@dimen/im_ck_dimen_12dp"
+            android:layout_height="@dimen/im_ck_dimen_12dp"
+            android:layout_marginEnd="@dimen/dimen_8dp"
+            app:dlsIcon="generic_chevron_right_12dp"
+            app:dlsIconTint="color_primary"/>
+    </LinearLayout>
+    <in.swiggy.android.view.SwiggyImageView
+        android:id="@+id/iv_theme_drop_home"
+        android:tag="binding_2"
+        android:layout_width="@dimen/dimen_70dp"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="OBD End Illustration"/>
+</LinearLayout>

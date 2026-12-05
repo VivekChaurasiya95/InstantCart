@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <objectAnimator
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:duration="1000"
+        android:startOffset="1500"
+        android:valueFrom="M 69.606 16.638 L 74.361 16.638 C 74.597 16.638 74.829 16.734 74.995 16.902 C 75.165 17.071 75.26 17.3 75.26 17.539 L 75.26 22.361 C 75.26 22.6 75.165 22.829 74.995 22.996 C 74.829 23.165 74.597 23.26 74.361 23.26 L 69.606 23.26 C 69.367 23.26 69.139 23.165 68.968 22.996 C 68.802 22.829 68.706 22.6 68.706 22.361 L 68.706 17.539 C 68.706 17.3 68.802 17.071 68.968 16.902 C 69.139 16.734 69.367 16.638 69.606 16.638 Z"
+        android:valueTo="M 97.647 16.476 L 102.402 16.476 C 102.638 16.476 102.87 16.572 103.036 16.74 C 103.206 16.909 103.301 17.138 103.301 17.377 L 103.301 22.199 C 103.301 22.438 103.206 22.667 103.036 22.834 C 102.87 23.003 102.638 23.098 102.402 23.098 L 97.647 23.098 C 97.408 23.098 97.18 23.003 97.009 22.834 C 96.843 22.667 96.747 22.438 96.747 22.199 L 96.747 17.377 C 96.747 17.138 96.843 16.909 97.009 16.74 C 97.18 16.572 97.408 16.476 97.647 16.476 Z"
+        android:valueType="pathType"
+        android:propertyName="pathData"/>
+    <objectAnimator
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:duration="500"
+        android:startOffset="1000"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType"
+        android:propertyName="fillAlpha"/>
+    <objectAnimator
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:duration="500"
+        android:startOffset="1000"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType"
+        android:propertyName="fillAlpha"/>
+    <objectAnimator
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:duration="1000"
+        android:startOffset="1500"
+        android:valueFrom="1"
+        android:valueTo="0"
+        android:valueType="floatType"
+        android:propertyName="fillAlpha"/>
+    <objectAnimator
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:duration="500"
+        android:startOffset="3500"
+        android:valueFrom="0"
+        android:valueTo="1"
+        android:valueType="floatType"
+        android:propertyName="fillAlpha"/>
+</set>

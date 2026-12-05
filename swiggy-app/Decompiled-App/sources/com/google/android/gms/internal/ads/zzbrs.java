@@ -1,0 +1,44 @@
+package com.google.android.gms.internal.ads;
+
+import android.os.RemoteException;
+import com.google.android.gms.ads.internal.util.client.e;
+import com.google.android.gms.ads.mediation.c;
+
+/* JADX INFO: loaded from: classes4.dex */
+final class zzbrs implements c {
+    final /* synthetic */ zzbre zza;
+    final /* synthetic */ zzbpr zzb;
+
+    public zzbrs(zzbrx zzbrxVar, zzbre zzbreVar, zzbpr zzbprVar) {
+        this.zza = zzbreVar;
+        this.zzb = zzbprVar;
+    }
+
+    @Override // com.google.android.gms.ads.mediation.c
+    public final void onFailure(com.google.android.gms.ads.a aVar) {
+        try {
+            this.zza.zzf(aVar.a());
+        } catch (RemoteException e2) {
+            e.d("", e2);
+        }
+    }
+
+    public final /* synthetic */ Object onSuccess(Object obj) {
+        if (obj != null) {
+            defpackage.e.c();
+            return null;
+        }
+        e.e("Adapter incorrectly returned a null ad. The onFailure() callback should be called if an adapter fails to load an ad.");
+        try {
+            this.zza.zze("Adapter returned null.");
+            return null;
+        } catch (RemoteException e2) {
+            e.d("", e2);
+            return null;
+        }
+    }
+
+    public final void onFailure(String str) {
+        onFailure(new com.google.android.gms.ads.a(0, str, "undefined", null));
+    }
+}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:id="@+id/layout_markers"
+    android:tag="layout/layout_dish_markers_0"
+    android:paddingTop="@dimen/dimen_14dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/dimen_16dp"
+    android:paddingEnd="@dimen/dimen_16dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/icon_marker"
+        android:tag="binding_1"
+        android:layout_width="@dimen/dimen_14dp"
+        android:layout_height="@dimen/dimen_14dp"
+        android:tint="@color/material_on_background_emphasis_high_type"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="@+id/text_marker"
+        app:layout_constraintEnd_toStartOf="@+id/text_marker"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/text_marker"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/text_marker"
+        android:tag="binding_2"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_8dp"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyle="body2_medium"
+        app:layout_constraintBottom_toTopOf="@+id/separator_marker"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/icon_marker"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <View
+        android:id="@+id/separator_marker"
+        android:background="@color/slateAlpha05"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_1dp"
+        android:layout_marginTop="@dimen/dimen_12dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/text_marker"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,40 @@
+package in.swiggy.android.overlay.data;
+
+import kotlin.Metadata;
+import org.bouncycastle.crypto.params.SkeinParameters;
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes.dex */
+@Metadata(d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0010\u0010\n\u0002\b\u001a\b\u0086\u0081\u0002\u0018\u00002\b\u0012\u0004\u0012\u00020\u00000\u0001B\t\b\u0002¢\u0006\u0004\b\u0002\u0010\u0003j\u0002\b\u0004j\u0002\b\u0005j\u0002\b\u0006j\u0002\b\u0007j\u0002\b\bj\u0002\b\tj\u0002\b\nj\u0002\b\u000bj\u0002\b\fj\u0002\b\rj\u0002\b\u000ej\u0002\b\u000fj\u0002\b\u0010j\u0002\b\u0011j\u0002\b\u0012j\u0002\b\u0013j\u0002\b\u0014j\u0002\b\u0015j\u0002\b\u0016j\u0002\b\u0017j\u0002\b\u0018j\u0002\b\u0019j\u0002\b\u001a¨\u0006\u001b"}, d2 = {"Lin/swiggy/android/overlay/data/OverlayType;", "", "<init>", "(Ljava/lang/String;I)V", "LOCATION_HALF_CARD", "LOCATION_HALF_CARD_V4", "MINIS_ONBOARDING_OVERLAY", "FLOATING_VIDEO_OVERLAY", "DYNAMIC_WIDGET_OVERLAY", "IN_APP_RATING_OVERLAY", "ORDER_FOR_OTHERS_OVERLAY", "CART_OVERLAY", "PAYMENT_OVERLAY", "REFUND_OVERLAY", "IN_APP_UPDATE_CROUTON_OVERLAY", "IN_APP_UPDATE_FORCE_OVERLAY", "BOTTOM_BAR_OVERLAY", "BOTTOM_MEDIA_SHEET", "ONBOARDING_OVERLAY", "MAGIC_CART_OVERLAY", "FAR_LOCATION_NUDGE_HALF_CARD", "DORMANT_ADDRESS_NUDGE", "SMART_ADDRESS_NUDGE", "TRACK_OVERLAY", "FEEDBACK_OVERLAY", "BAD_FOOD_OVERLAY", "INVALID", "overlay"}, k = 1, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public enum OverlayType {
+    LOCATION_HALF_CARD,
+    LOCATION_HALF_CARD_V4,
+    MINIS_ONBOARDING_OVERLAY,
+    FLOATING_VIDEO_OVERLAY,
+    DYNAMIC_WIDGET_OVERLAY,
+    IN_APP_RATING_OVERLAY,
+    ORDER_FOR_OTHERS_OVERLAY,
+    CART_OVERLAY,
+    PAYMENT_OVERLAY,
+    REFUND_OVERLAY,
+    IN_APP_UPDATE_CROUTON_OVERLAY,
+    IN_APP_UPDATE_FORCE_OVERLAY,
+    BOTTOM_BAR_OVERLAY,
+    BOTTOM_MEDIA_SHEET,
+    ONBOARDING_OVERLAY,
+    MAGIC_CART_OVERLAY,
+    FAR_LOCATION_NUDGE_HALF_CARD,
+    DORMANT_ADDRESS_NUDGE,
+    SMART_ADDRESS_NUDGE,
+    TRACK_OVERLAY,
+    FEEDBACK_OVERLAY,
+    BAD_FOOD_OVERLAY,
+    INVALID;
+
+    private static final /* synthetic */ kotlin.enums.a $ENTRIES = kotlin.enums.b.a(values());
+
+    @NotNull
+    public static kotlin.enums.a getEntries() {
+        return $ENTRIES;
+    }
+}

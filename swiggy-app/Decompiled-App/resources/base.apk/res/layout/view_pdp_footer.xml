@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_4dp"
+        android:layout_weight="1">
+        <in.swiggy.android.dls.textview.DlsStrikethroughTextView
+            android:id="@+id/original_price_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsTextColor="text_color_low_emphasis"
+            app:dlsTextStyleV2="body3_neutral_medium"/>
+        <in.swiggy.android.dish.pdp.views.FinalPriceView
+            android:id="@+id/final_price_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <in.swiggy.android.dls.addbutton.AddItemButtonV2
+            android:id="@+id/add_item_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+        <in.swiggy.android.dls.addbutton.UnavailableItemButton
+            android:id="@+id/unavailable_item_button"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:itemButtonSize="normal"/>
+    </FrameLayout>
+</merge>

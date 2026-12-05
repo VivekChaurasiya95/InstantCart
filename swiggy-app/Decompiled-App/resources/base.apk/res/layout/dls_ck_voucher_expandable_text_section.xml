@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/expandable_text_root"
+    android:background="@drawable/dls_ck_voucher_expandable_text_bg"
+    android:padding="@dimen/dls_ck_dimen_12dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <FrameLayout
+        android:id="@+id/expandable_text_body_container"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/expandable_text_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:dlsTextColor="text_color_med_emphasis"
+            app:dlsTextStyleV2="body3_neutral_regular"/>
+        <View
+            android:layout_gravity="bottom"
+            android:id="@+id/expandable_text_fade"
+            android:background="@drawable/dls_ck_voucher_expandable_text_fade"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dls_ck_dimen_32dp"/>
+    </FrameLayout>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/expandable_text_toggle"
+        android:paddingTop="@dimen/dls_ck_dimen_4dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_4dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dls_ck_dimen_4dp"
+        android:paddingVertical="@dimen/dls_ck_dimen_4dp"
+        app:dlsTextColor="color_primary"
+        app:dlsTextStyleV2="body3_neutral_medium"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/expandable_text_body_container"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

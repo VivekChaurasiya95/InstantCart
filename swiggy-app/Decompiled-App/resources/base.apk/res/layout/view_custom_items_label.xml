@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:tag="layout/view_custom_items_label_0"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="@string/custom_items_label"
+    android:lineSpacingExtra="2sp"
+    android:paddingHorizontal="16dp"
+    app:dlsTextColor="text_color_low_emphasis"
+    app:dlsTextStyleV2="over_line_neutral_medium"/>

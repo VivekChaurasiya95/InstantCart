@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/dls_ck_secondary_cta_pill_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="@dimen/dls_ck_dimen_104dp"
+    android:layout_height="@dimen/dls_ck_dimen_36dp">
+    <ImageView
+        android:id="@+id/secondary_cta_one"
+        android:layout_width="@dimen/dls_ck_dimen_28dp"
+        android:layout_height="@dimen/dls_ck_dimen_34dp"
+        android:layout_marginLeft="@dimen/dls_ck_dimen_8dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHorizontal_weight="40"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <View
+        android:id="@+id/separator_view"
+        android:background="@color/slateAlpha05"
+        android:layout_width="@dimen/dls_ck_dimen_1.5dp"
+        android:layout_height="@dimen/spacing_medium"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.4"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <ImageView
+        android:id="@+id/secondary_cta_two"
+        android:layout_width="@dimen/dls_ck_dimen_60dp"
+        android:layout_height="@dimen/dls_ck_dimen_36dp"
+        android:importantForAccessibility="no"
+        app:flow_horizontalBias="1"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="60"
+        app:layout_constraintTop_toTopOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

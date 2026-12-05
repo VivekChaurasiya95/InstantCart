@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:tag="layout/dls_ck_layout_tabbed_offer_page_v2_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <in.swiggy.dls.common_component_kit.view.dotIndicator.DotIndicator
+        android:layout_gravity="center"
+        android:id="@+id/dot_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dls_ck_dimen_10dp"
+        android:layout_marginBottom="@dimen/dls_ck_dimen_24dp"/>
+</LinearLayout>

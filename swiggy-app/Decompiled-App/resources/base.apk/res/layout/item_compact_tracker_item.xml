@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/item_compact_tracker_item_0"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/trackerItemTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="hero_neutral_bold"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/trackerItemSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        app:dlsTextColor="text_color_low_emphasis"
+        app:dlsTextStyleV2="body1_neutral_regular"/>
+</LinearLayout>

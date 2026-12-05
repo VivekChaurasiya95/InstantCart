@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Toing"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsStrikethroughTextView
+        android:id="@+id/strikethrough_price_toing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dls_ck_dimen_2dp"
+        app:dlsTextColor="text_color_low_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_medium"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/final_price_colored_toing"/>
+    <com.google.android.material.textview.MaterialTextView
+        android:textAppearance="?attr/textAppearanceBody3Bold"
+        android:textColor="?attr/specialPriceText"
+        android:gravity="center"
+        android:id="@+id/final_price_colored_toing"
+        android:background="@drawable/dls_ck_bg_coloured_price_toing"
+        android:paddingLeft="@dimen/dls_ck_dimen_6dp"
+        android:paddingTop="@dimen/dls_ck_dimen_1dp"
+        android:paddingRight="@dimen/dls_ck_dimen_6dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_1dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@{vm.finalPriceText}"
+        android:importantForAccessibility="no"
+        android:layout_marginStart="@dimen/dls_ck_dimen_4dp"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_0.5dp"
+        android:paddingHorizontal="@dimen/dls_ck_dimen_6dp"
+        android:paddingVertical="@dimen/dls_ck_dimen_1dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/strikethrough_price_toing"
+        app:layout_constraintTop_toTopOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

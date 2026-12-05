@@ -1,0 +1,55 @@
+package in.swiggy.android.commonapp;
+
+/* JADX INFO: loaded from: classes.dex */
+public abstract class f {
+    public static int action_bar_size = 2131165266;
+    public static int curve = 2131165442;
+    public static int dbb_main_cta_min_width = 2131165453;
+    public static int dbb_main_image_height = 2131165454;
+    public static int dbb_main_image_width = 2131165455;
+    public static int default_status_bar_height = 2131165474;
+    public static int dimen_0dp = 2131165529;
+    public static int dimen_10dp = 2131165539;
+    public static int dimen_174dp = 2131165605;
+    public static int dimen_190dp = 2131165618;
+    public static int dimen_1_5dp = 2131165627;
+    public static int dimen_1sp = 2131165630;
+    public static int dimen_24dp = 2131165662;
+    public static int dimen_272dp = 2131165675;
+    public static int dimen_2sp = 2131165692;
+    public static int dimen_306dp = 2131165696;
+    public static int dimen_32dp = 2131165707;
+    public static int dimen_37dp = 2131165719;
+    public static int dimen_40dp = 2131165726;
+    public static int dimen_420dp = 2131165729;
+    public static int dimen_44dp = 2131165732;
+    public static int dimen_45dp = 2131165734;
+    public static int dimen_460dp = 2131165735;
+    public static int dimen_59dp = 2131165755;
+    public static int dimen_65dp = 2131165762;
+    public static int dimen_75dp = 2131165772;
+    public static int dimen_85dp = 2131165782;
+    public static int dls_ck_dimen_16dp = 2131165924;
+    public static int dls_ck_dimen_40dp = 2131165967;
+    public static int dls_ck_dimen_8dp = 2131166003;
+    public static int ep_masthead_recently_browsed = 2131166190;
+    public static int ep_masthead_ymal = 2131166191;
+    public static int expiration_alert_cta_image_height = 2131166228;
+    public static int expiration_alert_cta_image_width = 2131166229;
+    public static int expiration_alert_image_height = 2131166230;
+    public static int expiration_alert_image_width = 2131166231;
+    public static int font_14sp = 2131166260;
+    public static int font_5sp = 2131166264;
+    public static int freebie_widget_image_height = 2131166305;
+    public static int freebie_widget_image_width = 2131166306;
+    public static int halfcard_top_padding = 2131166315;
+    public static int normal_button_corner_radius = 2131167006;
+    public static int surge_icon_height = 2131167144;
+    public static int surge_icon_width = 2131167145;
+    public static int text_14sp = 2131167158;
+    public static int text_16sp = 2131167159;
+    public static int toggle_fg_size = 2131167162;
+    public static int toggle_height = 2131167163;
+    public static int toggle_width = 2131167164;
+    public static int toolbar_elevation = 2131167165;
+}

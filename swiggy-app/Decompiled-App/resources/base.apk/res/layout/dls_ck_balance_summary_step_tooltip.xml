@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/dls_ck_balance_summary_step_tooltip_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_gravity="end"
+        android:id="@+id/tooltip_top_arrow"
+        android:layout_width="@dimen/dls_ck_dimen_16dp"
+        android:layout_height="@dimen/dimen_10dp"
+        android:layout_marginBottom="-2dp"
+        android:src="@drawable/dls_ck_arrow_down"
+        android:contentDescription="@null"
+        android:rotation="180"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_20dp"
+        android:elevation="@dimen/dimen_4dp"/>
+    <in.swiggy.android.dls.cardcontainer.CardContainer
+        android:id="@+id/root_card_container"
+        android:paddingTop="@dimen/dls_ck_dimen_12dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_12dp"
+        android:layout_width="@dimen/dimen_280dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/dls_ck_dimen_12dp"
+        android:paddingEnd="@dimen/dls_ck_dimen_12dp">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/tooltip_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@null"
+            android:layout_marginEnd="@dimen/dimen_12dp"
+            app:dlsTextColor="text_color_highest_emphasis_inverse"
+            app:dlsTextStyleV2="body3_neutral_medium"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@+id/tooltip_close"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/tooltip_close"
+            android:layout_width="@dimen/dls_ck_dimen_16dp"
+            android:layout_height="@dimen/dls_ck_dimen_16dp"
+            android:src="@drawable/ic_close_icon_explicit_signal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </in.swiggy.android.dls.cardcontainer.CardContainer>
+</LinearLayout>

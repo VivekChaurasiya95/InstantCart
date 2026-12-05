@@ -1,0 +1,46 @@
+package in.swiggy.android.accounts.components.ui.screen;
+
+import androidx.databinding.ObservableInt;
+import kotlin.Metadata;
+import kotlin.Unit;
+import kotlin.coroutines.intrinsics.CoroutineSingletons;
+import kotlin.coroutines.jvm.internal.SuspendLambda;
+import kotlin.jvm.functions.Function2;
+import kotlinx.coroutines.d0;
+
+/* JADX INFO: loaded from: classes3.dex */
+@kotlin.coroutines.jvm.internal.c(c = "in.swiggy.android.accounts.components.ui.screen.AccountScreenKt$AccountScreen$3$1", f = "AccountScreen.kt", l = {}, m = "invokeSuspend", v = 1)
+@Metadata(d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0010\u0002\n\u0002\b\u0002\u0010\u0002\u001a\u00020\u0001*\u00020\u0000H\n¢\u0006\u0004\b\u0002\u0010\u0003"}, d2 = {"Lkotlinx/coroutines/d0;", "", "<anonymous>", "(Lkotlinx/coroutines/d0;)V"}, k = 3, mv = {2, 2, 0})
+final class AccountScreenKt$AccountScreen$3$1 extends SuspendLambda implements Function2<d0, kotlin.coroutines.d<? super Unit>, Object> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public final /* synthetic */ androidx.compose.foundation.lazy.d0 f29482a;
+    public final /* synthetic */ ObservableInt b;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public AccountScreenKt$AccountScreen$3$1(androidx.compose.foundation.lazy.d0 d0Var, ObservableInt observableInt, kotlin.coroutines.d dVar) {
+        super(2, dVar);
+        this.f29482a = d0Var;
+        this.b = observableInt;
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final kotlin.coroutines.d create(Object obj, kotlin.coroutines.d dVar) {
+        return new AccountScreenKt$AccountScreen$3$1(this.f29482a, this.b, dVar);
+    }
+
+    @Override // kotlin.jvm.functions.Function2
+    public final Object invoke(Object obj, Object obj2) {
+        return ((AccountScreenKt$AccountScreen$3$1) create((d0) obj, (kotlin.coroutines.d) obj2)).invokeSuspend(Unit.f87273a);
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final Object invokeSuspend(Object obj) {
+        CoroutineSingletons coroutineSingletons = CoroutineSingletons.COROUTINE_SUSPENDED;
+        kotlin.l.b(obj);
+        boolean z = this.f29482a.f3759e.b() > 0;
+        ObservableInt observableInt = this.b;
+        observableInt.f(z ? 8 : observableInt.b);
+        return Unit.f87273a;
+    }
+}

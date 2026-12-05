@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.toing.componentkit.addButton.AddItemButtonV2ToingVariant
+        android:id="@+id/add_item_button_toing"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dls_ck_dimen_5dp"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_4dp"/>
+</FrameLayout>

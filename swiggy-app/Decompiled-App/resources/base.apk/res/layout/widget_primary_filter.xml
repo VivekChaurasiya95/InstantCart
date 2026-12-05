@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:id="@+id/root_primary_filters"
+    android:tag="layout/widget_primary_filter_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <include
+        android:id="@+id/top_separator"
+        layout="@layout/separator_config"/>
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/widget_subcontainer"
+        android:tag="binding_1"
+        android:paddingTop="@dimen/dimen_0dp"
+        android:paddingBottom="@dimen/dimen_0dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:animateLayoutChanges="true">
+        <ViewStub
+            android:id="@+id/list_subcontainer"
+            android:tag="binding_2"
+            android:layout="@layout/widget_primary_filters_containers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+        <ViewStub
+            android:id="@+id/shimmer_container"
+            android:tag="binding_3"
+            android:layout="@layout/shimmer_primary_facet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <include
+        android:id="@+id/bottom_separator"
+        layout="@layout/separator_config"/>
+</LinearLayout>

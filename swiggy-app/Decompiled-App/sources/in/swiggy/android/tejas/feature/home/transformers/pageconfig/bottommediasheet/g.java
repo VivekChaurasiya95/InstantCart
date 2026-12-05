@@ -1,0 +1,13 @@
+package in.swiggy.android.tejas.feature.home.transformers.pageconfig.bottommediasheet;
+
+import com.swiggy.gandalf.widgets.v2.OfferTimerTextInfo;
+
+/* JADX INFO: loaded from: classes7.dex */
+public final class g implements in.swiggy.android.tejas.commons.transformers.c {
+    @Override // in.swiggy.android.tejas.commons.transformers.c
+    public final Object transform(Object obj) {
+        OfferTimerTextInfo offerTimerTextInfo = (OfferTimerTextInfo) obj;
+        offerTimerTextInfo.getClass();
+        return new in.swiggy.android.tejas.feature.home.model.pageconfig.bottommediasheet.c(offerTimerTextInfo.getText(), offerTimerTextInfo.getText_color(), offerTimerTextInfo.getIcon());
+    }
+}

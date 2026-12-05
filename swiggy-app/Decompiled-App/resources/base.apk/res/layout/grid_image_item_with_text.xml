@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:tag="layout/grid_image_item_with_text_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <include
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        layout="@layout/grid_image_item"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:gravity="center"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsTextColor="text_color_med_emphasis"/>
+    <View
+        android:tag="binding_2"
+        android:background="@drawable/image_selector"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="@dimen/dimen_4dp"
+        android:layout_marginTop="@dimen/spacing_small"/>
+</androidx.appcompat.widget.LinearLayoutCompat>

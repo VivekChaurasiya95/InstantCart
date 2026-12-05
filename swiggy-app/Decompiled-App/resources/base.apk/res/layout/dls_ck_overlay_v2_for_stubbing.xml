@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.componentkit.overlay.v2.OverlayV2 xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_gravity="bottom"
+    android:id="@+id/overlay"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"/>

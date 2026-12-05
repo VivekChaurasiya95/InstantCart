@@ -1,0 +1,13 @@
+package org.apache.xml.security.c14n;
+
+import org.apache.xml.security.exceptions.XMLSecurityException;
+
+/* JADX INFO: loaded from: classes8.dex */
+public class InvalidCanonicalizerException extends XMLSecurityException {
+    public InvalidCanonicalizerException() {
+    }
+
+    public InvalidCanonicalizerException(String str, Object[] objArr) {
+        super(str, objArr);
+    }
+}

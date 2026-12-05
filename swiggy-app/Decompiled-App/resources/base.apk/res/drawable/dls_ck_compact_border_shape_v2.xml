@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners
+        android:topLeftRadius="@dimen/dls_ck_dimen_12dp"
+        android:topRightRadius="@dimen/dls_ck_dimen_12dp"
+        android:bottomLeftRadius="@dimen/dls_ck_dimen_12dp"
+        android:bottomRightRadius="@dimen/dls_ck_dimen_12dp"/>
+    <stroke
+        android:width="1dp"
+        android:color="?attr/colorBorderTertiary"/>
+</shape>

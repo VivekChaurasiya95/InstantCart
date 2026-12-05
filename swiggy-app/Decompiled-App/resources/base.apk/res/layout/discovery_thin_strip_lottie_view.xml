@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/discovery_thin_strip_lottie_view_0"
+    android:visibility="gone"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:translationZ="@dimen/dimen_1dp">
+    <in.swiggy.android.dls.DLSLottieAnimationView
+        android:id="@+id/thin_strip_lottie"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_0dp"
+        android:scaleType="centerCrop"
+        android:elevation="@dimen/dimen_2dp"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true"
+        app:lottie_speed="1"/>
+</FrameLayout>

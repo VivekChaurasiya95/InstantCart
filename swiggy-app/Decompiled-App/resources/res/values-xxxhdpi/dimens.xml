@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="dash_entry_card_subtitle">14dp</dimen>
+    <dimen name="dash_entry_image_background_radius">38dp</dimen>
+    <dimen name="dash_entry_image_background_size">76dp</dimen>
+    <dimen name="dash_entry_image_size">126dp</dimen>
+    <dimen name="dash_entry_shadow_scaleY">1</dimen>
+</resources>

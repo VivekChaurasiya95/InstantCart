@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.widget.instamart.item.component.YGTIV2Component xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Instamart.Light"
+    android:id="@+id/ygti_no_title_item"
+    android:tag="layout/grid_ygti_v2_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"/>

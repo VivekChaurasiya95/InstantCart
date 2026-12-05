@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/dimen_20dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <FrameLayout
+        android:id="@+id/fl_image_border_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_gravity="center"
+            android:id="@+id/iv_category_image"
+            android:layout_width="@dimen/dimen_46dp"
+            android:layout_height="@dimen/dimen_46dp"
+            android:layout_margin="@dimen/dimen_5dp"
+            android:scaleType="centerCrop"
+            android:contentDescription="@null"/>
+    </FrameLayout>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/tv_category_name"
+        android:paddingLeft="@dimen/dimen_4dp"
+        android:paddingRight="@dimen/dimen_4dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dls_ck_dimen_8dp"
+        android:maxLines="2"
+        android:textAlignment="center"
+        android:paddingHorizontal="@dimen/dimen_4dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="body3_neutral_bold"
+        app:layout_constraintEnd_toEndOf="@+id/fl_image_border_container"
+        app:layout_constraintStart_toStartOf="@+id/fl_image_border_container"
+        app:layout_constraintTop_toBottomOf="@+id/fl_image_border_container"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

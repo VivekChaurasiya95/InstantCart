@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SplashTheme" parent="@style/Theme.SplashScreen">
+        <item name="android:statusBarColor">@color/transparent</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarDividerColor">@color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="postSplashScreenTheme">@style/NavDrawerAppTheme</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/empty_icon</item>
+        <item name="windowSplashScreenBackground">@color/splash_layer_color</item>
+    </style>
+    <style name="StorefrontLightActivityTheme" parent="@style/Theme.Swiggy.Storefront.Light">
+        <item name="android:autofilledHighlight">@android:color/transparent</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="colorAccent">?attr/colorPrimary</item>
+        <item name="windowSplashScreenBackground">@color/white</item>
+    </style>
+    <style name="Theme.SplashScreen" parent="@style/Base.Theme.SplashScreen.DayNight">
+        <item name="android:windowSplashScreenBackground">?attr/windowSplashScreenBackground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">?attr/windowSplashScreenAnimatedIcon</item>
+        <item name="android:windowSplashScreenAnimationDuration">?attr/windowSplashScreenAnimationDuration</item>
+    </style>
+</resources>

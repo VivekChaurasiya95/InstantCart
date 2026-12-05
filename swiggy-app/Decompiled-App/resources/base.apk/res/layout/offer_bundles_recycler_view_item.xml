@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:id="@+id/items"
+    android:tag="layout/offer_bundles_recycler_view_item_0"
+    android:paddingBottom="@dimen/dimen_4dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="no">
+    <in.swiggy.android.dls.icon.DlsIcon
+        android:theme="@style/Theme.Swiggy.Storefront.Dark"
+        android:layout_gravity="center"
+        android:id="@+id/tick_icon"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsIcon="generic_tick_12dp"
+        app:dlsIconTint="text_color_high_emphasis"/>
+    <TextView
+        android:textAppearance="@style/TextAppearance.Swiggy.Body3.Medium"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:layout_gravity="center"
+        android:id="@+id/text"
+        android:tag="binding_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="2"
+        android:importantForAccessibility="no"
+        android:layout_marginStart="@dimen/dimen_4dp"/>
+</LinearLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:id="@+id/dineout_restaurant_collection_card"
+    android:tag="layout/dineout_restaurant_collection_card_item_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <include
+        android:id="@+id/card_header"
+        layout="@layout/dineout_restaurant_collection_header"/>
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/collection_item_container"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+</LinearLayout>

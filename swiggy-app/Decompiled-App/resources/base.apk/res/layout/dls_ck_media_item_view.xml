@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ViewStub
+        android:id="@+id/dls_image_view_stub"
+        android:layout="@layout/dls_ck_stub_view_image_media_item"
+        android:inflatedId="@+id/dls_image_view_stub_inflateId"
+        android:layout_width="@dimen/dls_ck_dimen_30dp"
+        android:layout_height="@dimen/dls_ck_dimen_30dp"/>
+    <ViewStub
+        android:id="@+id/dls_lottie_view_stub"
+        android:layout="@layout/dls_ck_stub_view_lottie_media_item"
+        android:inflatedId="@+id/dls_lottie_view_stub_inflateId"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_gravity="center"
+        android:id="@+id/iv_place"
+        android:layout_width="@dimen/dls_ck_dimen_20dp"
+        android:layout_height="@dimen/dls_ck_dimen_20dp"
+        android:scaleType="centerCrop"
+        android:importantForAccessibility="no"/>
+</FrameLayout>

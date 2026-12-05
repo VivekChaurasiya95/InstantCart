@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:tag="layout/primary_filter_image_item_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:importantForAccessibility="yes">
+    <FrameLayout
+        android:id="@+id/circle_bg"
+        android:tag="binding_1"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="@dimen/dimen_0dp">
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_gravity="center"
+            android:id="@+id/m_n_image_spec_id"
+            android:tag="binding_2"
+            android:layout_width="@dimen/dimen_0dp"
+            android:layout_height="@dimen/dimen_0dp"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no"/>
+        <View
+            android:tag="binding_3"
+            android:layout_width="@dimen/dimen_0dp"
+            android:layout_height="@dimen/dimen_0dp"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_gravity="right"
+            android:tag="binding_4"
+            android:layout_width="@dimen/dimen_0dp"
+            android:layout_height="@dimen/dimen_0dp"
+            android:src="@drawable/ic_close_icon"/>
+    </FrameLayout>
+    <in.swiggy.android.dls.textview.SpannableTextView
+        android:ellipsize="end"
+        android:gravity="top|center_horizontal"
+        android:id="@+id/m_n_text_spec_id"
+        android:tag="binding_5"
+        android:paddingTop="@dimen/dimen_4dp"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="@dimen/dimen_0dp"
+        android:importantForAccessibility="no"
+        android:breakStrategy="simple"
+        app:dlsTextStyleV2="body2_neutral_bold"/>
+</androidx.appcompat.widget.LinearLayoutCompat>

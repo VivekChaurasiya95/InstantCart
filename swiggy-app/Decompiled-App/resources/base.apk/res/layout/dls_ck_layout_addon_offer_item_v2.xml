@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:orientation="vertical">
+    <ImageView
+        android:id="@+id/offer_image"
+        android:layout_width="@dimen/dimen_36dp"
+        android:layout_height="@dimen/dimen_36dp"
+        android:contentDescription="@string/app_name"
+        android:layout_marginStart="@dimen/dimen_4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/offer_title"
+        android:paddingTop="@dimen/dls_ck_dimen_2dp"
+        android:layout_width="@dimen/dls_ck_dimen_0dp"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:includeFontPadding="false"
+        android:layout_marginStart="@dimen/dls_ck_dimen_7dp"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="body2_neutral_medium"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/offer_image"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/offer_description"
+        android:layout_width="@dimen/dls_ck_dimen_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_4dp"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyleV2="body3_neutral_regular"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/offer_title"
+        app:layout_constraintTop_toBottomOf="@+id/offer_title"/>
+</merge>

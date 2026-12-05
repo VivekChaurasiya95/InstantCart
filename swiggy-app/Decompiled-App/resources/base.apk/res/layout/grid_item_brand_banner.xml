@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/imgBrandBanner"
+    android:tag="layout/grid_item_brand_banner_0"
+    android:layout_width="@dimen/dimen_0dp"
+    android:layout_height="@dimen/dimen_0dp"/>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/requestLL"
+    android:tag="layout/dls_ck_dm_top_toolbar_0"
+    android:background="@drawable/dls_ck_dm_blur_rounded_bg"
+    android:paddingLeft="@dimen/dls_ck_dimen_12dp"
+    android:paddingTop="@dimen/dls_ck_dimen_6dp"
+    android:paddingRight="@dimen/dls_ck_dimen_12dp"
+    android:paddingBottom="@dimen/dls_ck_dimen_6dp"
+    android:focusable="true"
+    android:clickable="true"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_12dp"
+    android:paddingVertical="@dimen/dls_ck_dimen_6dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/request_icon"
+        android:layout_width="@dimen/dimen_20dp"
+        android:layout_height="@dimen/dimen_20dp"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/requestTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:singleLine="true"
+        android:layout_marginStart="@dimen/dimen_4dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="body2_neutral_bold"/>
+</LinearLayout>

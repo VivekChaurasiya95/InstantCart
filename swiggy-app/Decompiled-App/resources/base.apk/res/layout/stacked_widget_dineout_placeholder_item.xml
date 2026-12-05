@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:tag="layout/stacked_widget_dineout_placeholder_item_0"
+    android:layout_width="@dimen/dimen_160dp"
+    android:layout_height="@dimen/dimen_174dp">
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <View
+            android:background="@drawable/dineout_stacked_widget_shimmer_image"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dls_ck_dimen_108dp"/>
+        <View
+            android:background="@drawable/dineout_stacked_widget_shimmer_text"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dimen_34dp"
+            android:layout_marginTop="@dimen/dls_ck_dimen_8dp"/>
+        <View
+            android:background="@drawable/dineout_stacked_widget_shimmer_text"
+            android:layout_width="@dimen/dimen_100dp"
+            android:layout_height="@dimen/dimen_16dp"
+            android:layout_marginTop="@dimen/dls_ck_dimen_8dp"/>
+    </LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

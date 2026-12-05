@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="108dp"
+    android:width="116dp"
+    android:viewportWidth="116"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@drawable/_dls_ck_dish_first_revamped_shadow_toing__0_res_0x7f08002b"
+        android:pathData="M0,108l116,-0l0,-108l-116,-0z"/>
+</vector>

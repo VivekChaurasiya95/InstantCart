@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.DLSLottieAnimationView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/web_loader_lottie"
+    android:tag="layout/view_deeplink_loader_lottie_0"
+    android:background="?attr/colorBackgroundPrimary"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dimen_300dp"
+    android:layout_marginLeft="@dimen/dimen_30dp"
+    android:layout_marginRight="@dimen/dimen_30dp"
+    android:scaleType="fitCenter"
+    android:contentDescription="@string/loading"
+    android:layout_marginHorizontal="@dimen/dimen_30dp"
+    app:lottie_autoPlay="true"
+    app:lottie_repeatMode="restart"
+    app:lottie_speed="1"/>

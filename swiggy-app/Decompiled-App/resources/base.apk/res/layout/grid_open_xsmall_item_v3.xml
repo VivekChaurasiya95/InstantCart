@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.widget.instamart.item.component.OpenXSmallItemV3Component xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Instamart.Light"
+    android:id="@+id/open_item_v3"
+    android:tag="layout/grid_open_xsmall_item_v3_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toTopOf="parent"/>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/toast_text"
+    android:tag="layout/dls_ck_custom_toast_0"
+    android:background="@drawable/dls_ck_shape_toast"
+    android:paddingLeft="@dimen/dls_ck_dimen_16dp"
+    android:paddingTop="@dimen/dls_ck_dimen_14dp"
+    android:paddingRight="@dimen/dls_ck_dimen_16dp"
+    android:paddingBottom="@dimen/dls_ck_dimen_12dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/dls_ck_dimen_12dp"
+    android:layout_marginBottom="@dimen/dls_ck_dimen_12dp"
+    android:layout_marginVertical="@dimen/dls_ck_dimen_12dp"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_16dp"
+    app:dlsTextColor="text_color_highest_emphasis_inverse"
+    app:dlsTextStyle="body3_medium"/>

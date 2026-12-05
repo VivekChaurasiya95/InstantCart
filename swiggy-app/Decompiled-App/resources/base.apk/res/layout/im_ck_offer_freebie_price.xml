@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:background="@drawable/im_ck_offer_freebie_price_bg"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/im_ck_dimen_8dp"
+    android:clipToOutline="true">
+    <in.swiggy.android.dls.textview.DlsStrikethroughTextView
+        android:id="@+id/slashed_price"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_3dp"
+        android:layout_marginBottom="@dimen/dimen_3dp"
+        android:maxLines="1"
+        android:importantForAccessibility="no"
+        android:layout_marginEnd="@dimen/im_ck_dimen_8dp"
+        android:layout_marginVertical="@dimen/dimen_3dp"
+        app:dlsTextColor="text_color_disabled"
+        app:dlsTextStyleV2="body2_neutral_medium"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:id="@+id/free_label"
+        android:background="@drawable/im_ck_offer_freebie_free_bg"
+        android:paddingLeft="@dimen/im_ck_dimen_8dp"
+        android:paddingTop="@dimen/im_ck_dimen_1dp"
+        android:paddingRight="@dimen/im_ck_dimen_8dp"
+        android:paddingBottom="@dimen/im_ck_dimen_1dp"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/dimen_2dp"
+        android:layout_marginRight="@dimen/dimen_2dp"
+        android:layout_marginBottom="@dimen/dimen_2dp"
+        android:text="@string/im_ck_free_label"
+        android:layout_marginVertical="@dimen/dimen_2dp"
+        android:paddingHorizontal="@dimen/im_ck_dimen_8dp"
+        android:paddingVertical="@dimen/im_ck_dimen_1dp"
+        app:dlsTextColor="text_color_highest_emphasis"
+        app:dlsTextStyleV2="body2_neutral_bold"/>
+</LinearLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:id="@+id/android_12_or_above_splash_layout"
+    android:tag="layout/android_12_or_above_splash_item_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/android_12_or_above_splash"
+        android:layout_width="@dimen/dimen_288dp"
+        android:layout_height="@dimen/dimen_288dp"
+        android:src="@drawable/ic_swiggy_splash_icon_android_12_and_above"
+        android:scaleType="fitXY"/>
+</LinearLayout>

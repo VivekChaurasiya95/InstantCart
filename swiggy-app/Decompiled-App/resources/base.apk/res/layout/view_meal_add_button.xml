@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.addbutton.AddItemButtonV2
+        android:id="@+id/meal_add_item_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+    <in.swiggy.android.dls.addbutton.UnavailableItemButton
+        android:id="@+id/meal_unavailable_item_button"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:itemButtonSize="small"/>
+</FrameLayout>

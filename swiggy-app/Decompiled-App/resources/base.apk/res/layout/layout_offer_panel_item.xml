@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/layout_offer_panel_item_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.im.componentkit.items.offerPanel.OfferPanelItemComponent
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/dimen_0dp"
+        android:layout_marginEnd="@dimen/dimen_8dp"/>
+    <in.swiggy.dls.im.componentkit.items.offerPanel.OfferPanelFullWidthItemComponent
+        android:tag="binding_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

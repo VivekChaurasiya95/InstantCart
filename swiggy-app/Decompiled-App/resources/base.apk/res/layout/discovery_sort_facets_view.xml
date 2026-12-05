@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:id="@+id/sorts_facets_container"
+    android:tag="layout/discovery_sort_facets_view_0"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <FrameLayout
+        android:orientation="vertical"
+        android:id="@+id/facets_container"
+        android:tag="binding_1"
+        android:background="?attr/colorBackgroundPrimary"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <include
+            android:id="@+id/facets_bar_view"
+            android:paddingBottom="@dimen/dimen_8dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/discovery_facet_bar"/>
+        <include
+            android:id="@+id/controller_facets_shimmer_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/collection_activity_toolbar_shimmer_layout"/>
+    </FrameLayout>
+    <View
+        android:id="@+id/header_shadow"
+        android:tag="binding_2"
+        android:background="@drawable/header_bottom_shadow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_6dp"/>
+</androidx.appcompat.widget.LinearLayoutCompat>

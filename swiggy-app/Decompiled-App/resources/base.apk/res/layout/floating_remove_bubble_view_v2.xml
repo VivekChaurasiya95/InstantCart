@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:tag="layout/floating_remove_bubble_view_v2_0"
+    android:background="@drawable/gradient_transparent_bg"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/bubble_close_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_54dp"
+        android:text="@string/chat_bubble_close_message"
+        android:layout_centerHorizontal="true"
+        android:textAllCaps="false"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="subheading1_neutral_bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <ImageView
+        android:layout_gravity="center_horizontal"
+        android:id="@+id/close_bubble"
+        android:layout_width="@dimen/dimen_56dp"
+        android:layout_height="@dimen/dimen_56dp"
+        android:layout_marginTop="@dimen/dimen_25dp"
+        android:layout_marginBottom="@dimen/dimen_37dp"
+        android:src="@drawable/ic_cancel"
+        android:layout_centerHorizontal="true"
+        android:contentDescription="@string/remove_bubble_description"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/bubble_close_title"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

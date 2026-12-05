@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:app="app" xmlns:android="http://schemas.android.com/apk/res/android">
+    <capability android:name="actions.intent.ORDER_MENU_ITEM">
+        <intent android:action="android.intent.action.VIEW">
+            <parameter
+                android:name="menuItem.inMenuSection.inMenu.forRestaurant.name"
+                android:mimeType="text/*"
+                android:key="restaurant"/>
+            <parameter
+                android:name="menuItem.inMenuSection.inMenu.forRestaurant.location.name"
+                android:mimeType="text/*"
+                android:key="location"/>
+            <parameter
+                android:name="menuItem.name"
+                android:mimeType="text/*"
+                android:key="dish"/>
+            <parameter
+                android:name="menuItem.inMenuSection.inMenu.forRestaurant.servesCuisine"
+                android:mimeType="text/*"
+                android:key="cuisine"/>
+            <url-template android:value="swiggy://explore{?dish,restaurant,cuisine,location}"/>
+        </intent>
+    </capability>
+</shortcuts>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.mxn.GridWidgetOutline xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/wrapperView"
+    android:tag="layout/grid_card_widget_lite_list_0"
+    android:paddingTop="@dimen/dimen_0dp"
+    android:paddingBottom="@dimen/dimen_0dp"
+    android:focusable="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription=""
+    android:importantForAccessibility="no"
+    android:paddingStart="@dimen/dimen_0dp"
+    android:paddingEnd="@dimen/dimen_0dp"
+    android:nestedScrollingEnabled="false">
+    <LinearLayout
+        android:orientation="vertical"
+        android:id="@+id/lite_list_content"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <ViewStub
+            android:id="@+id/lite_list_header_stub"
+            android:tag="binding_2"
+            android:layout="@layout/card_header_dls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler"
+            android:tag="binding_3"
+            android:focusable="false"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:contentDescription=""
+            android:importantForAccessibility="no"
+            android:nestedScrollingEnabled="false"/>
+        <ViewStub
+            android:id="@+id/grid_footer_stub"
+            android:layout="@layout/grid_footer_item_v2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+</in.swiggy.android.mxn.GridWidgetOutline>

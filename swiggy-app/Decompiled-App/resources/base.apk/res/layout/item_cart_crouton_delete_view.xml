@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center_vertical"
+    android:id="@+id/cartClearButtonView"
+    android:tag="layout/item_cart_crouton_delete_view_0"
+    android:layout_width="@dimen/dimen_38dp"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="?attr/colorNegativeSub"
+    app:cardElevation="@dimen/dimen_0dp">
+    <in.swiggy.android.dls.icon.DlsIcon
+        android:layout_gravity="center"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/close_crouton"
+        android:importantForAccessibility="yes"
+        app:dlsIcon="dls_generic_delete_20dp"
+        app:dlsIconTint="color_negative"/>
+</androidx.cardview.widget.CardView>

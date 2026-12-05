@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <stroke
+        android:width="@dimen/dimen_1dp"
+        android:color="@color/color_0D02060C"/>
+    <corners android:radius="@dimen/dimen_16dp"/>
+    <gradient
+        android:startColor="@color/freebie_card_bg_FEEFF0"
+        android:endColor="@color/freebie_card_bg_FFF6EF"
+        android:angle="180"
+        android:type="linear"
+        android:centerColor="@color/freebie_card_bg_FEF0ED"/>
+</shape>

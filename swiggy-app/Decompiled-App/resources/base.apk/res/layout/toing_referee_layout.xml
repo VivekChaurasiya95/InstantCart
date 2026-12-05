@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/toing_referee_layout_0"
+    android:background="?attr/colorBackgroundOverlayDark"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <in.swiggy.android.dls.DLSLottieAnimationView
+        android:layout_gravity="bottom"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scaleType="fitXY"
+        app:lottie_autoPlay="true"
+        app:lottie_repeatCount="0"
+        app:lottie_repeatMode="restart"/>
+</FrameLayout>

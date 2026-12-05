@@ -1,0 +1,5 @@
+package com.fingerprintjs.android.fingerprint;
+
+/* JADX INFO: loaded from: classes3.dex */
+public final class b {
+}

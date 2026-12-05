@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <in.swiggy.android.widget.instamart.item.component.SwiggyFlowView
+        android:id="@+id/variant_quantity_tags"
+        android:layout_width="@dimen/im_ck_dimen_0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <include
+        android:id="@+id/free_price_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/im_ck_dimen_4dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/variant_quantity_tags"
+        app:layout_goneMarginTop="@dimen/im_ck_dimen_0dp"
+        layout="@layout/im_ck_offer_freebie_price"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:id="@+id/item_description"
+        android:layout_width="@dimen/im_ck_dimen_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/im_ck_dimen_4dp"
+        android:maxLines="3"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="body3_neutral_medium"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/free_price_container"
+        app:layout_goneMarginTop="@dimen/im_ck_dimen_0dp"/>
+</merge>

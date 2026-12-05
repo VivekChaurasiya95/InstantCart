@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.button.FullWidthButton xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/menu_reorder_footer_layout_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/dimen_20dp"
+    android:layout_marginStart="@dimen/spacing_medium"
+    android:layout_marginEnd="@dimen/spacing_medium"/>

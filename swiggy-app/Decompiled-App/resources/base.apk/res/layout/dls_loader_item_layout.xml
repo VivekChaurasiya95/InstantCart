@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/dls_loader_item_layout_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.compose.ui.platform.ComposeView
+        android:layout_gravity="center"
+        android:id="@+id/dlsLoader"
+        android:tag="binding_1"
+        android:paddingLeft="@dimen/spacing_medium"
+        android:paddingTop="@dimen/spacing_small"
+        android:paddingRight="@dimen/spacing_medium"
+        android:paddingBottom="@dimen/dimen_40dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/spacing_medium"/>
+</FrameLayout>

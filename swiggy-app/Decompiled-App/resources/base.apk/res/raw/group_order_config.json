@@ -1,0 +1,99 @@
+{
+  "config": {
+    "poll_interval": 10000,
+    "success_auto_dismiss": 2000,
+    "debounce_interval": 1500,
+    "toast_duration": 5000,
+    "intermediate_cart_home_deeplink": "swiggy://webviewV2?isFromBottomBar=true&webview_url=https://payments.swiggy.com/?state=SHARED_CART&group_cart_id=<group_cart_id>",
+    "intermediate_cart_menu_deeplink": "swiggy://webviewV2?isFromBottomBar=false&webview_url=https://payments.swiggy.com/?state=SHARED_CART&group_cart_id=<group_cart_id>",
+    "sharable_link_pretext": "Hello,\nPlease join me in placing this group order together!"
+  },
+  "home_crouton": {
+    "crouton_title": "Group Order:",
+    "checkout_title":"Review Order",
+    "view_full_menu": "View Full Menu",
+    "order_placed_title_prefix": "Group Order",
+    "order_placed_title": "placed",
+    "order_placed_subtitle": "Sit back and relax. The party is on the way!"
+  },
+  "menu_header": {
+    "ftue_capping": 0,
+    "ftue_banner": "group_order/group_order_pmm_menu.png"
+  },
+  "menu_crouton": {
+    "subtitle": "Added by me",
+    "cta_title": "View group cart",
+    "item_count": "<item_count> Items",
+    "item_count_default": "0 Items"
+  },
+  "create_group_half_card": {
+    "ftue_capping": 3,
+    "loading_title": "Loading QR code for guests to join",
+    "ftue_screen": {
+      "title": "Team up and order",
+      "image": "https://media-assets.swiggy.com/swiggy/image/upload/test/group_order/onboarding_illustration.png",
+      "video_id": "group_order/group_order_pmm.mp4",
+      "asset_type": "video",
+      "subtitle": "Invite Everyone.\nBuild cart together.\nReview & place single order",
+      "primary_cta": "Show QR Code",
+      "secondary_cta": "Share a Link"
+    },
+    "qr_screen": {
+      "title": "Let’s get your party started!",
+      "subtitle": "Share this QR with others to start group order",
+      "primary_cta": "Start ordering!",
+      "secondary_cta": "Share a link instead"
+    }
+  },
+  "join_group_half_card": {
+    "success_title": "You've successfully joined <first_name>'s group order",
+    "loading_title": "Joining group order",
+    "title": "<first_name> is inviting you to join the party!",
+    "subtitle": "Join the group order and add your favourites.",
+    "image": "https://media-assets.swiggy.com/swiggy/image/upload/test/group_order/onboarding_illustration.png",
+    "video_id": "group_order/group_order_pmm.mp4",
+    "asset_type": "video",
+    "primary_cta": "Proceed To Join Group",
+    "secondary_cta": "Not now"
+  },
+  "leave_group_half_card": {
+    "success_title": "You've successfully left <first_name>'s group order",
+    "loading_title": "Exiting group cart",
+    "title": "Sad to see you go!",
+    "subtitle": "Are you sure you want to leave <first_name>’s group?",
+    "primary_cta": "Leave Group",
+    "secondary_cta": "Go Back"
+  },
+  "delete_group_half_card": {
+    "success_title": "You've successfully deleted your group order",
+    "loading_title": "Deleting group cart",
+    "title": "Change of plans?",
+    "subtitle": "Are you sure you want to end the group?",
+    "primary_cta": "End Group order",
+    "secondary_cta": "Continue Group Order"
+  },
+  "toast": {
+    "generic_error": "Something went wrong, please retry",
+    "cart_lock": "Cart locked! Host is placing the order :)",
+    "items_reverted_error": "Restaurant may have removed a few items you added recently"
+  },
+  "loaders": {
+    "generic_title": "<first_name>’s Group Order"
+  },
+  "errors": {
+    "generic_title": "<first_name>’s Group Order",
+    "generic_error": "Something went wrong, please try again later",
+    "login_error": "Please login to interact with group cart",
+    "retry": "Try again",
+    "dismiss": "Got it"
+  },
+  "cart_nudge": {
+    "title": "Create your group order",
+    "image": "https://media-assets.swiggy.com/swiggy/image/upload/test/group_order/onboarding_illustration.png",
+    "video_id": "group_order/group_order_pmm.mp4",
+    "asset_type": "video",
+    "subtitle": "Ordering with friends? Let them add their choices!",
+    "primary_cta": "Invite Friends to Order",
+    "nudge_frequency": 5
+  }
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/edlp_parent_view"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <View
+        android:id="@+id/primary_widget_top_gradient"
+        android:background="@drawable/bg_primary_widget_gradient_above"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_110dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <FrameLayout
+        android:id="@+id/primary_widget_bottom_gradient_container"
+        android:background="@drawable/bg_primary_widget_gradient_below"
+        android:paddingBottom="@dimen/dimen_200dp"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <ImageView
+            android:id="@+id/primary_widget_bottom_image"
+            android:layout_width="@dimen/dimen_248dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_13dp"
+            android:adjustViewBounds="true"
+            android:importantForAccessibility="no"
+            android:layout_marginStart="@dimen/dls_ck_dimen_18dp"/>
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

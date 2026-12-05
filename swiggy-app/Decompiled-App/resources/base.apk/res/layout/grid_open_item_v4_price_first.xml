@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.widget.instamart.item.component.OpenItemV4ComponentPriceFirst xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/open_item_v4"
+    android:tag="layout/grid_open_item_v4_price_first_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"/>

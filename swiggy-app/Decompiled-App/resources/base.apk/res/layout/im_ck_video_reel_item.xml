@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/video_reel_card"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:cardBackgroundColor="@android:color/transparent"
+        app:cardCornerRadius="@dimen/corner_radius_small"
+        app:cardElevation="0dp"
+        app:contentPadding="@dimen/dimen_5dp"
+        app:rippleColor="@android:color/transparent"
+        app:strokeWidth="@dimen/im_ck_dimen_2dp">
+        <FrameLayout
+            android:id="@+id/video_player_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+        <in.swiggy.android.dls.imagecard.ImageCard
+            android:id="@+id/video_thumbnail"
+            android:background="@drawable/im_ck_reels_thumbnail_backdrop"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:imageCardCornerRadius="@dimen/corner_radius_x_small"
+            app:imageCardElevation="@dimen/dimen_0dp"/>
+        <ImageView
+            android:layout_gravity="center"
+            android:id="@+id/reel_play_button"
+            android:layout_width="@dimen/dimen_30dp"
+            android:layout_height="@dimen/dimen_30dp"
+            android:src="@drawable/ic_reel_play_button"
+            android:contentDescription="@null"
+            android:elevation="@dimen/im_ck_dimen_2dp"/>
+    </com.google.android.material.card.MaterialCardView>
+</merge>

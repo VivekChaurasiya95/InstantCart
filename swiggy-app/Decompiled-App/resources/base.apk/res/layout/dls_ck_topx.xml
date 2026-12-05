@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dls_ck_overlay_height">
+    <com.google.android.material.textview.MaterialTextView
+        android:textSize="@dimen/dls_ck_trending_num_text_size"
+        android:textColor="@color/dls_ck_trending_num_text_color"
+        android:id="@+id/tvNumber"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/dls_ck_spacing_6"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        style="@style/TextAppearance.Swiggy.Header4"/>
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/ad_icon"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dls_ck_dimen_8dp"
+        android:src="@drawable/dls_ck_ic_ad_medium"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

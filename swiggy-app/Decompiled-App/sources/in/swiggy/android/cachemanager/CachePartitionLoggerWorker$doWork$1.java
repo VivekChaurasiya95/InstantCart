@@ -1,0 +1,32 @@
+package in.swiggy.android.cachemanager;
+
+import kotlin.Metadata;
+import kotlin.coroutines.jvm.internal.ContinuationImpl;
+import kotlin.coroutines.jvm.internal.c;
+import org.bouncycastle.crypto.params.SkeinParameters;
+
+/* JADX INFO: loaded from: classes3.dex */
+@c(c = "in.swiggy.android.cachemanager.CachePartitionLoggerWorker", f = "CachePartitionLoggerWorker.kt", l = {26}, m = "doWork", v = 1)
+@Metadata(k = 3, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+final class CachePartitionLoggerWorker$doWork$1 extends ContinuationImpl {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public /* synthetic */ Object f30830a;
+    public final /* synthetic */ CachePartitionLoggerWorker b;
+
+    /* JADX INFO: renamed from: c, reason: collision with root package name */
+    public int f30831c;
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public CachePartitionLoggerWorker$doWork$1(CachePartitionLoggerWorker cachePartitionLoggerWorker, ContinuationImpl continuationImpl) {
+        super(continuationImpl);
+        this.b = cachePartitionLoggerWorker;
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final Object invokeSuspend(Object obj) {
+        this.f30830a = obj;
+        this.f30831c |= Integer.MIN_VALUE;
+        return this.b.a(this);
+    }
+}

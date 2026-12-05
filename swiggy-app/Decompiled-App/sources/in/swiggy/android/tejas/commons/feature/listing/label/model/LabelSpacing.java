@@ -1,0 +1,115 @@
+package in.swiggy.android.tejas.commons.feature.listing.label.model;
+
+import androidx.activity.a;
+import androidx.appcompat.widget.a1;
+import com.newrelic.agent.android.sessionReplay.compose.ComposeSessionReplayConstants;
+import defpackage.w;
+import in.swiggy.android.tejas.feature.listing.clusterwidget.datamodel.b;
+import java.io.Serializable;
+import kotlin.Metadata;
+import kotlin.jvm.internal.DefaultConstructorMarker;
+import org.bouncycastle.crypto.params.SkeinParameters;
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes7.dex */
+@Metadata(d1 = {"\u0000*\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0007\n\u0002\b\u0010\n\u0002\u0010\u000b\n\u0000\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\b\n\u0000\n\u0002\u0010\u000e\n\u0000\b\u0086\b\u0018\u00002\u00020\u0001B/\u0012\b\b\u0002\u0010\u0002\u001a\u00020\u0003\u0012\b\b\u0002\u0010\u0004\u001a\u00020\u0003\u0012\b\b\u0002\u0010\u0005\u001a\u00020\u0003\u0012\b\b\u0002\u0010\u0006\u001a\u00020\u0003¢\u0006\u0004\b\u0007\u0010\bJ\t\u0010\u000e\u001a\u00020\u0003HÆ\u0003J\t\u0010\u000f\u001a\u00020\u0003HÆ\u0003J\t\u0010\u0010\u001a\u00020\u0003HÆ\u0003J\t\u0010\u0011\u001a\u00020\u0003HÆ\u0003J1\u0010\u0012\u001a\u00020\u00002\b\b\u0002\u0010\u0002\u001a\u00020\u00032\b\b\u0002\u0010\u0004\u001a\u00020\u00032\b\b\u0002\u0010\u0005\u001a\u00020\u00032\b\b\u0002\u0010\u0006\u001a\u00020\u0003HÆ\u0001J\u0013\u0010\u0013\u001a\u00020\u00142\b\u0010\u0015\u001a\u0004\u0018\u00010\u0016HÖ\u0003J\t\u0010\u0017\u001a\u00020\u0018HÖ\u0001J\t\u0010\u0019\u001a\u00020\u001aHÖ\u0001R\u0011\u0010\u0002\u001a\u00020\u0003¢\u0006\b\n\u0000\u001a\u0004\b\t\u0010\nR\u0011\u0010\u0004\u001a\u00020\u0003¢\u0006\b\n\u0000\u001a\u0004\b\u000b\u0010\nR\u0011\u0010\u0005\u001a\u00020\u0003¢\u0006\b\n\u0000\u001a\u0004\b\f\u0010\nR\u0011\u0010\u0006\u001a\u00020\u0003¢\u0006\b\n\u0000\u001a\u0004\b\r\u0010\n¨\u0006\u001b"}, d2 = {"Lin/swiggy/android/tejas/commons/feature/listing/label/model/LabelSpacing;", "Ljava/io/Serializable;", "left", "", ComposeSessionReplayConstants.CSS.RIGHT, ComposeSessionReplayConstants.CSS.TOP, "bottom", "<init>", "(FFFF)V", "getLeft", "()F", "getRight", "getTop", "getBottom", "component1", "component2", "component3", "component4", "copy", "equals", "", "other", "", "hashCode", "", "toString", "", "tejas"}, k = 1, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public final /* data */ class LabelSpacing implements Serializable {
+    private final float bottom;
+    private final float left;
+    private final float right;
+    private final float top;
+
+    public /* synthetic */ LabelSpacing(float f2, float f3, float f4, float f5, int i2, DefaultConstructorMarker defaultConstructorMarker) {
+        this((i2 & 1) != 0 ? 0.0f : f2, (i2 & 2) != 0 ? 0.0f : f3, (i2 & 4) != 0 ? 0.0f : f4, (i2 & 8) != 0 ? 0.0f : f5);
+    }
+
+    public static /* synthetic */ LabelSpacing copy$default(LabelSpacing labelSpacing, float f2, float f3, float f4, float f5, int i2, Object obj) {
+        if ((i2 & 1) != 0) {
+            f2 = labelSpacing.left;
+        }
+        if ((i2 & 2) != 0) {
+            f3 = labelSpacing.right;
+        }
+        if ((i2 & 4) != 0) {
+            f4 = labelSpacing.top;
+        }
+        if ((i2 & 8) != 0) {
+            f5 = labelSpacing.bottom;
+        }
+        return labelSpacing.copy(f2, f3, f4, f5);
+    }
+
+    /* JADX INFO: renamed from: component1, reason: from getter */
+    public final float getLeft() {
+        return this.left;
+    }
+
+    /* JADX INFO: renamed from: component2, reason: from getter */
+    public final float getRight() {
+        return this.right;
+    }
+
+    /* JADX INFO: renamed from: component3, reason: from getter */
+    public final float getTop() {
+        return this.top;
+    }
+
+    /* JADX INFO: renamed from: component4, reason: from getter */
+    public final float getBottom() {
+        return this.bottom;
+    }
+
+    @NotNull
+    public final LabelSpacing copy(float left, float right, float top, float bottom) {
+        return new LabelSpacing(left, right, top, bottom);
+    }
+
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof LabelSpacing)) {
+            return false;
+        }
+        LabelSpacing labelSpacing = (LabelSpacing) other;
+        return Float.compare(this.left, labelSpacing.left) == 0 && Float.compare(this.right, labelSpacing.right) == 0 && Float.compare(this.top, labelSpacing.top) == 0 && Float.compare(this.bottom, labelSpacing.bottom) == 0;
+    }
+
+    public final float getBottom() {
+        return this.bottom;
+    }
+
+    public final float getLeft() {
+        return this.left;
+    }
+
+    public final float getRight() {
+        return this.right;
+    }
+
+    public final float getTop() {
+        return this.top;
+    }
+
+    public int hashCode() {
+        return Float.hashCode(this.bottom) + a1.c(this.top, a1.c(this.right, Float.hashCode(this.left) * 31, 31), 31);
+    }
+
+    @NotNull
+    public String toString() {
+        float f2 = this.left;
+        float f3 = this.right;
+        return a.m(w.t("LabelSpacing(left=", f2, ", right=", f3, ", top="), this.top, ", bottom=", this.bottom, ")");
+    }
+
+    public LabelSpacing(float f2, float f3, float f4, float f5) {
+        this.left = f2;
+        this.right = f3;
+        this.top = f4;
+        this.bottom = f5;
+    }
+
+    public LabelSpacing() {
+        this(b.DEFAULT_ASPECT_RATIO, b.DEFAULT_ASPECT_RATIO, b.DEFAULT_ASPECT_RATIO, b.DEFAULT_ASPECT_RATIO, 15, null);
+    }
+}

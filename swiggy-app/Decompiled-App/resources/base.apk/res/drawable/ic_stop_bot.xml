@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="36dp"
+    android:width="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+    <path
+        android:fillColor="@drawable/_ic_stop_bot__0_res_0x7f0800b9"
+        android:pathData="M0,18C0,8.059 8.059,0 18,0V0C27.941,0 36,8.059 36,18V18C36,27.941 27.941,36 18,36V36C8.059,36 0,27.941 0,18V18Z"/>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M18,0.5C27.665,0.5 35.5,8.335 35.5,18C35.5,27.665 27.665,35.5 18,35.5C8.335,35.5 0.5,27.665 0.5,18C0.5,8.335 8.335,0.5 18,0.5Z"
+        android:strokeColor="@drawable/_ic_stop_bot__1_res_0x7f0800ba"
+        android:strokeWidth="1"/>
+    <path
+        android:fillColor="@drawable/_ic_stop_bot__2_res_0x7f0800bb"
+        android:pathData="M15.5,11.5L20.5,11.5A4,4 0,0 1,24.5 15.5L24.5,20.5A4,4 0,0 1,20.5 24.5L15.5,24.5A4,4 0,0 1,11.5 20.5L11.5,15.5A4,4 0,0 1,15.5 11.5z"/>
+</vector>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_container"
+    android:tag="layout/dls_ck_guest_and_date_drop_down_header_0"
+    android:paddingLeft="@dimen/dls_ck_dimen_16dp"
+    android:paddingTop="@dimen/dls_ck_dimen_12dp"
+    android:paddingRight="@dimen/dls_ck_dimen_16dp"
+    android:paddingBottom="@dimen/dls_ck_dimen_4dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/dls_ck_dimen_16dp">
+    <include
+        android:id="@+id/guest_dropdown_section"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/dls_ck_dimen_12dp"
+        app:layout_constraintEnd_toStartOf="@+id/date_dropdown_section"
+        app:layout_constraintHorizontal_weight="3"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/dls_ck_drop_down_section"/>
+    <include
+        android:id="@+id/date_dropdown_section"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="7"
+        app:layout_constraintStart_toEndOf="@+id/guest_dropdown_section"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/dls_ck_drop_down_section"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

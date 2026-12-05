@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/dls_ck_dm_table_pin_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/dls_ck_table_pin"
+        android:paddingEnd="@dimen/dls_ck_dimen_18dp"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="caption_neutral_medium"
+        app:layout_constraintBottom_toTopOf="@+id/tablePin"
+        app:layout_constraintStart_toStartOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/tablePin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.06"
+        app:dlsTextColor="text_color_highest_emphasis_inverse"
+        app:dlsTextStyleV2="over_line_neutral_bold_spaced"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/title"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

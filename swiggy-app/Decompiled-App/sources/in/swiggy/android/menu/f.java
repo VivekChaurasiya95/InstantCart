@@ -1,0 +1,53 @@
+package in.swiggy.android.menu;
+
+/* JADX INFO: loaded from: classes.dex */
+public abstract class f {
+    public static int create_group_order_with_more_layout = 2131558603;
+    public static int group_order_menu_layout = 2131559280;
+    public static int item_category_footer_v4 = 2131559456;
+    public static int layout_social_marker = 2131559888;
+    public static int menu_badge_layout = 2131559964;
+    public static int menu_brand_pages_layout = 2131559965;
+    public static int menu_category_header_v4 = 2131559967;
+    public static int menu_category_tab_section_item_layout = 2131559968;
+    public static int menu_combo_header_layout = 2131559969;
+    public static int menu_fragment_closing_timer_layout = 2131559980;
+    public static int menu_group_cart_crouton = 2131559985;
+    public static int menu_header_banner = 2131559986;
+    public static int menu_header_brand_page_collapsed_title = 2131559987;
+    public static int menu_header_brand_pages_ftue = 2131559988;
+    public static int menu_header_brand_pages_ftue_v5 = 2131559989;
+    public static int menu_header_card_default_layout = 2131559990;
+    public static int menu_header_card_ntr_rtr_variant1 = 2131559991;
+    public static int menu_header_card_ntr_rtr_variant2 = 2131559992;
+    public static int menu_header_card_ntr_rtr_variant3 = 2131559993;
+    public static int menu_header_chin = 2131559994;
+    public static int menu_header_chin_toing = 2131559995;
+    public static int menu_header_closing_time_layout = 2131559996;
+    public static int menu_header_food_delivery_info_layout = 2131559997;
+    public static int menu_header_layout_v4 = 2131559998;
+    public static int menu_header_layout_v5 = 2131559999;
+    public static int menu_header_lottie_animation_layout = 2131560000;
+    public static int menu_header_offers = 2131560001;
+    public static int menu_header_orderability_info_layout = 2131560002;
+    public static int menu_header_outlet_area_layout = 2131560003;
+    public static int menu_header_pocket_hero_layout = 2131560004;
+    public static int menu_header_rain_animation_layout = 2131560005;
+    public static int menu_header_ratings_cuisine_info_layout_non_reviews = 2131560006;
+    public static int menu_header_ratings_cuisine_info_layout_reviews = 2131560007;
+    public static int menu_header_restaurant_info_layout = 2131560008;
+    public static int menu_header_rx_info = 2131560009;
+    public static int menu_header_rx_top_section = 2131560010;
+    public static int menu_header_toolbar_layout_v4 = 2131560012;
+    public static int menu_header_train_delivery_info_layout = 2131560013;
+    public static int menu_nearest_outlet_banner = 2131560020;
+    public static int menu_nearest_smart_nudge_banner = 2131560021;
+    public static int menu_orderability_comm = 2131560025;
+    public static int menu_rating_info_tooltip = 2131560031;
+    public static int menu_share_button_layout = 2131560039;
+    public static int menu_subcategory_header_layout_v4 = 2131560042;
+    public static int menu_top_category_layout = 2131560046;
+    public static int restaurant_swiggy_one_v4 = 2131560339;
+    public static int reviews_summary = 2131560344;
+    public static int toing_orderability_comm = 2131560509;
+}

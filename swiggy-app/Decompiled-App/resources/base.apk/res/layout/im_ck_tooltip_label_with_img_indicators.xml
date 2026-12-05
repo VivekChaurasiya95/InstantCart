@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialog_container"
+    android:tag="layout/im_ck_tooltip_label_with_img_indicators_0"
+    android:background="@color/transparent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <in.swiggy.dls.im.componentkit.items.tooltip.SpotlightTooltipView
+        android:id="@+id/spotlight_tooltip_view"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+</FrameLayout>

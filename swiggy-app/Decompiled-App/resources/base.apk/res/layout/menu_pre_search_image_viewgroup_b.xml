@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/menu_pre_search_image_viewgroup_b_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginLeft="@dimen/spacing_medium"
+    android:layout_marginTop="@dimen/dimen_6dp"
+    android:layout_marginRight="@dimen/spacing_medium"
+    android:layout_marginBottom="@dimen/dimen_6dp"
+    android:layout_marginHorizontal="@dimen/spacing_medium"
+    android:layout_marginVertical="@dimen/dimen_6dp">
+    <include
+        android:id="@+id/image_one_a"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/menu_pre_search_item"/>
+    <include
+        android:id="@+id/image_two_b"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_small"
+        app:layout_constraintStart_toEndOf="@+id/image_one_a"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/menu_pre_search_item"/>
+    <include
+        android:id="@+id/image_three_c"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_small"
+        app:layout_constraintStart_toEndOf="@+id/image_two_b"
+        app:layout_constraintTop_toTopOf="parent"
+        layout="@layout/menu_pre_search_item"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

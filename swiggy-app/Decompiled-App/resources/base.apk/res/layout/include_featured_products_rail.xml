@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.commonsui.view.SwiggyCommonRecyclerView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/product_items_container"
+    android:tag="layout/include_featured_products_rail_0"
+    android:clipToPadding="false"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/dimen_0dp"
+    android:paddingStart="@dimen/dimen_158dp"
+    android:nestedScrollingEnabled="false"/>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/rx_container_with_element_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/container_with_elements_recycler"
+        android:tag="binding_1"
+        android:paddingTop="@dimen/dimen_16dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false"/>
+    <LinearLayout
+        android:gravity="center"
+        android:tag="binding_2"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <include
+            android:gravity="center"
+            android:id="@+id/scenes_error"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            layout="@layout/dineout_scenes_error_layout"/>
+    </LinearLayout>
+    <include
+        android:id="@+id/scenes_shimmer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        layout="@layout/dineout_scenes_dropdown_filter_shimmer"/>
+</FrameLayout>

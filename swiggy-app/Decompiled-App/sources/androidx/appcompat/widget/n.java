@@ -1,0 +1,8 @@
+package androidx.appcompat.widget;
+
+/* JADX INFO: loaded from: classes3.dex */
+public interface n {
+    boolean a();
+
+    boolean b();
+}

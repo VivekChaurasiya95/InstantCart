@@ -1,0 +1,6 @@
+package rx.exceptions;
+
+/* JADX INFO: loaded from: classes8.dex */
+public final class UnsubscribeFailedException extends RuntimeException {
+    private static final long serialVersionUID = 4594672310593167598L;
+}

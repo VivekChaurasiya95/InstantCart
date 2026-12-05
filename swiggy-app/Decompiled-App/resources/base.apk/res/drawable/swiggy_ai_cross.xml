@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="24dp"
+    android:width="24dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:fillColor="@drawable/_swiggy_ai_cross__0_res_0x7f080124"
+        android:pathData="M2.695 12.295c-0.281 0.281-0.281 0.737 0 1.019 0.281 0.281 0.737 0.281 1.018 0l4.291-4.291 4.291 4.291c0.281 0.281 0.737 0.281 1.019 0 0.281-0.281 0.281-0.737 0-1.019L9.023 8.004l4.291-4.291c0.281-0.281 0.281-0.737 0-1.018-0.282-0.281-0.738-0.281-1.019 0L8.004 6.986 3.713 2.695c-0.281-0.281-0.737-0.281-1.018 0-0.281 0.282-0.281 0.737 0 1.019l4.291 4.29-4.291 4.291z"
+        android:fillType="evenOdd"/>
+</vector>

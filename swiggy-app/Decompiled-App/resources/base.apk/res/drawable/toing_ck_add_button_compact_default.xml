@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="32dp"
+    android:width="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <group>
+        <clip-path android:pathData="M0,0h32v32h-32z"/>
+        <path
+            android:fillColor="@drawable/_toing_ck_add_button_compact_default__0_res_0x7f08012e"
+            android:pathData="M16,0C20.243,0 24.313,1.686 27.314,4.686C30.314,7.687 32,11.757 32,16C32,20.243 30.314,24.313 27.314,27.314C24.313,30.314 20.243,32 16,32C11.757,32 7.687,30.314 4.686,27.314C1.686,24.313 0,20.243 0,16C0,11.757 1.686,7.687 4.686,4.686C7.687,1.686 11.757,0 16,0Z"/>
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M0.75,16C0.75,11.955 2.357,8.077 5.217,5.217C8.077,2.357 11.955,0.75 16,0.75C20.045,0.75 23.923,2.357 26.783,5.217C29.643,8.077 31.25,11.955 31.25,16C31.25,20.045 29.643,23.923 26.783,26.783C23.923,29.643 20.045,31.25 16,31.25C11.955,31.25 8.077,29.643 5.217,26.783C2.357,23.923 0.75,20.045 0.75,16Z"
+            android:strokeColor="@drawable/_toing_ck_add_button_compact_default__1_res_0x7f08012f"
+            android:strokeWidth="1.5"/>
+    </group>
+</vector>

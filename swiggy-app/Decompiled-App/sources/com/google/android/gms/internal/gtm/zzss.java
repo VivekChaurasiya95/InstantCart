@@ -1,0 +1,50 @@
+package com.google.android.gms.internal.gtm;
+
+import com.google.firebase.analytics.FirebaseAnalytics;
+
+/* JADX INFO: loaded from: classes4.dex */
+final class zzss extends zzst {
+    final transient int zza;
+    final transient int zzb;
+    final /* synthetic */ zzst zzc;
+
+    public zzss(zzst zzstVar, int i2, int i3) {
+        this.zzc = zzstVar;
+        this.zza = i2;
+        this.zzb = i3;
+    }
+
+    @Override // java.util.List
+    public final Object get(int i2) {
+        zzsl.zza(i2, this.zzb, FirebaseAnalytics.Param.INDEX);
+        return this.zzc.get(i2 + this.zza);
+    }
+
+    @Override // java.util.AbstractCollection, java.util.Collection, java.util.List
+    public final int size() {
+        return this.zzb;
+    }
+
+    @Override // com.google.android.gms.internal.gtm.zzsq
+    public final int zzb() {
+        return this.zzc.zzc() + this.zza + this.zzb;
+    }
+
+    @Override // com.google.android.gms.internal.gtm.zzsq
+    public final int zzc() {
+        return this.zzc.zzc() + this.zza;
+    }
+
+    @Override // com.google.android.gms.internal.gtm.zzsq
+    public final Object[] zze() {
+        return this.zzc.zze();
+    }
+
+    @Override // com.google.android.gms.internal.gtm.zzst, java.util.List
+    /* JADX INFO: renamed from: zzf, reason: merged with bridge method [inline-methods] */
+    public final zzst subList(int i2, int i3) {
+        zzsl.zzc(i2, i3, this.zzb);
+        int i4 = this.zza;
+        return this.zzc.subList(i2 + i4, i3 + i4);
+    }
+}

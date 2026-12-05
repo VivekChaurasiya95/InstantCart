@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.textview.DlsTextView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:id="@+id/bill_details"
+    android:tag="layout/view_order_details_section_header_0"
+    android:background="@color/blackGrape0"
+    android:paddingLeft="16dp"
+    android:paddingTop="32dp"
+    android:paddingBottom="14dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:dlsTextColor="text_color_high_emphasis"
+    app:dlsTextStyleV2="over_line_neutral_medium"
+    app:textAllCaps="true"/>

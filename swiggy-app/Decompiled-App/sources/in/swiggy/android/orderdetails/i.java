@@ -1,0 +1,54 @@
+package in.swiggy.android.orderdetails;
+
+/* JADX INFO: loaded from: classes6.dex */
+public abstract class i {
+    public static int all_conversations_thread = 2131951860;
+    public static int announce_order_details_page_content_description = 2131951919;
+    public static int another_restaurant_has_cart_description = 2131951924;
+    public static int another_restaurant_has_cart_title = 2131951925;
+    public static int assiged = 2131951954;
+    public static int bill_details = 2131951986;
+    public static int by = 2131952031;
+    public static int cancelled_on = 2131952063;
+    public static int closed_on = 2131952190;
+    public static int delivering_from_location = 2131952381;
+    public static int delivering_to_location = 2131952384;
+    public static int delivery_execute_will_assign = 2131952387;
+    public static int delivery_executive = 2131952388;
+    public static int delivery_number = 2131952400;
+    public static int details = 2131952407;
+    public static int discounted_price_content_description = 2131952467;
+    public static int free_text = 2131952998;
+    public static int general_issue = 2131953019;
+    public static int gtm_order_details_list = 2131953151;
+    public static int has_pickedup = 2131953170;
+    public static int help_label = 2131953178;
+    public static int irctc_order_reference = 2131953355;
+    public static int item_is_not_veg = 2131953370;
+    public static int item_is_veg = 2131953371;
+    public static int menu_original_price_content_description = 2131953739;
+    public static int menu_price_content_description = 2131953741;
+    public static int new_messages = 2131953923;
+    public static int no_new_messages = 2131953957;
+    public static int on_his_way = 2131954078;
+    public static int on_time_with_blck = 2131954079;
+    public static int one_new_message = 2131954099;
+    public static int one_unread_message = 2131954104;
+    public static int order_card_reorder_button_text = 2131954124;
+    public static int order_confirmation_awiting = 2131954126;
+    public static int order_confirmed = 2131954127;
+    public static int order_confirmed_restaurant = 2131954128;
+    public static int order_delivered_on = 2131954131;
+    public static int order_in_progress = 2131954141;
+    public static int order_pickedup = 2131954147;
+    public static int order_processing = 2131954149;
+    public static int original_price_content_description = 2131954162;
+    public static int price_content_description = 2131954360;
+    public static int refund_generated = 2131954440;
+    public static int restaurant_has_cart_negative_button = 2131954524;
+    public static int restaurant_has_cart_positive_button = 2131954525;
+    public static int self_pickup_order_picked_up_on = 2131954767;
+    public static int track_order_details_toolbar = 2131955140;
+    public static int track_order_text = 2131955145;
+    public static int unread_messages = 2131955201;
+}

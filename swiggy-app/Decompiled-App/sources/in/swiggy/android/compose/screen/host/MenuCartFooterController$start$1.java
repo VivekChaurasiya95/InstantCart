@@ -1,0 +1,73 @@
+package in.swiggy.android.compose.screen.host;
+
+import kotlin.Metadata;
+import kotlin.Unit;
+import kotlin.coroutines.intrinsics.CoroutineSingletons;
+import kotlin.coroutines.jvm.internal.SuspendLambda;
+import kotlin.jvm.functions.Function2;
+
+/* JADX INFO: loaded from: classes5.dex */
+@kotlin.coroutines.jvm.internal.c(c = "in.swiggy.android.compose.screen.host.MenuCartFooterController$start$1", f = "MenuCartFooterController.kt", l = {116}, m = "invokeSuspend", v = 1)
+@Metadata(d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0010\u0002\n\u0002\b\u0002\u0010\u0002\u001a\u00020\u0001*\u00020\u0000H\n¢\u0006\u0004\b\u0002\u0010\u0003"}, d2 = {"Lkotlinx/coroutines/d0;", "", "<anonymous>", "(Lkotlinx/coroutines/d0;)V"}, k = 3, mv = {2, 2, 0})
+final class MenuCartFooterController$start$1 extends SuspendLambda implements Function2<kotlinx.coroutines.d0, kotlin.coroutines.d<? super Unit>, Object> {
+
+    /* JADX INFO: renamed from: a, reason: collision with root package name */
+    public int f34121a;
+    public final /* synthetic */ q8 b;
+
+    /* JADX INFO: renamed from: in.swiggy.android.compose.screen.host.MenuCartFooterController$start$1$1, reason: invalid class name */
+    @kotlin.coroutines.jvm.internal.c(c = "in.swiggy.android.compose.screen.host.MenuCartFooterController$start$1$1", f = "MenuCartFooterController.kt", l = {}, m = "invokeSuspend", v = 1)
+    @Metadata(d1 = {"\u0000\u001c\n\u0002\u0018\u0002\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0003\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0002\u0010\u0007\u001a\u00020\u0006*\u001c\u0012\u0018\u0012\u0016\u0012\u0004\u0012\u00020\u0002 \u0003*\n\u0012\u0004\u0012\u00020\u0002\u0018\u00010\u00010\u00010\u00002\u0006\u0010\u0005\u001a\u00020\u0004H\n¢\u0006\u0004\b\u0007\u0010\b"}, d2 = {"Lkotlinx/coroutines/flow/h;", "", "Lin/swiggy/android/repositories/cart/services/MroCartEntry;", "kotlin.jvm.PlatformType", "", "it", "", "<anonymous>", "(Lkotlinx/coroutines/flow/h;Ljava/lang/Throwable;)V"}, k = 3, mv = {2, 2, 0})
+    final class AnonymousClass1 extends SuspendLambda implements kotlin.jvm.functions.c {
+        @Override // kotlin.jvm.functions.c
+        public final Object invoke(Object obj, Object obj2, Object obj3) {
+            return new AnonymousClass1(3, (kotlin.coroutines.d) obj3).invokeSuspend(Unit.f87273a);
+        }
+
+        @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+        public final Object invokeSuspend(Object obj) {
+            CoroutineSingletons coroutineSingletons = CoroutineSingletons.COROUTINE_SUSPENDED;
+            kotlin.l.b(obj);
+            return Unit.f87273a;
+        }
+    }
+
+    /* JADX WARN: 'super' call moved to the top of the method (can break code semantics) */
+    public MenuCartFooterController$start$1(q8 q8Var, kotlin.coroutines.d dVar) {
+        super(2, dVar);
+        this.b = q8Var;
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final kotlin.coroutines.d create(Object obj, kotlin.coroutines.d dVar) {
+        return new MenuCartFooterController$start$1(this.b, dVar);
+    }
+
+    @Override // kotlin.jvm.functions.Function2
+    public final Object invoke(Object obj, Object obj2) {
+        return ((MenuCartFooterController$start$1) create((kotlinx.coroutines.d0) obj, (kotlin.coroutines.d) obj2)).invokeSuspend(Unit.f87273a);
+    }
+
+    @Override // kotlin.coroutines.jvm.internal.BaseContinuationImpl
+    public final Object invokeSuspend(Object obj) {
+        CoroutineSingletons coroutineSingletons = CoroutineSingletons.COROUTINE_SUSPENDED;
+        int i2 = this.f34121a;
+        if (i2 == 0) {
+            kotlin.l.b(obj);
+            q8 q8Var = this.b;
+            kotlinx.coroutines.flow.n nVar = new kotlinx.coroutines.flow.n(kotlinx.coroutines.reactive.g.a(q8Var.b.subscribeActiveCartEntries()), new AnonymousClass1(3, null), 1);
+            p8 p8Var = new p8(q8Var, 2);
+            this.f34121a = 1;
+            if (nVar.collect(p8Var, this) == coroutineSingletons) {
+                return coroutineSingletons;
+            }
+        } else {
+            if (i2 != 1) {
+                defpackage.e.f("call to 'resume' before 'invoke' with coroutine");
+                return null;
+            }
+            kotlin.l.b(obj);
+        }
+        return Unit.f87273a;
+    }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.toing.componentkit.addButton.AddItemButtonV2ToingVariant
+        android:id="@+id/horizontal_item_add_button_toing"
+        android:visibility="gone"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="@dimen/dls_ck_horizontal_menu_item_add_button_elevation"
+        android:outlineProvider="none"
+        app:itemButtonSize="small"/>
+</FrameLayout>

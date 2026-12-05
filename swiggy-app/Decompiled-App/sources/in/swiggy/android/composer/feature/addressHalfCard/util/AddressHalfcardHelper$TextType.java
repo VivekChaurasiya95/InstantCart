@@ -1,0 +1,21 @@
+package in.swiggy.android.composer.feature.addressHalfCard.util;
+
+import kotlin.Metadata;
+import kotlin.enums.b;
+import org.bouncycastle.crypto.params.SkeinParameters;
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes5.dex */
+@Metadata(d1 = {"\u0000\u000e\n\u0000\n\u0002\u0010\u0010\n\u0002\u0018\u0002\n\u0002\b\u0006\b\u0086\u0081\u0002\u0018\u00002\b\u0012\u0004\u0012\u00020\u00020\u0001B\t\b\u0002¢\u0006\u0004\b\u0003\u0010\u0004j\u0002\b\u0005j\u0002\b\u0006j\u0002\b\u0007¨\u0006\b"}, d2 = {"in/swiggy/android/composer/feature/addressHalfCard/util/AddressHalfcardHelper$TextType", "", "Lin/swiggy/android/composer/feature/addressHalfCard/util/AddressHalfcardHelper$TextType;", "<init>", "(Ljava/lang/String;I)V", "HEADER", "SUB_HEADER", "DISTANCE_INFO", "composer"}, k = 1, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public enum AddressHalfcardHelper$TextType {
+    HEADER,
+    SUB_HEADER,
+    DISTANCE_INFO;
+
+    private static final /* synthetic */ kotlin.enums.a $ENTRIES = b.a(values());
+
+    @NotNull
+    public static kotlin.enums.a getEntries() {
+        return $ENTRIES;
+    }
+}

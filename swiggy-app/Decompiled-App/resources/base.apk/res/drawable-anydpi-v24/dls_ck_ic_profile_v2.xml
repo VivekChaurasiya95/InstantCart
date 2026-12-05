@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="32dp"
+    android:width="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path
+        android:fillColor="@drawable/_dls_ck_ic_profile_v2__0_res_0x7f080035"
+        android:pathData="M16,16m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0"/>
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M16,16m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0"/>
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M16.002,14.33C18.085,14.33 19.773,12.687 19.773,10.66C19.773,8.634 18.085,6.99 16.002,6.99C13.92,6.99 12.231,8.634 12.231,10.66C12.231,12.687 13.92,14.33 16.002,14.33ZM8.157,21.352C9.56,18.511 12.545,16.549 16,16.549C19.457,16.549 22.441,18.511 23.843,21.352C24.458,22.598 24.766,23.221 24.21,24.115C23.654,25.01 22.738,25.01 20.907,25.01H11.093C9.262,25.01 8.346,25.01 7.791,24.115C7.235,23.221 7.542,22.598 8.157,21.352Z"
+        android:fillType="evenOdd"/>
+    <path
+        android:fillColor="@drawable/_dls_ck_ic_profile_v2__1_res_0x7f080036"
+        android:pathData="M16.002,14.33C18.085,14.33 19.773,12.687 19.773,10.66C19.773,8.634 18.085,6.99 16.002,6.99C13.92,6.99 12.231,8.634 12.231,10.66C12.231,12.687 13.92,14.33 16.002,14.33ZM8.157,21.352C9.56,18.511 12.545,16.549 16,16.549C19.457,16.549 22.441,18.511 23.843,21.352C24.458,22.598 24.766,23.221 24.21,24.115C23.654,25.01 22.738,25.01 20.907,25.01H11.093C9.262,25.01 8.346,25.01 7.791,24.115C7.235,23.221 7.542,22.598 8.157,21.352Z"
+        android:fillType="evenOdd"/>
+</vector>

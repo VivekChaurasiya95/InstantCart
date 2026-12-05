@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <set android:ordering="sequentially">
+            <set>
+                <objectAnimator
+                    android:duration="150"
+                    android:valueFrom="1"
+                    android:valueTo="1.2"
+                    android:valueType="floatType"
+                    android:propertyName="scaleX"/>
+                <objectAnimator
+                    android:duration="150"
+                    android:valueFrom="1"
+                    android:valueTo="1.2"
+                    android:valueType="floatType"
+                    android:propertyName="scaleY"/>
+            </set>
+            <set>
+                <objectAnimator
+                    android:duration="150"
+                    android:valueFrom="1.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:propertyName="scaleX"/>
+                <objectAnimator
+                    android:duration="150"
+                    android:valueFrom="1.2"
+                    android:valueTo="1"
+                    android:valueType="floatType"
+                    android:propertyName="scaleY"/>
+            </set>
+        </set>
+    </item>
+</selector>

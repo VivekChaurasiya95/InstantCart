@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/discovery_fragment_parent"
+    android:tag="layout/discovery_fragment_parent_0"
+    android:background="?attr/colorBackgroundPrimary"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ViewStub
+        android:id="@+id/theme_drop_layout"
+        android:tag="binding_1"
+        android:layout="@layout/discovery_fragment_with_themedrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ViewStub
+        android:id="@+id/masthead_layout"
+        android:tag="binding_2"
+        android:layout="@layout/discovery_collection_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ViewStub
+        android:id="@+id/generic_layout"
+        android:tag="binding_3"
+        android:layout="@layout/discovery_fragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ViewStub
+        android:id="@+id/disco"
+        android:tag="binding_4"
+        android:layout="@layout/discovery_split_page_collection_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"/>
+    <ViewStub
+        android:layout_gravity="end|bottom"
+        android:id="@+id/matchHourFloaty_view_stub"
+        android:tag="binding_5"
+        android:layout="@layout/match_hour_floaty_stub"
+        android:inflatedId="@+id/matchHourFloaty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

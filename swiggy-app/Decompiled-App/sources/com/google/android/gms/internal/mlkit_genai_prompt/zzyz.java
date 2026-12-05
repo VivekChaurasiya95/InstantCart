@@ -1,0 +1,24 @@
+package com.google.android.gms.internal.mlkit_genai_prompt;
+
+import com.google.firebase.encoders.FieldDescriptor;
+import com.google.firebase.encoders.ObjectEncoder;
+import com.google.firebase.encoders.ObjectEncoderContext;
+import java.io.IOException;
+import org.npci.upi.security.pinactivitycomponent.CLConstants;
+
+/* JADX INFO: loaded from: classes.dex */
+final class zzyz implements ObjectEncoder {
+    static final zzyz zza = new zzyz();
+
+    static {
+        a.l(1, FieldDescriptor.builder(CLConstants.FIELD_ERROR_CODE));
+    }
+
+    private zzyz() {
+    }
+
+    @Override // com.google.firebase.encoders.Encoder
+    public final /* bridge */ /* synthetic */ void encode(Object obj, ObjectEncoderContext objectEncoderContext) throws IOException {
+        throw null;
+    }
+}

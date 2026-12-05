@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/large_entity_tile_item_with_background_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardElevation="@dimen/dls_ck_dimen_0dp">
+    <in.swiggy.android.mxn.feature.dineout.entityTile.ui.LargeEntityTileWidget
+        android:tag="binding_1"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="@dimen/dimen_0dp"/>
+</com.google.android.material.card.MaterialCardView>

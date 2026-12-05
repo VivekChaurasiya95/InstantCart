@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.componentkit.basecrouton.ui.CroutonsHalfCard xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/multi_cart_expanded_crouton"
+    android:tag="layout/layout_mro_expanded_crouton_0"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"/>

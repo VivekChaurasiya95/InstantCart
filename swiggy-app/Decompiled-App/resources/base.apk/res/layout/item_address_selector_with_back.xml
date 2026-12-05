@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:tag="layout/item_address_selector_with_back_0"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/ivBack"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="?attr/actionBarSize"
+        android:contentDescription="@string/go_back"
+        android:importantForAccessibility="yes"
+        android:layout_marginStart="@dimen/dimen_16dp"
+        app:srcCompat="@drawable/dls_ic_back_arrow_20dp"/>
+    <in.swiggy.dls.componentkit.addressSelector.ImAddressSelectorItem
+        android:id="@+id/im_address_bar"
+        android:tag="binding_2"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <in.swiggy.dls.componentkit.addressSelector.AddressSelectorItem
+        android:id="@+id/address_bar"
+        android:tag="binding_3"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</LinearLayout>

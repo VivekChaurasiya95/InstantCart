@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:drawable="@drawable/dls_ck_rating_star"
+        android:left="@dimen/dls_ck_dimen_3dp"
+        android:top="@dimen/dls_ck_dimen_2dp"
+        android:right="@dimen/dls_ck_dimen_3dp"
+        android:bottom="@dimen/dls_ck_dimen_3dp"/>
+</layer-list>

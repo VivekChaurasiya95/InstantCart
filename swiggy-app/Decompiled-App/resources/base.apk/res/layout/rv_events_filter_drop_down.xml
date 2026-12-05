@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:tag="layout/rv_events_filter_drop_down_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <androidx.recyclerview.widget.RecyclerView
+        android:orientation="vertical"
+        android:id="@+id/rv_events_dropdown_filter"
+        android:background="@drawable/dls_ck_corner_radius_8dp_with_border"
+        android:paddingTop="@dimen/dls_ck_dimen_4dp"
+        android:paddingBottom="@dimen/dls_ck_dimen_4dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/dimen_8dp"/>
+    <View
+        android:layout_gravity="bottom"
+        android:id="@+id/bottom_fade_recycler_view"
+        android:background="@drawable/dls_ck_bottom_fade_for_filter_dropdown"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_20dp"
+        android:layout_marginLeft="@dimen/dls_ck_dimen_12dp"
+        android:layout_marginRight="@dimen/dls_ck_dimen_12dp"
+        android:layout_marginBottom="@dimen/dimen_3dp"
+        android:elevation="@dimen/dimen_10dp"
+        android:layout_marginHorizontal="@dimen/dls_ck_dimen_12dp"/>
+</FrameLayout>

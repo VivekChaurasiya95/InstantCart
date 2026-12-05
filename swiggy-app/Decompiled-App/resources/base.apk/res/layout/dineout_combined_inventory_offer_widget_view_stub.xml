@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.dls.do_component_kit.combinedinventory.buydeal.ui.offer.BuyDealOfferWidgetV2 xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/buy_deal_offer_widget_v2"
+    android:tag="layout/dineout_combined_inventory_offer_widget_view_stub_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"/>

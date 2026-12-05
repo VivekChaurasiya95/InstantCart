@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:gravity="center"
+    android:tag="layout/remove_all_button_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/remove_all_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/remove_all"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyle="body2_bold"/>
+    <in.swiggy.android.dls.icon.DlsIcon
+        android:id="@+id/close_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/dimen_4dp"
+        app:dlsIcon="generic_close_12dp"
+        app:dlsIconTint="text_color_med_emphasis"/>
+</androidx.appcompat.widget.LinearLayoutCompat>

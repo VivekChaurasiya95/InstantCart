@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/price_comparison_viewport"
+    android:visibility="gone"
+    android:clipChildren="true"
+    android:clipToPadding="true"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dls_ck_dimen_20dp">
+    <LinearLayout
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:id="@+id/price_comparison_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <FrameLayout
+            android:layout_width="@dimen/dls_ck_dimen_20dp"
+            android:layout_height="@dimen/dls_ck_dimen_20dp">
+            <ImageView
+                android:id="@+id/price_comparison_image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null"/>
+            <in.swiggy.android.dls.DLSLottieAnimationView
+                android:id="@+id/price_comparison_lottie"
+                android:visibility="gone"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:lottie_autoPlay="false"
+                app:lottie_loop="true"/>
+        </FrameLayout>
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:id="@+id/price_comparison_text"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/corner_radius_xxx_small"
+            android:maxLines="1"
+            android:includeFontPadding="false"
+            android:layout_weight="1"
+            app:dlsTextColor="food_deal_rush_primary"
+            app:dlsTextStyleV2="over_line_neutral_bold"/>
+    </LinearLayout>
+</FrameLayout>

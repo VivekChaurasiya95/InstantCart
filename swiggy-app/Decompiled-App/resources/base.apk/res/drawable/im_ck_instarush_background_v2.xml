@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="38dp"
+    android:width="68dp"
+    android:viewportWidth="68"
+    android:viewportHeight="38">
+    <path
+        android:fillColor="@drawable/_im_ck_instarush_background_v2__0_res_0x7f0800cb"
+        android:pathData="M4.4,5.269L1.4,33.269H67.4V5.269H4.4Z"/>
+    <path
+        android:fillColor="@drawable/_im_ck_instarush_background_v2__1_res_0x7f0800cc"
+        android:pathData="M4.924,0.257L5.918,0.363L1.936,37.756L0.941,37.65L4.924,0.257Z"/>
+</vector>

@@ -1,0 +1,108 @@
+package com.swiggy.ugc.rnr.v1;
+
+import com.squareup.wire.ProtoAdapter;
+import com.squareup.wire.ProtoReader;
+import com.squareup.wire.ProtoWriter;
+import com.squareup.wire.ReverseProtoWriter;
+import java.io.IOException;
+import kotlin.jvm.internal.Intrinsics;
+import okio.ByteString;
+
+/* JADX INFO: loaded from: classes5.dex */
+public final class e extends ProtoAdapter {
+    @Override // com.squareup.wire.ProtoAdapter
+    public final Object decode(ProtoReader protoReader) throws IOException {
+        long jBeginMessage = protoReader.beginMessage();
+        String strDecode = "";
+        String strDecode2 = "";
+        String strDecode3 = strDecode2;
+        String strDecode4 = strDecode3;
+        String strDecode5 = strDecode4;
+        while (true) {
+            int iNextTag = protoReader.nextTag();
+            if (iNextTag == -1) {
+                return new OrderItem(strDecode, strDecode2, strDecode3, strDecode4, strDecode5, protoReader.endMessageAndGetUnknownFields(jBeginMessage));
+            }
+            if (iNextTag == 1) {
+                strDecode = ProtoAdapter.STRING.decode(protoReader);
+            } else if (iNextTag == 2) {
+                strDecode2 = ProtoAdapter.STRING.decode(protoReader);
+            } else if (iNextTag == 3) {
+                strDecode3 = ProtoAdapter.STRING.decode(protoReader);
+            } else if (iNextTag == 4) {
+                strDecode4 = ProtoAdapter.STRING.decode(protoReader);
+            } else if (iNextTag != 5) {
+                protoReader.readUnknownField(iNextTag);
+            } else {
+                strDecode5 = ProtoAdapter.STRING.decode(protoReader);
+            }
+        }
+    }
+
+    @Override // com.squareup.wire.ProtoAdapter
+    public final void encode(ProtoWriter protoWriter, Object obj) throws IOException {
+        OrderItem orderItem = (OrderItem) obj;
+        if (!Intrinsics.e(orderItem.getItem_id(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(protoWriter, 1, orderItem.getItem_id());
+        }
+        if (!Intrinsics.e(orderItem.getSpin_id(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(protoWriter, 2, orderItem.getSpin_id());
+        }
+        if (!Intrinsics.e(orderItem.getProduct_id(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(protoWriter, 3, orderItem.getProduct_id());
+        }
+        if (!Intrinsics.e(orderItem.getName(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(protoWriter, 4, orderItem.getName());
+        }
+        if (!Intrinsics.e(orderItem.getImage(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(protoWriter, 5, orderItem.getImage());
+        }
+        protoWriter.writeBytes(orderItem.unknownFields());
+    }
+
+    @Override // com.squareup.wire.ProtoAdapter
+    public final int encodedSize(Object obj) {
+        OrderItem orderItem = (OrderItem) obj;
+        int iE = orderItem.unknownFields().e();
+        if (!Intrinsics.e(orderItem.getItem_id(), "")) {
+            iE += ProtoAdapter.STRING.encodedSizeWithTag(1, orderItem.getItem_id());
+        }
+        if (!Intrinsics.e(orderItem.getSpin_id(), "")) {
+            iE += ProtoAdapter.STRING.encodedSizeWithTag(2, orderItem.getSpin_id());
+        }
+        if (!Intrinsics.e(orderItem.getProduct_id(), "")) {
+            iE += ProtoAdapter.STRING.encodedSizeWithTag(3, orderItem.getProduct_id());
+        }
+        if (!Intrinsics.e(orderItem.getName(), "")) {
+            iE += ProtoAdapter.STRING.encodedSizeWithTag(4, orderItem.getName());
+        }
+        return !Intrinsics.e(orderItem.getImage(), "") ? ProtoAdapter.STRING.encodedSizeWithTag(5, orderItem.getImage()) + iE : iE;
+    }
+
+    @Override // com.squareup.wire.ProtoAdapter
+    public final Object redact(Object obj) {
+        return OrderItem.a((OrderItem) obj, ByteString.f88811d);
+    }
+
+    @Override // com.squareup.wire.ProtoAdapter
+    public final void encode(ReverseProtoWriter reverseProtoWriter, Object obj) throws IOException {
+        OrderItem orderItem = (OrderItem) obj;
+        reverseProtoWriter.writeBytes(orderItem.unknownFields());
+        if (!Intrinsics.e(orderItem.getImage(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(reverseProtoWriter, 5, orderItem.getImage());
+        }
+        if (!Intrinsics.e(orderItem.getName(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(reverseProtoWriter, 4, orderItem.getName());
+        }
+        if (!Intrinsics.e(orderItem.getProduct_id(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(reverseProtoWriter, 3, orderItem.getProduct_id());
+        }
+        if (!Intrinsics.e(orderItem.getSpin_id(), "")) {
+            ProtoAdapter.STRING.encodeWithTag(reverseProtoWriter, 2, orderItem.getSpin_id());
+        }
+        if (Intrinsics.e(orderItem.getItem_id(), "")) {
+            return;
+        }
+        ProtoAdapter.STRING.encodeWithTag(reverseProtoWriter, 1, orderItem.getItem_id());
+    }
+}

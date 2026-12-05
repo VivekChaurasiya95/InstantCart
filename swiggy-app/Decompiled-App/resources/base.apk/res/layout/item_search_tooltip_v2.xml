@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layout_tooltip"
+    android:tag="layout/item_search_tooltip_v2_0"
+    android:paddingTop="@dimen/dimen_8dp"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/dimen_16dp"
+    android:layout_marginStart="@dimen/dimen_16dp"
+    android:layout_marginEnd="@dimen/dimen_16dp">
+    <View
+        android:id="@+id/rotate_view"
+        android:tag="binding_1"
+        android:layout_width="@dimen/dimen_16dp"
+        android:layout_height="@dimen/dimen_16dp"
+        android:layout_marginTop="@dimen/dimen_neg_6dp"
+        android:rotation="45"/>
+    <androidx.cardview.widget.CardView
+        android:tag="binding_2"
+        android:focusable="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="@dimen/dimen_12dp"
+        app:cardElevation="@dimen/dimen_0dp"
+        app:cardPreventCornerOverlap="false">
+        <in.swiggy.android.dls.textview.DlsTextView
+            android:id="@+id/title"
+            android:tag="binding_3"
+            android:padding="@dimen/dimen_16dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:dlsTextColor="text_color_high_emphasis"
+            app:dlsTextStyle="body2_regular"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </androidx.cardview.widget.CardView>
+</FrameLayout>

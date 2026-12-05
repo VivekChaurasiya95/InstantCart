@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView
+        android:id="@+id/pass_price_background"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/im_ck_pass_price_background"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/pass_price_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/im_ck_dimen_6dp"
+        android:maxLines="1"
+        android:layout_marginStart="@dimen/im_ck_dimen_12dp"
+        app:dlsTextColor="item_pass_primary"
+        app:dlsTextStyleV2="body2_neutral_bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <TextView
+        android:textAppearance="@style/TextAppearance.Swiggy.PassPrice.TagLine.Top"
+        android:id="@+id/pass_price_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/im_ck_pass_price_label"
+        android:maxLines="1"
+        android:alpha="0.9"
+        android:textAlignment="textStart"
+        android:layout_marginStart="@dimen/im_ck_dimen_10dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/pass_price_value"/>
+</merge>

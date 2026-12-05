@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:tag="layout/item_featured_products_highlight_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <View
+        android:tag="binding_1"
+        android:background="@color/instaup_highlight_section_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/dimen_16dp"
+        android:layout_marginBottom="@dimen/dimen_16dp"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/highlight_title"
+        android:tag="binding_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dimen_8dp"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="over_line_neutral_medium"/>
+    <in.swiggy.android.commonsui.view.SwiggyCommonRecyclerView
+        android:id="@+id/labels_list"
+        android:tag="binding_3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false"/>
+</LinearLayout>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/dls_ck_tabs_v2_default"/>
+            <corners android:radius="@dimen/dls_ck_dimen_6dp"/>
+        </shape>
+    </item>
+</selector>

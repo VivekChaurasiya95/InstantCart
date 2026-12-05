@@ -1,0 +1,28 @@
+{
+  "version": "2",
+  "config": {
+    "version": "v0",
+    "release_config_timeout": 1000,
+    "boot_timeout": 1000,
+    "properties": {}
+  },
+  "package": {
+    "version": "3.6.21.2",
+    "name": "Hyper OS",
+    "index": {
+      "url": "https://assets.juspay.in/juspay/hyper-os/in.juspay.hyperos/release/2.0rc1/3.6.21/v1-boot_loader.zip",
+      "file_path": "v1-boot_loader.zip"
+    },
+    "important": [],
+    "lazy": [],
+    "properties": {
+      "manifest": {
+
+      },
+      "manifest_hash": {
+
+      }
+    }
+  },
+  "resources": []
+}

@@ -1,0 +1,6 @@
+package com.google.android.material.textfield;
+
+/* JADX INFO: loaded from: classes4.dex */
+public interface y {
+    void a(TextInputLayout textInputLayout);
+}

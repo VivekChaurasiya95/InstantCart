@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/design_default_color_on_primary"/>
+    <corners
+        android:topLeftRadius="@dimen/dls_ck_dimen_0dp"
+        android:topRightRadius="@dimen/dls_ck_dimen_0dp"
+        android:bottomLeftRadius="@dimen/dls_ck_dimen_4dp"
+        android:bottomRightRadius="@dimen/dls_ck_dimen_4dp"/>
+</shape>

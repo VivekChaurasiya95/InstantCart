@@ -1,0 +1,59 @@
+package in.swiggy.android.tejas.feature.tracking.model.network;
+
+import androidx.camera.camera2.internal.l;
+import com.google.gson.annotations.SerializedName;
+import com.newrelic.agent.android.sessionReplay.compose.ComposeSessionReplayConstants;
+import defpackage.w;
+import kotlin.Metadata;
+import kotlin.jvm.internal.Intrinsics;
+import org.bouncycastle.crypto.params.SkeinParameters;
+
+/* JADX INFO: loaded from: classes7.dex */
+@Metadata(d1 = {"\u0000\u0010\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\u0010\u000e\n\u0002\b\r\b\u0086\b\u0018\u00002\u00020\u0001R$\u0010\u0003\u001a\u0004\u0018\u00010\u00028\u0006@\u0006X\u0087\u000e¢\u0006\u0012\n\u0004\b\u0003\u0010\u0004\u001a\u0004\b\u0005\u0010\u0006\"\u0004\b\u0007\u0010\bR$\u0010\t\u001a\u0004\u0018\u00010\u00028\u0006@\u0006X\u0087\u000e¢\u0006\u0012\n\u0004\b\t\u0010\u0004\u001a\u0004\b\n\u0010\u0006\"\u0004\b\u000b\u0010\bR$\u0010\f\u001a\u0004\u0018\u00010\u00028\u0006@\u0006X\u0087\u000e¢\u0006\u0012\n\u0004\b\f\u0010\u0004\u001a\u0004\b\r\u0010\u0006\"\u0004\b\u000e\u0010\b¨\u0006\u000f"}, d2 = {"Lin/swiggy/android/tejas/feature/tracking/model/network/c;", "", "", ComposeSessionReplayConstants.HtmlElements.INPUT_TYPE_TEXT, "Ljava/lang/String;", "a", "()Ljava/lang/String;", "setText", "(Ljava/lang/String;)V", "bgColor", "getBgColor", "setBgColor", "textColor", "b", "setTextColor", "tejas"}, k = 1, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public final /* data */ class c {
+
+    @SerializedName(ComposeSessionReplayConstants.HtmlElements.INPUT_TYPE_TEXT)
+    private String text = null;
+
+    @SerializedName("bgColor")
+    private String bgColor = null;
+
+    @SerializedName("textColor")
+    private String textColor = null;
+
+    /* JADX INFO: renamed from: a, reason: from getter */
+    public final String getText() {
+        return this.text;
+    }
+
+    /* JADX INFO: renamed from: b, reason: from getter */
+    public final String getTextColor() {
+        return this.textColor;
+    }
+
+    public final boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof c)) {
+            return false;
+        }
+        c cVar = (c) obj;
+        return Intrinsics.e(this.text, cVar.text) && Intrinsics.e(this.bgColor, cVar.bgColor) && Intrinsics.e(this.textColor, cVar.textColor);
+    }
+
+    public final int hashCode() {
+        String str = this.text;
+        int iHashCode = (str == null ? 0 : str.hashCode()) * 31;
+        String str2 = this.bgColor;
+        int iHashCode2 = (iHashCode + (str2 == null ? 0 : str2.hashCode())) * 31;
+        String str3 = this.textColor;
+        return iHashCode2 + (str3 != null ? str3.hashCode() : 0);
+    }
+
+    public final String toString() {
+        String str = this.text;
+        String str2 = this.bgColor;
+        return l.v(w.w("TopLabelEta(text=", str, ", bgColor=", str2, ", textColor="), this.textColor, ")");
+    }
+}

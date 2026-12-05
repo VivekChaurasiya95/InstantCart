@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <in.swiggy.dls.im.componentkit.image.ZoomableImageView
+        android:id="@+id/full_screen_image_preview"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/im_ck_dimen_24dp"
+        android:src="@drawable/instamart_placeholder"
+        android:scaleType="matrix"
+        android:importantForAccessibility="no"/>
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/full_screen_image_preview_no_zoom"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="@dimen/im_ck_dimen_24dp"
+        android:src="@drawable/instamart_placeholder"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

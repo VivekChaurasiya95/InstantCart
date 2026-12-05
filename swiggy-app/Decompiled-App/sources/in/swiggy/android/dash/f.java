@@ -1,0 +1,50 @@
+package in.swiggy.android.dash;
+
+/* JADX INFO: loaded from: classes3.dex */
+public abstract class f {
+    public static int add_address_current_location_translation = 2131165273;
+    public static int add_address_map_translation = 2131165274;
+    public static int dimen_152dp = 2131165584;
+    public static int dimen_180dp = 2131165610;
+    public static int dimen_221dp = 2131165648;
+    public static int dimen_254dp = 2131165665;
+    public static int dimen_284dp = 2131165681;
+    public static int dimen_53dp = 2131165748;
+    public static int feedback_line_height = 2131166244;
+    public static int feedback_line_height2 = 2131166245;
+    public static int font_size_10sp = 2131166266;
+    public static int font_size_11sp = 2131166267;
+    public static int font_size_12sp = 2131166268;
+    public static int font_size_13sp = 2131166270;
+    public static int font_size_14sp = 2131166271;
+    public static int font_size_15sp = 2131166272;
+    public static int font_size_16sp = 2131166273;
+    public static int font_size_17sp = 2131166274;
+    public static int font_size_18sp = 2131166275;
+    public static int font_size_19sp = 2131166276;
+    public static int font_size_20sp = 2131166278;
+    public static int font_size_22sp = 2131166279;
+    public static int font_size_24sp = 2131166280;
+    public static int font_size_25sp = 2131166281;
+    public static int font_size_26sp = 2131166282;
+    public static int font_size_28sp = 2131166283;
+    public static int font_size_2sp = 2131166284;
+    public static int font_size_30sp = 2131166285;
+    public static int font_size_35sp = 2131166287;
+    public static int font_size_3sp = 2131166289;
+    public static int font_size_40sp = 2131166290;
+    public static int font_size_4sp = 2131166292;
+    public static int font_size_54sp = 2131166294;
+    public static int font_size_6sp = 2131166296;
+    public static int font_size_7sp = 2131166297;
+    public static int font_size_8sp = 2131166298;
+    public static int font_size_9sp = 2131166299;
+    public static int from_to_divider_height = 2131166307;
+    public static int from_to_incomplete_divider_height = 2131166308;
+    public static int line_spacing_3sp = 2131166544;
+    public static int line_spacing_5sp = 2131166545;
+    public static int margin_big = 2131166571;
+    public static int margin_large = 2131166572;
+    public static int margin_normal = 2131166573;
+    public static int margin_small = 2131166575;
+}

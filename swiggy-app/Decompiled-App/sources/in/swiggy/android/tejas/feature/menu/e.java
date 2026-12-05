@@ -1,0 +1,13 @@
+package in.swiggy.android.tejas.feature.menu;
+
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes7.dex */
+public final class e {
+
+    @NotNull
+    public static final e INSTANCE = new e();
+
+    private e() {
+    }
+}

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <include layout="@layout/im_ck_open_item_v4_top_container_price_first"/>
+    <in.swiggy.dls.im.componentkit.items.selectButton.SelectableButton
+        android:id="@+id/btn_select"
+        android:paddingTop="@dimen/im_ck_dimen_4dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/dimen_neg_4dp"
+        android:paddingStart="@dimen/im_ck_dimen_4dp"
+        android:layout_marginEnd="@dimen/dimen_neg_4dp"
+        android:elevation="@dimen/im_ck_dimen_2dp"
+        app:layout_constraintBottom_toBottomOf="@+id/media_recycler"
+        app:layout_constraintEnd_toEndOf="@+id/media_recycler"/>
+    <FrameLayout
+        android:id="@+id/lock_button_container"
+        android:background="@drawable/im_ck_bxgy_lock_button_bg"
+        android:padding="@dimen/im_ck_dimen_8dp"
+        android:visibility="gone"
+        android:clickable="true"
+        android:layout_width="@dimen/im_ck_dimen_36dp"
+        android:layout_height="@dimen/im_ck_dimen_36dp"
+        android:elevation="@dimen/im_ck_dimen_2dp"
+        app:layout_constraintBottom_toBottomOf="@+id/media_recycler"
+        app:layout_constraintEnd_toEndOf="@+id/media_recycler">
+        <in.swiggy.android.dls.icon.DlsIcon
+            android:layout_gravity="center"
+            android:id="@+id/lock_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:dlsIcon="dls_lock_smooth_filled_20dp"/>
+    </FrameLayout>
+    <in.swiggy.android.widget.instamart.item.component.OfferFreebieDescriptionView
+        android:id="@+id/description_item_container"
+        android:layout_width="@dimen/im_ck_dimen_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_6dp"
+        app:layout_constraintEnd_toEndOf="@+id/media_recycler"
+        app:layout_constraintStart_toStartOf="@+id/media_recycler"
+        app:layout_constraintTop_toBottomOf="@+id/media_recycler"/>
+</merge>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/home_crouton_stack_container"
+    android:tag="layout/home_crouton_stack_0"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <ViewStub
+        android:layout_gravity="bottom"
+        android:id="@+id/overlay_track_crouton"
+        android:layout="@layout/overlay_crouton_layout"
+        android:inflatedId="@+id/overlay_crouton_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+    <include
+        android:layout_gravity="bottom"
+        android:id="@+id/home_crouton_stack_light"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        layout="@layout/home_crouton_stack_light"/>
+    <ViewStub
+        android:layout_gravity="bottom"
+        android:id="@+id/home_crouton_stack_dark_stub"
+        android:tag="binding_1"
+        android:layout="@layout/home_crouton_stack_dark"
+        android:inflatedId="@+id/home_crouton_stack_dark"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

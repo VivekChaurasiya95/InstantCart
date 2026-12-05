@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:layout_gravity="center"
+        android:id="@+id/quantity_text_1"
+        android:padding="@dimen/spacing_x_small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsTextColor="text_color_button_primary_sub"
+        app:dlsTextStyle="button1"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:layout_gravity="center"
+        android:id="@+id/quantity_text_2"
+        android:padding="@dimen/spacing_x_small"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsTextColor="text_color_button_primary_sub"
+        app:dlsTextStyle="button1"/>
+</merge>

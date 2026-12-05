@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.cardcontainer.CardContainer xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cl_action_item_container"
+    android:tag="layout/dls_ck_popup_menu_container_0"
+    android:layout_width="@dimen/dimen_155dp"
+    android:layout_height="wrap_content"
+    android:maxWidth="@dimen/dimen_200dp"
+    android:minWidth="@dimen/dimen_155dp">
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/closeButton"
+        android:layout_width="@dimen/dimen_20dp"
+        android:layout_height="@dimen/dimen_20dp"
+        android:layout_marginTop="@dimen/dls_ck_dimen_12dp"
+        android:src="@drawable/ic_close_icon_explicit_signal"
+        android:layout_marginEnd="@dimen/dimen_12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_popup"
+        android:scrollbars="vertical"
+        android:clipToPadding="false"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_28dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+</in.swiggy.android.dls.cardcontainer.CardContainer>

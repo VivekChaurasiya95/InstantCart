@@ -1,0 +1,34 @@
+package in.swiggy.android.tejas.dinersone.feature.dineout.digitalmenuconfig.model;
+
+import java.io.Serializable;
+import kotlin.Metadata;
+import kotlin.enums.a;
+import kotlin.enums.b;
+import org.bouncycastle.crypto.params.SkeinParameters;
+import org.jetbrains.annotations.NotNull;
+
+/* JADX INFO: loaded from: classes7.dex */
+@Metadata(d1 = {"\u0000\u0016\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0010\u0010\n\u0000\n\u0002\u0010\u000e\n\u0002\b\u0007\b\u0086\u0081\u0002\u0018\u00002\u00020\u00012\b\u0012\u0004\u0012\u00020\u00000\u0002B\u0011\b\u0002\u0012\u0006\u0010\u0003\u001a\u00020\u0004¢\u0006\u0004\b\u0005\u0010\u0006R\u0011\u0010\u0003\u001a\u00020\u0004¢\u0006\b\n\u0000\u001a\u0004\b\u0007\u0010\bj\u0002\b\tj\u0002\b\n¨\u0006\u000b"}, d2 = {"Lin/swiggy/android/tejas/dinersone/feature/dineout/digitalmenuconfig/model/DigitalMenuVersion;", "Ljava/io/Serializable;", "", "value", "", "<init>", "(Ljava/lang/String;ILjava/lang/String;)V", "getValue", "()Ljava/lang/String;", "DIGITAL_MENU_VERSION_V1", "DIGITAL_MENU_VERSION_V2", "tejas"}, k = 1, mv = {2, 2, 0}, xi = SkeinParameters.PARAM_TYPE_MESSAGE)
+public enum DigitalMenuVersion implements Serializable {
+    DIGITAL_MENU_VERSION_V1("DIGITAL_MENU_VERSION_V1"),
+    DIGITAL_MENU_VERSION_V2("DIGITAL_MENU_VERSION_V2");
+
+    private static final /* synthetic */ a $ENTRIES = b.a(values());
+
+    @NotNull
+    private final String value;
+
+    DigitalMenuVersion(String str) {
+        this.value = str;
+    }
+
+    @NotNull
+    public static a getEntries() {
+        return $ENTRIES;
+    }
+
+    @NotNull
+    public final String getValue() {
+        return this.value;
+    }
+}

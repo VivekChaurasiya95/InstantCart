@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/no_results_state"
+    android:tag="layout/pathway_unavailable_0"
+    android:paddingLeft="@dimen/dimen_40dp"
+    android:paddingRight="@dimen/dimen_40dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:paddingHorizontal="@dimen/dimen_40dp">
+    <ImageView
+        android:id="@+id/for_image"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_215dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toTopOf="@+id/title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:gravity="center"
+        android:id="@+id/title"
+        android:tag="binding_2"
+        android:layout_width="@dimen/dimen_0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_12dp"
+        app:dlsTextColor="text_color_med_emphasis"
+        app:dlsTextStyle="header5_black"
+        app:layout_constraintBottom_toTopOf="@+id/btnSeeAll"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/for_image"/>
+    <in.swiggy.android.dls.button.NormalButton
+        android:id="@+id/btnSeeAll"
+        android:tag="binding_3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dimen_30dp"
+        android:text="See all food options"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/title"
+        app:layout_constraintVertical_bias="0"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

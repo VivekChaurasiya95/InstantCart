@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/buy_deal_date_slot_scroll_widget"
+    android:tag="layout/dineout_combined_inventory_date_slot_item_0"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <in.swiggy.dls.do_component_kit.combinedinventory.buydeal.ui.dateSlotWidget.date.BuyDealDateSlotWidgetV2
+        android:id="@+id/deal_slot_v2"
+        android:tag="binding_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+</FrameLayout>

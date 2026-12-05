@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<in.swiggy.android.dls.DLSLottieAnimationView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/icon"
+    android:layout_width="@dimen/dls_ck_dimen_30dp"
+    android:layout_height="@dimen/dls_ck_dimen_30dp"
+    android:scaleType="centerCrop"/>

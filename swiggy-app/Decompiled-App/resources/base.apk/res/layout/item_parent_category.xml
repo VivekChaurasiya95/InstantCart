@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="layout/item_parent_category_0"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <FrameLayout
+        android:id="@+id/category_container"
+        android:tag="binding_1"
+        android:layout_width="66dp"
+        android:layout_height="66dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_gravity="center"
+            android:id="@+id/category_image"
+            android:tag="binding_2"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/ShapeableImageViewAppearance.Corner.CornerSize50Percent"/>
+    </FrameLayout>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:ellipsize="end"
+        android:gravity="center"
+        android:id="@+id/category_title"
+        android:tag="binding_3"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:maxLines="2"
+        app:dlsTextColor="text_color_high_emphasis_inverse"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/category_container"
+        app:layout_constraintStart_toStartOf="@+id/category_container"
+        app:layout_constraintTop_toBottomOf="@+id/category_container"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

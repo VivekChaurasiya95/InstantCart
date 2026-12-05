@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:theme="@style/Theme.Swiggy.Storefront.Light"
+    android:tag="layout/view_item_total_0"
+    android:paddingLeft="16dp"
+    android:paddingTop="4dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="4dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="4dp">
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/item_total_label"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="body3_neutral_regular"
+        app:textAllCaps="false"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/item_label"
+        android:tag="binding_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/dimen_64dp"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="body3_neutral_regular"
+        app:layout_constraintRight_toLeftOf="@+id/amount"
+        app:textAllCaps="false"/>
+    <in.swiggy.android.dls.textview.DlsTextView
+        android:id="@+id/amount"
+        android:tag="binding_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:dlsTextColor="text_color_high_emphasis"
+        app:dlsTextStyleV2="body3_neutral_regular"
+        app:layout_constraintRight_toRightOf="parent"
+        app:textAllCaps="false"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:height="302dp"
+    android:width="259dp"
+    android:viewportWidth="259"
+    android:viewportHeight="302">
+    <group
+        android:pivotX="124"
+        android:pivotY="144"
+        android:scaleY="0.4533">
+        <path
+            android:fillColor="@drawable/_cluster_card_refresh_glow__0_res_0x7f08001b"
+            android:pathData="M-128,144 a252,236.07 0 1,0 504,0 a252,236.07 0 1,0 -504,0 Z"/>
+    </group>
+</vector>
