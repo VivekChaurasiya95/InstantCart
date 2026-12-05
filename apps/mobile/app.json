@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "InstantCart",
+    "slug": "instantcart",
+    "version": "0.1.0",
+    "scheme": "instantcart",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FF5200"
+    }
+  }
+}
+

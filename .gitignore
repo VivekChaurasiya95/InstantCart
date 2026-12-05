@@ -5,3 +5,21 @@ CON.java
 PRN.java
 AUX.java
 NUL.java
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.next/
+.expo/
+*.tsbuildinfo
+
+# Environment & logs
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+pnpm-debug.log*

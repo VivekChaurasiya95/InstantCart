@@ -1,0 +1,29 @@
+{
+  "name": "@instantcart/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@instantcart/adapters": "workspace:*",
+    "@instantcart/cart-pricing": "workspace:*",
+    "@instantcart/catalog": "workspace:*",
+    "@instantcart/db": "workspace:*",
+    "@instantcart/dispatch-routing": "workspace:*",
+    "@instantcart/discovery": "workspace:*",
+    "@instantcart/identity": "workspace:*",
+    "@instantcart/order-core": "workspace:*",
+    "@instantcart/policy-config": "workspace:*",
+    "@instantcart/shared-kernel": "workspace:*",
+    "fastify": "^5.2.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
