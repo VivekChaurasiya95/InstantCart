@@ -1,5 +1,6 @@
 import { MapsAdapter } from "@instantcart/adapters";
 import { CatalogItem, CatalogService, Merchant } from "@instantcart/catalog";
+import { PolicyService } from "@instantcart/policy-config";
 import { MerchantId } from "@instantcart/shared-kernel";
 
 export interface DiscoveryFilter {
@@ -36,11 +37,18 @@ export interface StoreMenuResponseDto {
   }>;
 }
 
+export interface CompatibleStoreCardDto extends RestaurantCardDto {
+  readonly detourSeconds: number;
+  readonly combinedEtaMinutes: number;
+  readonly compatibilityBadge: string;
+}
+
 export class DiscoveryService {
   constructor(
     private readonly catalog: CatalogService,
-    private readonly maps: MapsAdapter
-  ) {}
+    private readonly maps: MapsAdapter,
+    private readonly policies?: PolicyService
+  ) { }
 
   async getHomeFeed(filter: DiscoveryFilter): Promise<readonly RestaurantCardDto[]> {
     const merchants = this.catalog.listMerchants();
@@ -112,6 +120,63 @@ export class DiscoveryService {
         items
       }))
     };
+  }
+
+  /**
+   * Evaluates nearby stores for Instant Cart (N > 1) compatibility relative to
+   * a primary merchant in the cart and the customer's drop address.
+   */
+  async getCompatibleNearbyStores(
+    primaryMerchantId: MerchantId,
+    customerLat: number,
+    customerLng: number
+  ): Promise<readonly CompatibleStoreCardDto[]> {
+    const primary = this.catalog.getMerchant(primaryMerchantId);
+    const maxDetourSec = this.policies
+      ? await this.policies.get("instantcart.max_detour_seconds")
+      : 360;
+    const maxCombinedEtaSec = this.policies
+      ? await this.policies.get("instantcart.max_combined_eta_seconds")
+      : 2700;
+
+    const directLeg = await this.maps.estimateRoute(
+      { lat: primary.lat, lng: primary.lng },
+      { lat: customerLat, lng: customerLng }
+    );
+
+    const compatible: CompatibleStoreCardDto[] = [];
+    for (const candidate of this.catalog.listMerchants()) {
+      if (candidate.id === primaryMerchantId || !candidate.isOpen) continue;
+
+      const legAtoB = await this.maps.estimateRoute(
+        { lat: primary.lat, lng: primary.lng },
+        { lat: candidate.lat, lng: candidate.lng }
+      );
+      const legBtoDrop = await this.maps.estimateRoute(
+        { lat: candidate.lat, lng: candidate.lng },
+        { lat: customerLat, lng: customerLng }
+      );
+
+      const detourSeconds = Math.max(0, legAtoB.durationSeconds + legBtoDrop.durationSeconds - directLeg.durationSeconds);
+      if (detourSeconds > maxDetourSec) continue;
+
+      const maxPrepSec = Math.max(
+        primary.baselinePrepSec + primary.busyPrepBoostSec,
+        candidate.baselinePrepSec + candidate.busyPrepBoostSec
+      );
+      const combinedSec = maxPrepSec + legAtoB.durationSeconds + legBtoDrop.durationSeconds;
+      if (combinedSec > maxCombinedEtaSec) continue;
+
+      const etaMin = Math.max(10, Math.round(combinedSec / 60));
+      compatible.push({
+        ...this.toCardDto(candidate, etaMin, legAtoB.distanceMeters + legBtoDrop.distanceMeters),
+        detourSeconds,
+        combinedEtaMinutes: etaMin,
+        compatibilityBadge: `+${Math.max(1, Math.round(detourSeconds / 60))} min detour`
+      });
+    }
+
+    return compatible.sort((a, b) => a.detourSeconds - b.detourSeconds);
   }
 
   private toCardDto(m: Merchant, etaMin: number, distanceMeters: number): RestaurantCardDto {

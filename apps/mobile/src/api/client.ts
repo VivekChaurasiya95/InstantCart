@@ -74,10 +74,17 @@ export class InstantCartApiClient {
     return this.request(`/v1/merchants/${merchantId}/menu?${params.toString()}`);
   }
 
-  async addToCart(catalogItemId: string, quantity: number, replaceCart = false) {
+  async getCompatibleStores(primaryMerchantId: string, lat: number, lng: number) {
+    const params = new URLSearchParams({ primaryMerchantId, lat: String(lat), lng: String(lng) });
+    return this.request<{ stores: Array<RestaurantCard & { detourSeconds: number; combinedEtaMinutes: number; compatibilityBadge: string }> }>(
+      `/v1/discovery/compatible-stores?${params.toString()}`
+    );
+  }
+
+  async addToCart(catalogItemId: string, quantity: number, replaceCart = false, allowMultiMerchant = false) {
     return this.request<{ cart: CartResponse }>("/v1/cart/items", {
       method: "POST",
-      body: JSON.stringify({ catalogItemId, quantity, replaceCart })
+      body: JSON.stringify({ catalogItemId, quantity, replaceCart, allowMultiMerchant })
     });
   }
 
@@ -97,6 +104,35 @@ export class InstantCartApiClient {
       method: "POST",
       headers: { "idempotency-key": idempotencyKey },
       body: JSON.stringify({ paymentMethod, deliveryAddress })
+    });
+  }
+
+  async submitRating(
+    parentOrderId: string,
+    payload: { merchantOrderId: string; merchantScore: number; riderScore?: number; comment?: string }
+  ) {
+    return this.request(`/v1/orders/${parentOrderId}/ratings`, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async createSupportTicket(payload: {
+    parentOrderId: string;
+    merchantOrderId?: string;
+    issueType: "MISSING_ITEM" | "WRONG_ITEM" | "DAMAGED_ITEM" | "LATE_DELIVERY";
+    description: string;
+    claimedAmountMinor?: number;
+  }) {
+    return this.request("/v1/support/tickets", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async requestMaskedCall(parentOrderId: string) {
+    return this.request(`/v1/orders/${parentOrderId}/masked-call`, {
+      method: "POST"
     });
   }
 }

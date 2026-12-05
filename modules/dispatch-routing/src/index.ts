@@ -92,6 +92,37 @@ export class DispatchRoutingService {
       throw new DomainError("NO_RIDERS_AVAILABLE", "No online riders available", 503);
     }
 
+    const activeMerchantOrders = order.merchantOrders.filter(
+      (m) => m.status !== "REJECTED" && m.status !== "CANCELLED"
+    );
+    if (activeMerchantOrders.length === 0) {
+      throw new DomainError("NO_ACTIVE_MERCHANTS", "No active merchant orders to dispatch", 409);
+    }
+
+    // Evaluate pickup sequence (for N=2, compare A->B->Drop vs B->A->Drop)
+    let orderedMerchants = [...activeMerchantOrders];
+    if (activeMerchantOrders.length === 2) {
+      const [mA, mB] = activeMerchantOrders as [typeof activeMerchantOrders[0], typeof activeMerchantOrders[1]];
+      const merchA = this.catalog.getMerchant(mA.merchantId);
+      const merchB = this.catalog.getMerchant(mB.merchantId);
+      const drop = { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng };
+      const riderPt = { lat: onlineRiders[0]!.lat, lng: onlineRiders[0]!.lng };
+
+      const abCost =
+        (await this.maps.estimateRoute(riderPt, merchA)).durationSeconds +
+        (await this.maps.estimateRoute(merchA, merchB)).durationSeconds +
+        (await this.maps.estimateRoute(merchB, drop)).durationSeconds;
+
+      const baCost =
+        (await this.maps.estimateRoute(riderPt, merchB)).durationSeconds +
+        (await this.maps.estimateRoute(merchB, merchA)).durationSeconds +
+        (await this.maps.estimateRoute(merchA, drop)).durationSeconds;
+
+      if (baCost < abCost) {
+        orderedMerchants = [mB, mA];
+      }
+    }
+
     // Build 1..N pickup stops + 1 customer drop stop
     const stops: DeliveryStop[] = [];
     let totalDist = 0;
@@ -99,8 +130,8 @@ export class DispatchRoutingService {
     let prevLat = onlineRiders[0]!.lat;
     let prevLng = onlineRiders[0]!.lng;
 
-    for (let i = 0; i < order.merchantOrders.length; i++) {
-      const mo = order.merchantOrders[i]!;
+    for (let i = 0; i < orderedMerchants.length; i++) {
+      const mo = orderedMerchants[i]!;
       const m = this.catalog.getMerchant(mo.merchantId);
       const leg = await this.maps.estimateRoute({ lat: prevLat, lng: prevLng }, { lat: m.lat, lng: m.lng });
       totalDist += leg.distanceMeters;
@@ -192,6 +223,7 @@ export class DispatchRoutingService {
 
     const order = this.orderCore.getOrder(a.parentOrderId);
     for (const mo of order.merchantOrders) {
+      if (mo.status === "REJECTED" || mo.status === "CANCELLED") continue;
       await this.orderCore.merchantUpdateStatus(a.parentOrderId, mo.id, "COMPLETED");
     }
 

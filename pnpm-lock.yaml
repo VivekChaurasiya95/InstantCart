@@ -44,12 +44,21 @@ importers:
       '@instantcart/identity':
         specifier: workspace:*
         version: link:../../modules/identity
+      '@instantcart/kitchen-orchestration':
+        specifier: workspace:*
+        version: link:../../modules/kitchen-orchestration
       '@instantcart/order-core':
         specifier: workspace:*
         version: link:../../modules/order-core
+      '@instantcart/payments-ledger':
+        specifier: workspace:*
+        version: link:../../modules/payments-ledger
       '@instantcart/policy-config':
         specifier: workspace:*
         version: link:../../packages/policy-config
+      '@instantcart/ratings-support':
+        specifier: workspace:*
+        version: link:../../modules/ratings-support
       '@instantcart/shared-kernel':
         specifier: workspace:*
         version: link:../../packages/shared-kernel
@@ -136,6 +145,9 @@ importers:
       '@instantcart/catalog':
         specifier: workspace:*
         version: link:../catalog
+      '@instantcart/policy-config':
+        specifier: workspace:*
+        version: link:../../packages/policy-config
       '@instantcart/shared-kernel':
         specifier: workspace:*
         version: link:../../packages/shared-kernel
@@ -176,6 +188,28 @@ importers:
         specifier: ^5.7.2
         version: 5.9.3
 
+  modules/kitchen-orchestration:
+    dependencies:
+      '@instantcart/adapters':
+        specifier: workspace:*
+        version: link:../../packages/adapters
+      '@instantcart/catalog':
+        specifier: workspace:*
+        version: link:../catalog
+      '@instantcart/order-core':
+        specifier: workspace:*
+        version: link:../order-core
+      '@instantcart/policy-config':
+        specifier: workspace:*
+        version: link:../../packages/policy-config
+      '@instantcart/shared-kernel':
+        specifier: workspace:*
+        version: link:../../packages/shared-kernel
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
   modules/order-core:
     dependencies:
       '@instantcart/adapters':
@@ -193,6 +227,44 @@ importers:
       '@instantcart/policy-config':
         specifier: workspace:*
         version: link:../../packages/policy-config
+      '@instantcart/shared-kernel':
+        specifier: workspace:*
+        version: link:../../packages/shared-kernel
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  modules/payments-ledger:
+    dependencies:
+      '@instantcart/adapters':
+        specifier: workspace:*
+        version: link:../../packages/adapters
+      '@instantcart/catalog':
+        specifier: workspace:*
+        version: link:../catalog
+      '@instantcart/dispatch-routing':
+        specifier: workspace:*
+        version: link:../dispatch-routing
+      '@instantcart/order-core':
+        specifier: workspace:*
+        version: link:../order-core
+      '@instantcart/shared-kernel':
+        specifier: workspace:*
+        version: link:../../packages/shared-kernel
+    devDependencies:
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+
+  modules/ratings-support:
+    dependencies:
+      '@instantcart/catalog':
+        specifier: workspace:*
+        version: link:../catalog
+      '@instantcart/order-core':
+        specifier: workspace:*
+        version: link:../order-core
       '@instantcart/shared-kernel':
         specifier: workspace:*
         version: link:../../packages/shared-kernel

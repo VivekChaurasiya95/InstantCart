@@ -17,8 +17,11 @@
     "@instantcart/dispatch-routing": "workspace:*",
     "@instantcart/discovery": "workspace:*",
     "@instantcart/identity": "workspace:*",
+    "@instantcart/kitchen-orchestration": "workspace:*",
     "@instantcart/order-core": "workspace:*",
+    "@instantcart/payments-ledger": "workspace:*",
     "@instantcart/policy-config": "workspace:*",
+    "@instantcart/ratings-support": "workspace:*",
     "@instantcart/shared-kernel": "workspace:*",
     "fastify": "^5.2.0"
   },

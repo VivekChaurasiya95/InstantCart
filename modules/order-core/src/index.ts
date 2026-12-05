@@ -258,7 +258,12 @@ export class OrderCoreService {
     const order = this.getOrder(parentOrderId);
     const mo = this.getMerchantOrder(order, merchantOrderId);
 
-    const targetStatus = resolvePostAcceptanceMerchantStatus(order.merchantOrders.length);
+    const maxPrepSec = Math.max(...order.merchantOrders.map((m) => m.estimatedPrepSec));
+    const isAnchor = order.merchantOrders.length === 1 || mo.estimatedPrepSec === maxPrepSec;
+    const targetStatus = isAnchor
+      ? "READY_TO_PREP"
+      : resolvePostAcceptanceMerchantStatus(order.merchantOrders.length);
+
     assertTransition("MerchantOrder", MERCHANT_ORDER_TRANSITIONS, mo.status, targetStatus);
     mo.status = targetStatus;
     mo.version += 1;
@@ -280,6 +285,59 @@ export class OrderCoreService {
     });
 
     return order;
+  }
+
+  async merchantReject(
+    parentOrderId: ParentOrderId,
+    merchantOrderId: MerchantOrderId,
+    reason: string
+  ): Promise<{ order: ParentOrder; fallbackApplied: FallbackPreference; refundAmountMinor: number }> {
+    const order = this.getOrder(parentOrderId);
+    const mo = this.getMerchantOrder(order, merchantOrderId);
+
+    assertTransition("MerchantOrder", MERCHANT_ORDER_TRANSITIONS, mo.status, "REJECTED");
+    mo.status = "REJECTED";
+    mo.version += 1;
+
+    const remaining = order.merchantOrders.filter(
+      (m) => m.status !== "REJECTED" && m.status !== "CANCELLED"
+    );
+
+    let refundAmountMinor = 0;
+    if (remaining.length === 0 || order.fallbackPreference === "CANCEL_ALL") {
+      for (const rem of remaining) {
+        assertTransition("MerchantOrder", MERCHANT_ORDER_TRANSITIONS, rem.status, "CANCELLED");
+        rem.status = "CANCELLED";
+        rem.version += 1;
+      }
+      assertTransition("ParentOrder", PARENT_ORDER_TRANSITIONS, order.status, "CANCELLED");
+      order.status = "CANCELLED";
+      order.version += 1;
+      refundAmountMinor = order.paymentIntent.amountMinor;
+    } else {
+      // PROCEED_WITH_REMAINING: refund rejected merchant subtotal + 5% GST
+      refundAmountMinor = Math.min(
+        order.paymentIntent.amountMinor,
+        mo.subtotalMinor + Math.round(mo.subtotalMinor * 0.05)
+      );
+      if (order.status === "CONFIRMED") {
+        assertTransition("ParentOrder", PARENT_ORDER_TRANSITIONS, order.status, "IN_FULFILLMENT");
+        order.status = "IN_FULFILLMENT";
+        order.version += 1;
+      }
+    }
+
+    await this.outbox.enqueue({
+      eventType: "MerchantOrderRejected",
+      schemaVersion: 1,
+      aggregateType: "MerchantOrder",
+      aggregateId: mo.id,
+      aggregateVersion: mo.version,
+      correlationId: CorrelationContext.getOrCreateCorrelationId(),
+      payload: { parentOrderId: order.id, reason, fallbackApplied: order.fallbackPreference, refundAmountMinor }
+    });
+
+    return { order, fallbackApplied: order.fallbackPreference, refundAmountMinor };
   }
 
   async merchantUpdateStatus(
@@ -307,11 +365,15 @@ export class OrderCoreService {
 
     if (
       nextStatus === "COMPLETED" &&
-      order.merchantOrders.every((m) => m.status === "COMPLETED") &&
+      order.merchantOrders
+        .filter((m) => m.status !== "REJECTED" && m.status !== "CANCELLED")
+        .every((m) => m.status === "COMPLETED") &&
       order.status === "OUT_FOR_DELIVERY"
     ) {
-      assertTransition("ParentOrder", PARENT_ORDER_TRANSITIONS, order.status, "DELIVERED");
-      order.status = "DELIVERED";
+      const hasRejected = order.merchantOrders.some((m) => m.status === "REJECTED");
+      const finalParentStatus = hasRejected ? "PARTIALLY_FULFILLED" : "DELIVERED";
+      assertTransition("ParentOrder", PARENT_ORDER_TRANSITIONS, order.status, finalParentStatus);
+      order.status = finalParentStatus;
       order.version += 1;
     }
 

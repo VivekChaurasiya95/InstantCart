@@ -6,8 +6,11 @@ import { InMemoryIdempotencyStore, InMemoryInboxStore, InMemoryOutboxStore } fro
 import { DispatchRoutingService } from "@instantcart/dispatch-routing";
 import { DiscoveryService } from "@instantcart/discovery";
 import { IdentityService, asCustomerId } from "@instantcart/identity";
+import { KitchenOrchestrationService } from "@instantcart/kitchen-orchestration";
 import { OrderCoreService, asMerchantOrderId, asParentOrderId } from "@instantcart/order-core";
+import { PaymentsLedgerService } from "@instantcart/payments-ledger";
 import { InMemoryPolicyService } from "@instantcart/policy-config";
+import { RatingsSupportService, SupportIssueType } from "@instantcart/ratings-support";
 import {
   AssignmentId,
   CorrelationContext,
@@ -28,6 +31,9 @@ export interface AppServices {
   readonly cartPricing: CartPricingService;
   readonly orderCore: OrderCoreService;
   readonly dispatch: DispatchRoutingService;
+  readonly kitchenOrchestration: KitchenOrchestrationService;
+  readonly ratingsSupport: RatingsSupportService;
+  readonly paymentsLedger: PaymentsLedgerService;
 }
 
 export function buildApp(): FastifyInstance & { services: AppServices } {
@@ -42,10 +48,13 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
 
   const identity = new IdentityService(mapsAdapter);
   const catalog = new CatalogService();
-  const discovery = new DiscoveryService(catalog, mapsAdapter);
+  const discovery = new DiscoveryService(catalog, mapsAdapter, policyService);
   const cartPricing = new CartPricingService(catalog, policyService);
   const orderCore = new OrderCoreService(cartPricing, catalog, paymentAdapter, policyService, outbox, inbox);
   const dispatch = new DispatchRoutingService(catalog, orderCore, mapsAdapter);
+  const kitchenOrchestration = new KitchenOrchestrationService(catalog, orderCore, mapsAdapter, policyService);
+  const ratingsSupport = new RatingsSupportService(orderCore, catalog);
+  const paymentsLedger = new PaymentsLedgerService(orderCore, dispatch, paymentAdapter);
 
   seedDemoData(identity, catalog, dispatch);
 
@@ -122,6 +131,19 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
       cuisine: req.query.cuisine
     });
     return { restaurants };
+  });
+
+  app.get<{
+    Querystring: { primaryMerchantId: string; lat?: string; lng?: string };
+  }>("/v1/discovery/compatible-stores", async (req) => {
+    const lat = Number(req.query.lat ?? 12.9352);
+    const lng = Number(req.query.lng ?? 77.6245);
+    const stores = await discovery.getCompatibleNearbyStores(
+      asId<MerchantId>(req.query.primaryMerchantId),
+      lat,
+      lng
+    );
+    return { stores };
   });
 
   app.get<{
@@ -260,11 +282,16 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     async (req) => {
       const user = identity.authenticate(req.headers.authorization);
       identity.requireRole(user, ["MERCHANT", "OPS"]);
+      const parentOrderId = asParentOrderId(req.params.parentOrderId);
       const order = await orderCore.merchantAccept(
-        asParentOrderId(req.params.parentOrderId),
+        parentOrderId,
         asMerchantOrderId(req.params.merchantOrderId)
       );
-      return { order };
+      const schedules =
+        order.merchantOrders.length > 1
+          ? await kitchenOrchestration.computeSchedulesForOrder(parentOrderId)
+          : [];
+      return { order, schedules };
     }
   );
 
@@ -274,12 +301,51 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   }>("/v1/merchant/orders/:parentOrderId/:merchantOrderId/status", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
     const order = await orderCore.merchantUpdateStatus(
-      asParentOrderId(req.params.parentOrderId),
-      asMerchantOrderId(req.params.merchantOrderId),
+      parentOrderId,
+      merchantOrderId,
       req.body.status
     );
-    return { order };
+    let releasedMerchantOrderIds: string[] = [];
+    if (req.body.status === "PREPARING" || req.body.status === "READY_FOR_PICKUP") {
+      const res = kitchenOrchestration.onMerchantMilestone(
+        parentOrderId,
+        merchantOrderId,
+        req.body.status
+      );
+      releasedMerchantOrderIds = res.releasedMerchantOrderIds;
+    }
+    return { order, releasedMerchantOrderIds };
+  });
+
+  app.post<{
+    Params: { parentOrderId: string; merchantOrderId: string };
+    Body: { reason: string };
+  }>("/v1/merchant/orders/:parentOrderId/:merchantOrderId/reject", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
+    const result = await orderCore.merchantReject(parentOrderId, merchantOrderId, req.body.reason);
+    const refund =
+      result.refundAmountMinor > 0
+        ? await paymentsLedger.issueRefund({
+            parentOrderId,
+            merchantOrderId,
+            amountMinor: result.refundAmountMinor,
+            reason: `Merchant rejection (${result.fallbackApplied}): ${req.body.reason}`
+          })
+        : undefined;
+    return { ...result, refund };
+  });
+
+  app.get<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/schedules", async (req) => {
+    identity.authenticate(req.headers.authorization);
+    return {
+      schedules: kitchenOrchestration.getSchedulesForOrder(asParentOrderId(req.params.parentOrderId))
+    };
   });
 
   app.patch<{ Params: { itemId: string }; Body: { inStock: boolean } }>(
@@ -329,7 +395,106 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   app.post<{ Params: { assignmentId: string } }>("/v1/rider/assignments/:assignmentId/deliver", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["RIDER"]);
-    return dispatch.confirmDrop(asId<AssignmentId>(req.params.assignmentId));
+    const result = await dispatch.confirmDrop(asId<AssignmentId>(req.params.assignmentId));
+    const settlement = paymentsLedger.recordSettlementForOrder(
+      result.plan.parentOrderId,
+      asId<RiderId>(user.id)
+    );
+    return { ...result, settlement };
+  });
+
+  // Phase 2: Ratings, Self-Serve Support, Number Masking, Partner Financials & Reconciliation
+  app.post<{
+    Params: { parentOrderId: string };
+    Body: { merchantOrderId: string; riderId?: string; merchantScore: number; riderScore?: number; comment?: string };
+  }>("/v1/orders/:parentOrderId/ratings", async (req, reply) => {
+    const user = identity.authenticate(req.headers.authorization);
+    const review = ratingsSupport.submitRating(asCustomerId(user.id), {
+      parentOrderId: asParentOrderId(req.params.parentOrderId),
+      merchantOrderId: asMerchantOrderId(req.body.merchantOrderId),
+      riderId: req.body.riderId ? asId<RiderId>(req.body.riderId) : undefined,
+      merchantScore: req.body.merchantScore,
+      riderScore: req.body.riderScore,
+      comment: req.body.comment
+    });
+    return reply.status(201).send({ review });
+  });
+
+  app.get<{ Params: { merchantId: string } }>("/v1/merchants/:merchantId/ratings", async (req) => {
+    return ratingsSupport.getMerchantRatings(asId<MerchantId>(req.params.merchantId));
+  });
+
+  app.post<{
+    Body: {
+      parentOrderId: string;
+      merchantOrderId?: string;
+      issueType: SupportIssueType;
+      description: string;
+      claimedAmountMinor?: number;
+    };
+  }>("/v1/support/tickets", async (req, reply) => {
+    const user = identity.authenticate(req.headers.authorization);
+    const parentOrderId = asParentOrderId(req.body.parentOrderId);
+    const ticket = ratingsSupport.createSupportTicket(asCustomerId(user.id), {
+      parentOrderId,
+      merchantOrderId: req.body.merchantOrderId ? asMerchantOrderId(req.body.merchantOrderId) : undefined,
+      issueType: req.body.issueType,
+      description: req.body.description,
+      claimedAmountMinor: req.body.claimedAmountMinor
+    });
+    let refund = undefined;
+    if (ticket.resolutionType === "INSTANT_REFUND" && ticket.refundAmountMinor > 0) {
+      refund = await paymentsLedger.issueRefund({
+        parentOrderId,
+        merchantOrderId: ticket.merchantOrderId,
+        amountMinor: ticket.refundAmountMinor,
+        reason: `Self-serve support ticket ${ticket.id}: ${ticket.issueType}`
+      });
+    }
+    return reply.status(201).send({ ticket, refund });
+  });
+
+  app.get("/v1/support/tickets", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    return { tickets: ratingsSupport.listTicketsForCustomer(asCustomerId(user.id)) };
+  });
+
+  app.post<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/masked-call", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    return {
+      session: ratingsSupport.createMaskedCallSession(
+        asCustomerId(user.id),
+        asParentOrderId(req.params.parentOrderId)
+      )
+    };
+  });
+
+  app.get<{ Querystring: { merchantId?: string } }>("/v1/merchant/payouts", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    return {
+      payouts: paymentsLedger.listMerchantPayouts(
+        req.query.merchantId ? asId<MerchantId>(req.query.merchantId) : undefined
+      )
+    };
+  });
+
+  app.get("/v1/rider/earnings", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["RIDER"]);
+    return { earnings: paymentsLedger.listRiderEarnings(asId<RiderId>(user.id)) };
+  });
+
+  app.post("/v1/ops/reconcile", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    return { report: paymentsLedger.runReconciliation() };
+  });
+
+  app.get("/v1/ops/audit-records", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    return { records: ratingsSupport.listAuditRecords() };
   });
 
   // Ops Endpoints
@@ -346,7 +511,10 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     discovery,
     cartPricing,
     orderCore,
-    dispatch
+    dispatch,
+    kitchenOrchestration,
+    ratingsSupport,
+    paymentsLedger
   };
   return Object.assign(app, { services });
 }
