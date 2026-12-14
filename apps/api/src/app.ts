@@ -1,5 +1,6 @@
 import Fastify, { FastifyInstance } from "fastify";
 import {
+  ConsoleNotificationAdapter,
   LocalMockMapsAdapter,
   LocalMockPaymentAdapter,
   SimpleBearerOAuthProvider,
@@ -27,6 +28,7 @@ import {
   asId,
   newId
 } from "@instantcart/shared-kernel";
+import { PostgresSync } from "./pg-persistence.js";
 import { seedDemoData } from "./seed.js";
 
 export interface AppServices {
@@ -41,6 +43,7 @@ export interface AppServices {
   readonly ratingsSupport: RatingsSupportService;
   readonly paymentsLedger: PaymentsLedgerService;
   readonly recovery: RecoveryService;
+  pgSync?: PostgresSync;
 }
 
 export function buildApp(): FastifyInstance & { services: AppServices } {
@@ -48,12 +51,13 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
 
   const policyService = new InMemoryPolicyService();
   const mapsAdapter = new LocalMockMapsAdapter();
+  const notificationAdapter = new ConsoleNotificationAdapter();
   const paymentAdapter = new LocalMockPaymentAdapter(process.env.PAYMENT_WEBHOOK_SECRET);
   const outbox = new InMemoryOutboxStore();
   const inbox = new InMemoryInboxStore();
   const idempotency = new InMemoryIdempotencyStore();
 
-  const identity = new IdentityService(mapsAdapter);
+  const identity = new IdentityService(mapsAdapter, "dev-session-secret", notificationAdapter);
   const catalog = new CatalogService();
   const discovery = new DiscoveryService(catalog, mapsAdapter, policyService);
   const cartPricing = new CartPricingService(catalog, policyService);
@@ -84,6 +88,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
         error: { code: error.code, message: error.message, details: error.details }
       });
     }
+    console.error("API 500 error:", error);
     return reply.status(500).send({
       error: { code: "INTERNAL_ERROR", message: error instanceof Error ? error.message : "Unknown error" }
     });
@@ -100,11 +105,26 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
 
   // Auth
   app.post<{ Body: { phone: string } }>("/v1/auth/otp", async (req) => {
+    const digits = req.body.phone.replace(/\D/g, "");
+    const normalized = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+    if (!identity.getUserByPhone(normalized) && services.pgSync) {
+      const dbUser = await services.pgSync.findUserByPhone(normalized).catch(() => null);
+      if (dbUser) {
+        identity.seedUser({
+          id: dbUser.id,
+          phone: dbUser.phone,
+          fullName: dbUser.fullName,
+          roles: (dbUser.roles.length > 0 ? dbUser.roles : ["CUSTOMER"]) as never
+        });
+      }
+    }
     return identity.requestOtp(req.body.phone);
   });
 
   app.post<{ Body: { phone: string; otp: string; fullName?: string } }>("/v1/auth/verify", async (req) => {
-    return identity.verifyOtp(req.body.phone, req.body.otp, req.body.fullName);
+    const session = await identity.verifyOtp(req.body.phone, req.body.otp, req.body.fullName);
+    await services.pgSync?.upsertUser(session.user).catch(() => {});
+    return session;
   });
 
   // Addresses & Serviceability
@@ -118,6 +138,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   }>("/v1/addresses", async (req, reply) => {
     const user = identity.authenticate(req.headers.authorization);
     const address = await identity.addAddress(asCustomerId(user.id), req.body);
+    await services.pgSync?.saveAddress(address).catch(() => {});
     return reply.status(201).send({ address });
   });
 
@@ -152,6 +173,17 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
       lng
     );
     return { stores };
+  });
+
+  app.get<{
+    Querystring: { primaryMerchantId?: string; lat?: string; lng?: string };
+  }>("/v1/discovery/instant-tiers", async (req) => {
+    const lat = Number(req.query.lat ?? 12.933);
+    const lng = Number(req.query.lng ?? 77.625);
+    const primaryId = req.query.primaryMerchantId
+      ? asId<MerchantId>(req.query.primaryMerchantId)
+      : undefined;
+    return discovery.getInstantCartTiers(lat, lng, primaryId);
   });
 
   app.get<{
@@ -238,6 +270,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
         lng: address.lng
       }
     });
+    await services.pgSync?.saveParentOrder(order).catch(() => {});
 
     const responseJson = { order };
     if (typeof idemKey === "string" && idemKey.length > 0) {
@@ -433,6 +466,31 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return {
       schedules: kitchenOrchestration.getSchedulesForOrder(asParentOrderId(req.params.parentOrderId))
     };
+  });
+
+  app.get("/v1/merchant/catalog", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const merchants = catalog.listMerchants().map((m) => ({
+      ...m,
+      items: catalog.getItemsForMerchant(m.id)
+    }));
+    return { merchants };
+  });
+
+  app.patch<{
+    Params: { merchantId: string };
+    Body: { isOpen: boolean; busyPrepBoostSec?: number };
+  }>("/v1/merchant/stores/:merchantId/status", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const merchant = catalog.setMerchantOpen(
+      asId<MerchantId>(req.params.merchantId),
+      req.body.isOpen,
+      req.body.busyPrepBoostSec ?? 0
+    );
+    await services.pgSync?.updateMerchantState(merchant.id, merchant.isOpen, merchant.busyPrepBoostSec).catch(() => {});
+    return { merchant };
   });
 
   app.patch<{ Params: { itemId: string }; Body: { inStock: boolean } }>(

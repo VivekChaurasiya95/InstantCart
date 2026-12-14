@@ -1,4 +1,5 @@
 import React from "react";
+import { CreditCard, Eye, HelpCircle, LogOut, Package, RotateCcw } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import { AuthUser } from "./LoginPage";
 
@@ -36,7 +37,6 @@ export function AccountOrdersPage({
 }: AccountOrdersPageProps) {
   return (
     <div style={{ padding: 16 }}>
-      {/* Profile Card */}
       <div
         style={{
           background: "#fff",
@@ -61,10 +61,13 @@ export function AccountOrdersPage({
             background: dlsTheme.colors.negativeSub,
             color: dlsTheme.colors.negativeError,
             fontWeight: 800,
-            fontSize: 12
+            fontSize: 12,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6
           }}
         >
-          Logout
+          <LogOut size={14} /> Logout
         </button>
       </div>
 
@@ -73,8 +76,17 @@ export function AccountOrdersPage({
       </div>
 
       {orders.length === 0 ? (
-        <div style={{ background: "#fff", borderRadius: 16, padding: 28, textAlign: "center", color: dlsTheme.colors.textMed }}>
-          You haven't placed any orders yet.
+        <div
+          style={{
+            background: "#fff",
+            borderRadius: 16,
+            padding: 32,
+            textAlign: "center",
+            color: dlsTheme.colors.textMed
+          }}
+        >
+          <Package size={32} color={dlsTheme.colors.textLow} style={{ marginBottom: 8 }} />
+          <div>You haven't placed any orders yet.</div>
         </div>
       ) : (
         orders.map((order) => (
@@ -124,10 +136,14 @@ export function AccountOrdersPage({
                   border: `1px solid ${dlsTheme.colors.borderSecondary}`,
                   background: "#fff",
                   fontWeight: 700,
-                  fontSize: 12
+                  fontSize: 12,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 5
                 }}
               >
-                View Status
+                <Eye size={13} /> Status
               </button>
               <button
                 onClick={() => onReorder(order.id)}
@@ -139,10 +155,14 @@ export function AccountOrdersPage({
                   background: dlsTheme.colors.primary,
                   color: "#fff",
                   fontWeight: 800,
-                  fontSize: 12
+                  fontSize: 12,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 5
                 }}
               >
-                1-Tap Reorder
+                <RotateCcw size={13} /> Reorder
               </button>
               {order.status === "PAYMENT_PENDING" ? (
                 <button
@@ -154,10 +174,13 @@ export function AccountOrdersPage({
                     background: dlsTheme.colors.positive,
                     color: "#fff",
                     fontWeight: 800,
-                    fontSize: 12
+                    fontSize: 12,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4
                   }}
                 >
-                  Pay Now
+                  <CreditCard size={13} /> Pay
                 </button>
               ) : (
                 <button
@@ -168,10 +191,13 @@ export function AccountOrdersPage({
                     border: `1px solid ${dlsTheme.colors.borderSecondary}`,
                     background: "#fff",
                     fontWeight: 700,
-                    fontSize: 12
+                    fontSize: 12,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4
                   }}
                 >
-                  Help
+                  <HelpCircle size={13} /> Help
                 </button>
               )}
             </div>
@@ -181,4 +207,3 @@ export function AccountOrdersPage({
     </div>
   );
 }
-

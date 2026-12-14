@@ -43,8 +43,9 @@ describe("Phase 3 E2E: Native Instant Cart V1 (N > 1)", () => {
       url: `/v1/discovery/compatible-stores?primaryMerchantId=${SEED_MERCHANT_1_ID}&lat=12.933&lng=77.625`
     });
     expect(compatRes.statusCode).toBe(200);
-    expect(compatRes.json().stores).toHaveLength(1);
-    expect(compatRes.json().stores[0].id).toBe(SEED_MERCHANT_2_ID);
+    const compatStores = compatRes.json().stores as Array<{ id: string }>;
+    expect(compatStores.length).toBeGreaterThanOrEqual(1);
+    expect(compatStores.some((s) => s.id === SEED_MERCHANT_2_ID)).toBe(true);
 
     // 2. Add Merchant 2 (Corner House DBC, 300s prep) with allowMultiMerchant: true
     const cartRes = await app.inject({

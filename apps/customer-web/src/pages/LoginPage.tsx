@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowRight, ChevronLeft, RefreshCw, ShieldCheck, Smartphone, User as UserIcon } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
 
 export interface AuthUser {
@@ -14,15 +15,25 @@ interface LoginPageProps {
 
 export function LoginPage({ onAuthenticated }: LoginPageProps) {
   const [step, setStep] = useState<"PHONE" | "OTP">("PHONE");
-  const [phone, setPhone] = useState("9876543210");
-  const [otp, setOtp] = useState("");
-  const [fullName, setFullName] = useState("Arin");
+  const [phone, setPhone] = useState("");
+  const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
+  const [fullName, setFullName] = useState("");
+  const [isNewUser, setIsNewUser] = useState(true);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [devHint, setDevHint] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function requestOtp(e: React.FormEvent) {
-    e.preventDefault();
+  const boxRefs = useRef<Array<HTMLInputElement | null>>([]);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const t = setTimeout(() => setResendSeconds((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [resendSeconds]);
+
+  async function requestOtp(e?: React.FormEvent) {
+    e?.preventDefault();
     setError("");
     setLoading(true);
     try {
@@ -33,9 +44,13 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message ?? "Failed to send OTP");
-      setDevHint(data.devOtpHint ?? "123456");
-      setOtp(data.devOtpHint ?? "123456");
+
+      setIsNewUser(Boolean(data.isNewUser));
+      setResendSeconds(Number(data.resendInSeconds ?? 30));
+      setDevHint(data.devOtpHint ?? "");
+      setOtpDigits(["", "", "", "", "", ""]);
       setStep("OTP");
+      setTimeout(() => boxRefs.current[0]?.focus(), 80);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
@@ -43,15 +58,52 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     }
   }
 
+  function handleDigitChange(idx: number, raw: string) {
+    const cleaned = raw.replace(/\D/g, "");
+    if (cleaned.length > 1) {
+      // Handle pasting 6-digit OTP
+      const next = [...otpDigits];
+      for (let i = 0; i < 6; i++) {
+        next[i] = cleaned[i] ?? "";
+      }
+      setOtpDigits(next);
+      const lastFilled = Math.min(5, cleaned.length - 1);
+      boxRefs.current[lastFilled]?.focus();
+      return;
+    }
+
+    const next = [...otpDigits];
+    next[idx] = cleaned;
+    setOtpDigits(next);
+    if (cleaned && idx < 5) {
+      boxRefs.current[idx + 1]?.focus();
+    }
+  }
+
+  function handleDigitKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !otpDigits[idx] && idx > 0) {
+      boxRefs.current[idx - 1]?.focus();
+    }
+  }
+
   async function verifyOtp(e: React.FormEvent) {
     e.preventDefault();
+    const otp = otpDigits.join("");
+    if (otp.length !== 6) {
+      setError("Please enter all 6 digits of the OTP");
+      return;
+    }
     setError("");
     setLoading(true);
     try {
       const res = await fetch("/v1/auth/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, otp, fullName })
+        body: JSON.stringify({
+          phone,
+          otp,
+          fullName: isNewUser ? fullName : undefined
+        })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message ?? "Invalid OTP");
@@ -62,6 +114,8 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
       setLoading(false);
     }
   }
+
+  const otpComplete = otpDigits.every((d) => d.length === 1);
 
   return (
     <div
@@ -74,31 +128,63 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
         boxShadow: "0 12px 48px rgba(0,0,0,0.45)"
       }}
     >
-      {/* Swiggy-style Hero Banner */}
+      {/* Swiggy-style Header */}
       <div
         style={{
           background: "linear-gradient(135deg, #FF5200 0%, #FC801A 100%)",
-          padding: "48px 24px 36px",
+          padding: "44px 24px 32px",
           color: "#FFFFFF"
         }}
       >
         <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: -0.5 }}>Swiggy</div>
-        <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.9, marginTop: 4 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, opacity: 0.92, marginTop: 4 }}>
           with Native Instant Cart
         </div>
-        <div style={{ fontSize: 14, opacity: 0.95, marginTop: 18, lineHeight: 1.4 }}>
+        <div style={{ fontSize: 13.5, opacity: 0.95, marginTop: 16, lineHeight: 1.45 }}>
           Order from your favorite restaurant or pair compatible nearby stores in one delivery.
         </div>
       </div>
 
-      <div style={{ padding: 24, flex: 1 }}>
-        <div style={{ fontSize: 20, fontWeight: 800, color: dlsTheme.colors.textHighest }}>
-          {step === "PHONE" ? "Login or Sign up" : "Verify OTP"}
+      <div className="anim-screen" style={{ padding: 24, flex: 1 }}>
+        {step === "OTP" && (
+          <button
+            type="button"
+            onClick={() => {
+              setStep("PHONE");
+              setError("");
+            }}
+            style={{
+              border: "none",
+              background: "none",
+              padding: 0,
+              color: dlsTheme.colors.textMed,
+              fontWeight: 700,
+              fontSize: 13,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 4,
+              marginBottom: 14
+            }}
+          >
+            <ChevronLeft size={16} /> Back
+          </button>
+        )}
+
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {step === "PHONE" ? (
+            <Smartphone size={20} color={dlsTheme.colors.primary} />
+          ) : (
+            <ShieldCheck size={20} color={dlsTheme.colors.positive} />
+          )}
+          <span style={{ fontSize: 20, fontWeight: 800, color: dlsTheme.colors.textHighest }}>
+            {step === "PHONE" ? "Login or Sign up" : "Verify OTP"}
+          </span>
         </div>
-        <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 4 }}>
+
+        <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 6 }}>
           {step === "PHONE"
-            ? "Enter your mobile number to proceed"
-            : `Enter the 6-digit OTP sent to +91 ${phone}`}
+            ? "Enter your 10-digit mobile number to receive an OTP"
+            : `Enter the 6-digit verification code sent to +91 ${phone}`}
         </div>
 
         {error && (
@@ -118,8 +204,8 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
         )}
 
         {step === "PHONE" ? (
-          <form onSubmit={requestOtp} style={{ marginTop: 20 }}>
-            <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: dlsTheme.colors.textMed }}>
+          <form onSubmit={requestOtp} style={{ marginTop: 22 }}>
+            <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, letterSpacing: 0.5 }}>
               MOBILE NUMBER
             </label>
             <div
@@ -129,37 +215,43 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
                 border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
                 borderRadius: 12,
                 padding: "0 14px",
-                height: 48,
-                marginTop: 6
+                height: 50,
+                marginTop: 8
               }}
             >
-              <span style={{ fontWeight: 700, marginRight: 8, color: dlsTheme.colors.textMed }}>+91</span>
+              <span style={{ fontWeight: 700, marginRight: 10, color: dlsTheme.colors.textHigh }}>+91</span>
               <input
                 type="tel"
+                maxLength={10}
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="10-digit mobile number"
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                placeholder="98765 43210"
                 required
-                style={{ flex: 1, border: "none", outline: "none", fontSize: 15, fontWeight: 600 }}
+                style={{ flex: 1, border: "none", outline: "none", fontSize: 16, fontWeight: 600, letterSpacing: 0.5 }}
               />
             </div>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || phone.length < 10}
               style={{
                 marginTop: 20,
                 width: "100%",
                 height: 48,
                 borderRadius: 12,
                 border: "none",
-                background: dlsTheme.colors.primary,
+                background: phone.length === 10 ? dlsTheme.colors.primary : dlsTheme.colors.borderSecondary,
                 color: "#FFFFFF",
                 fontWeight: 800,
-                fontSize: 15
+                fontSize: 15,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8
               }}
             >
-              {loading ? "Sending OTP..." : "Continue"}
+              <span>{loading ? "Sending OTP..." : "Continue"}</span>
+              <ArrowRight size={17} />
             </button>
           </form>
         ) : (
@@ -167,101 +259,141 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
             {devHint && (
               <div
                 style={{
-                  marginBottom: 12,
+                  marginBottom: 14,
                   padding: "8px 12px",
                   borderRadius: 10,
                   background: dlsTheme.colors.primarySub,
                   color: dlsTheme.colors.primary,
                   fontSize: 12,
-                  fontWeight: 700
+                  fontWeight: 700,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center"
                 }}
               >
-                Dev OTP: {devHint}
+                <span>Local Dev SMS OTP: <strong>{devHint}</strong></span>
+                <button
+                  type="button"
+                  onClick={() => setOtpDigits(devHint.split("").slice(0, 6))}
+                  style={{
+                    border: "none",
+                    background: dlsTheme.colors.primary,
+                    color: "#fff",
+                    borderRadius: 6,
+                    padding: "3px 8px",
+                    fontSize: 11,
+                    fontWeight: 800
+                  }}
+                >
+                  Auto-fill
+                </button>
               </div>
             )}
 
-            <label style={{ display: "block", fontSize: 12, fontWeight: 700, color: dlsTheme.colors.textMed }}>
-              6-DIGIT OTP
+            <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, letterSpacing: 0.5 }}>
+              ENTER 6-DIGIT OTP
             </label>
-            <input
-              type="text"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="123456"
-              required
-              style={{
-                width: "100%",
-                height: 48,
-                borderRadius: 12,
-                border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
-                padding: "0 14px",
-                marginTop: 6,
-                fontSize: 16,
-                fontWeight: 700,
-                letterSpacing: 4
-              }}
-            />
+            <div style={{ display: "flex", gap: 8, marginTop: 8, width: "100%" }}>
+              {otpDigits.map((digit, idx) => (
+                <input
+                  key={idx}
+                  ref={(el) => {
+                    boxRefs.current[idx] = el;
+                  }}
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={digit}
+                  onChange={(e) => handleDigitChange(idx, e.target.value)}
+                  onKeyDown={(e) => handleDigitKeyDown(idx, e)}
+                  style={{
+                    flex: "1 1 0",
+                    width: 0,
+                    minWidth: 0,
+                    height: 48,
+                    padding: 0,
+                    textAlign: "center",
+                    fontSize: 18,
+                    fontWeight: 800,
+                    borderRadius: 12,
+                    border: `1.5px solid ${digit ? dlsTheme.colors.primary : dlsTheme.colors.borderSecondary}`,
+                    outline: "none",
+                    boxSizing: "border-box"
+                  }}
+                />
+              ))}
+            </div>
 
-            <label
-              style={{
-                display: "block",
-                fontSize: 12,
-                fontWeight: 700,
-                color: dlsTheme.colors.textMed,
-                marginTop: 14
-              }}
-            >
-              YOUR NAME (FOR NEW ACCOUNTS)
-            </label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Enter your name"
-              style={{
-                width: "100%",
-                height: 46,
-                borderRadius: 12,
-                border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
-                padding: "0 14px",
-                marginTop: 6,
-                fontSize: 14,
-                fontWeight: 600
-              }}
-            />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, fontSize: 12 }}>
+              <span style={{ color: dlsTheme.colors.textMed }}>
+                {isNewUser ? "New account — enter your name below" : "Welcome back!"}
+              </span>
+              <button
+                type="button"
+                disabled={resendSeconds > 0 || loading}
+                onClick={() => void requestOtp()}
+                style={{
+                  border: "none",
+                  background: "none",
+                  padding: 0,
+                  color: resendSeconds > 0 ? dlsTheme.colors.textLow : dlsTheme.colors.primary,
+                  fontWeight: 800,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4
+                }}
+              >
+                <RefreshCw size={12} />
+                {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend OTP"}
+              </button>
+            </div>
+
+            {isNewUser && (
+              <div style={{ marginTop: 16 }}>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, letterSpacing: 0.5 }}>
+                  YOUR FULL NAME
+                </label>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
+                    borderRadius: 12,
+                    padding: "0 12px",
+                    height: 46,
+                    marginTop: 6,
+                    gap: 8
+                  }}
+                >
+                  <UserIcon size={16} color={dlsTheme.colors.textMed} />
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter your name"
+                    required
+                    style={{ flex: 1, border: "none", outline: "none", fontSize: 14, fontWeight: 600 }}
+                  />
+                </div>
+              </div>
+            )}
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !otpComplete || (isNewUser && fullName.trim().length < 2)}
               style={{
-                marginTop: 20,
+                marginTop: 22,
                 width: "100%",
                 height: 48,
                 borderRadius: 12,
                 border: "none",
-                background: dlsTheme.colors.positive,
+                background: otpComplete ? dlsTheme.colors.positive : dlsTheme.colors.borderSecondary,
                 color: "#FFFFFF",
                 fontWeight: 800,
                 fontSize: 15
               }}
             >
-              {loading ? "Verifying..." : "Verify & Proceed"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setStep("PHONE")}
-              style={{
-                marginTop: 12,
-                width: "100%",
-                border: "none",
-                background: "none",
-                color: dlsTheme.colors.primary,
-                fontWeight: 700,
-                fontSize: 13
-              }}
-            >
-              Change phone number
+              {loading ? "Verifying..." : isNewUser ? "Create Account & Continue" : "Verify & Login"}
             </button>
           </form>
         )}
@@ -269,4 +401,3 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     </div>
   );
 }
-

@@ -1,5 +1,5 @@
-import { createHmac, randomUUID } from "node:crypto";
-import { GeoPoint, MapsAdapter } from "@instantcart/adapters";
+import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
+import { GeoPoint, MapsAdapter, NotificationAdapter } from "@instantcart/adapters";
 import { CustomerId, DomainError, asId } from "@instantcart/shared-kernel";
 
 export type UserRole = "CUSTOMER" | "MERCHANT" | "RIDER" | "OPS" | "ADMIN";
@@ -25,59 +25,167 @@ export interface CustomerAddress {
 export interface AuthSession {
   readonly token: string;
   readonly user: User;
+  readonly isNewUser: boolean;
 }
+
+interface OtpChallenge {
+  readonly otpHash: string;
+  readonly expiresAtMs: number;
+  readonly resendAvailableAtMs: number;
+  attemptsRemaining: number;
+}
+
+const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const RESEND_COOLDOWN_MS = 30 * 1000; // 30 seconds
+const MAX_OTP_ATTEMPTS = 5;
 
 export class IdentityService {
   private readonly usersByPhone = new Map<string, User>();
   private readonly usersById = new Map<string, User>();
-  private readonly otpChallenges = new Map<string, string>();
+  private readonly otpChallenges = new Map<string, OtpChallenge>();
   private readonly sessions = new Map<string, User>();
   private readonly addresses = new Map<string, CustomerAddress[]>();
   private readonly tokenSecret: string;
 
   constructor(
     private readonly maps: MapsAdapter,
-    tokenSecret = "dev-session-secret"
+    tokenSecret = "dev-session-secret",
+    private readonly notifications?: NotificationAdapter
   ) {
     this.tokenSecret = tokenSecret;
   }
 
   seedUser(user: User): void {
-    this.usersByPhone.set(user.phone, user);
-    this.usersById.set(user.id, user);
+    const normalized = this.normalizePhone(user.phone, false);
+    const record = { ...user, phone: normalized };
+    this.usersByPhone.set(normalized, record);
+    this.usersById.set(record.id, record);
   }
 
-  async requestOtp(phone: string): Promise<{ sent: boolean; devOtpHint: string }> {
-    const normalized = phone.trim();
-    if (normalized.length < 10) {
-      throw new DomainError("INVALID_PHONE", "Phone number must be at least 10 digits", 400);
+  getUserByPhone(phone: string): User | undefined {
+    return this.usersByPhone.get(this.normalizePhone(phone, false));
+  }
+
+  private normalizePhone(raw: string, strict = true): string {
+    const digits = raw.replace(/\D/g, "");
+    const tenDigits = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
+    if (strict && !/^[6-9]\d{9}$/.test(tenDigits)) {
+      throw new DomainError(
+        "INVALID_PHONE",
+        "Enter a valid 10-digit Indian mobile number starting with 6–9",
+        400
+      );
     }
-    const otp = "123456"; // Deterministic dev OTP
-    this.otpChallenges.set(normalized, otp);
-    return { sent: true, devOtpHint: otp };
+    return tenDigits;
+  }
+
+  private hashOtp(phone: string, otp: string): string {
+    return createHash("sha256").update(`${phone}:${otp}:${this.tokenSecret}`).digest("hex");
+  }
+
+  async requestOtp(phone: string): Promise<{
+    sent: boolean;
+    isNewUser: boolean;
+    resendInSeconds: number;
+    expiresInSeconds: number;
+    devOtpHint?: string;
+  }> {
+    const normalized = this.normalizePhone(phone, true);
+    const now = Date.now();
+    const existing = this.otpChallenges.get(normalized);
+    if (existing && now < existing.resendAvailableAtMs) {
+      const waitSec = Math.ceil((existing.resendAvailableAtMs - now) / 1000);
+      throw new DomainError(
+        "OTP_RESEND_COOLDOWN",
+        `Please wait ${waitSec}s before requesting another OTP`,
+        429,
+        { retryAfterSeconds: waitSec }
+      );
+    }
+
+    // Use deterministic OTP in Vitest runs so automated suites remain reproducible;
+    // generate cryptographic random 6-digit OTP in live dev/prod environments.
+    const isTestEnv = process.env.VITEST === "true" || process.env.NODE_ENV === "test";
+    const otp = isTestEnv ? "123456" : String(randomInt(100000, 999999));
+
+    this.otpChallenges.set(normalized, {
+      otpHash: this.hashOtp(normalized, otp),
+      expiresAtMs: now + OTP_TTL_MS,
+      resendAvailableAtMs: now + RESEND_COOLDOWN_MS,
+      attemptsRemaining: MAX_OTP_ATTEMPTS
+    });
+
+    if (this.notifications) {
+      await this.notifications.send(
+        normalized,
+        "SMS",
+        "InstantCart Login OTP",
+        `Your verification code is ${otp}. Valid for 5 minutes.`
+      );
+    }
+
+    const isNewUser = !this.usersByPhone.has(normalized);
+    const isProd = process.env.NODE_ENV === "production";
+
+    return {
+      sent: true,
+      isNewUser,
+      resendInSeconds: Math.round(RESEND_COOLDOWN_MS / 1000),
+      expiresInSeconds: Math.round(OTP_TTL_MS / 1000),
+      ...(isProd ? {} : { devOtpHint: otp })
+    };
   }
 
   async verifyOtp(phone: string, otp: string, fullName?: string): Promise<AuthSession> {
-    const normalized = phone.trim();
-    const expected = this.otpChallenges.get(normalized);
-    if (!expected || expected !== otp) {
-      throw new DomainError("INVALID_OTP", "Invalid or expired OTP", 401);
+    const normalized = this.normalizePhone(phone, true);
+    const challenge = this.otpChallenges.get(normalized);
+    if (!challenge) {
+      throw new DomainError("OTP_NOT_REQUESTED", "Please request an OTP first", 400);
     }
+    if (Date.now() > challenge.expiresAtMs) {
+      this.otpChallenges.delete(normalized);
+      throw new DomainError("OTP_EXPIRED", "OTP has expired. Please request a new one", 401);
+    }
+    if (challenge.attemptsRemaining <= 0) {
+      this.otpChallenges.delete(normalized);
+      throw new DomainError(
+        "OTP_ATTEMPTS_EXCEEDED",
+        "Too many incorrect attempts. Please request a new OTP",
+        429
+      );
+    }
+
+    const submittedHash = this.hashOtp(normalized, otp.trim());
+    if (submittedHash !== challenge.otpHash) {
+      challenge.attemptsRemaining -= 1;
+      throw new DomainError(
+        "INVALID_OTP",
+        `Invalid OTP (${challenge.attemptsRemaining} attempts remaining)`,
+        401,
+        { attemptsRemaining: challenge.attemptsRemaining }
+      );
+    }
+
     this.otpChallenges.delete(normalized);
 
     let user = this.usersByPhone.get(normalized);
+    const isNewUser = !user;
     if (!user) {
+      const cleanName = fullName?.trim();
+      if (cleanName && cleanName.length < 2) {
+        throw new DomainError("INVALID_NAME", "Please enter your full name", 400);
+      }
       user = {
         id: randomUUID(),
         phone: normalized,
-        fullName: fullName ?? "Swiggy User",
+        fullName: cleanName || "Swiggy User",
         roles: ["CUSTOMER"]
       };
       this.seedUser(user);
     }
 
     const token = this.issueToken(user);
-    return { token, user };
+    return { token, user, isNewUser };
   }
 
   issueToken(user: User): string {
@@ -104,10 +212,16 @@ export class IdentityService {
         .digest("hex")
         .slice(0, 16);
       if (sig === expectedSig) {
-        const user = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as User;
-        this.seedUser(user);
-        this.sessions.set(token, user);
-        return user;
+        try {
+          const user = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as User;
+          if (user && typeof user.id === "string") {
+            this.seedUser(user);
+            this.sessions.set(token, user);
+            return user;
+          }
+        } catch {
+          // Old-format or non-JSON token -> fall through to 401 UNAUTHORIZED
+        }
       }
     }
 
@@ -179,4 +293,3 @@ export class IdentityService {
 export function asCustomerId(userId: string): CustomerId {
   return asId<CustomerId>(userId);
 }
-

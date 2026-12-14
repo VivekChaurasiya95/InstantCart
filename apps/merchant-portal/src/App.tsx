@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { MerchantDashboard, MerchantInboxOrder } from "./MerchantDashboard";
+import {
+  MerchantDashboard,
+  MerchantInboxOrder,
+  MerchantPayoutRow,
+  MerchantStoreCatalog
+} from "./MerchantDashboard";
 
 interface ApiParentOrder {
   id: string;
@@ -8,6 +13,7 @@ interface ApiParentOrder {
     id: string;
     merchantName: string;
     status: string;
+    subtotalMinor: number;
     items: Array<{ title: string; quantity: number }>;
   }>;
   schedules?: Array<{
@@ -20,8 +26,9 @@ interface ApiParentOrder {
 export function App() {
   const [token, setToken] = useState("");
   const [orders, setOrders] = useState<MerchantInboxOrder[]>([]);
+  const [stores, setStores] = useState<MerchantStoreCatalog[]>([]);
+  const [payouts, setPayouts] = useState<MerchantPayoutRow[]>([]);
 
-  // Authenticate as seeded merchant partner (phone 9000000001)
   useEffect(() => {
     (async () => {
       await fetch("/v1/auth/otp", {
@@ -39,34 +46,52 @@ export function App() {
     })().catch(console.error);
   }, []);
 
-  async function refreshOrders(authToken = token) {
+  async function refreshAll(authToken = token) {
     if (!authToken) return;
-    const res = await fetch("/v1/merchant/orders", {
-      headers: { Authorization: `Bearer ${authToken}` }
-    });
-    if (!res.ok) return;
-    const data = (await res.json()) as { orders: ApiParentOrder[] };
-    const flat: MerchantInboxOrder[] = [];
-    for (const po of data.orders) {
-      for (const mo of po.merchantOrders) {
-        const sched = po.schedules?.find((s) => s.merchantOrderId === mo.id);
-        flat.push({
-          parentOrderId: po.id,
-          merchantOrderId: mo.id,
-          status: `${mo.merchantName} · ${mo.status}`,
-          items: mo.items,
-          recommendedStartAt: sched?.recommendedStartAt,
-          targetReadyAt: sched?.targetReadyAt
-        });
+    const headers = { Authorization: `Bearer ${authToken}` };
+
+    const [ordersRes, catRes, payRes] = await Promise.all([
+      fetch("/v1/merchant/orders", { headers }),
+      fetch("/v1/merchant/catalog", { headers }),
+      fetch("/v1/merchant/payouts", { headers })
+    ]);
+
+    if (ordersRes.ok) {
+      const data = (await ordersRes.json()) as { orders: ApiParentOrder[] };
+      const flat: MerchantInboxOrder[] = [];
+      for (const po of data.orders) {
+        for (const mo of po.merchantOrders) {
+          const sched = po.schedules?.find((s) => s.merchantOrderId === mo.id);
+          flat.push({
+            parentOrderId: po.id,
+            merchantOrderId: mo.id,
+            merchantName: mo.merchantName,
+            status: mo.status,
+            subtotalMinor: mo.subtotalMinor,
+            items: mo.items,
+            recommendedStartAt: sched?.recommendedStartAt,
+            targetReadyAt: sched?.targetReadyAt
+          });
+        }
       }
+      setOrders(flat);
     }
-    setOrders(flat);
+
+    if (catRes.ok) {
+      const catData = (await catRes.json()) as { merchants: MerchantStoreCatalog[] };
+      setStores(catData.merchants);
+    }
+
+    if (payRes.ok) {
+      const payData = (await payRes.json()) as { payouts: MerchantPayoutRow[] };
+      setPayouts(payData.payouts);
+    }
   }
 
   useEffect(() => {
     if (!token) return;
-    void refreshOrders(token);
-    const id = setInterval(() => void refreshOrders(token), 2500);
+    void refreshAll(token);
+    const id = setInterval(() => void refreshAll(token), 2500);
     return () => clearInterval(id);
   }, [token]);
 
@@ -75,7 +100,7 @@ export function App() {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` }
     });
-    await refreshOrders();
+    await refreshAll();
   }
 
   async function handleUpdateStatus(
@@ -91,7 +116,7 @@ export function App() {
       },
       body: JSON.stringify({ status })
     });
-    await refreshOrders();
+    await refreshAll();
   }
 
   async function handleReject(parentOrderId: string, merchantOrderId: string, reason: string) {
@@ -103,23 +128,44 @@ export function App() {
       },
       body: JSON.stringify({ reason })
     });
-    await refreshOrders();
+    await refreshAll();
   }
 
-  // Strip the merchantName prefix when checking action buttons in MerchantDashboard
-  const normalizedOrders: MerchantInboxOrder[] = orders.map((o) => ({
-    ...o,
-    status: o.status.includes(" · ") ? o.status.split(" · ")[1]! : o.status
-  }));
+  async function handleToggleStoreOpen(merchantId: string, isOpen: boolean) {
+    await fetch(`/v1/merchant/stores/${merchantId}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ isOpen })
+    });
+    await refreshAll();
+  }
+
+  async function handleToggleItemStock(itemId: string, inStock: boolean) {
+    await fetch(`/v1/merchant/catalog/items/${itemId}/stock`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ inStock })
+    });
+    await refreshAll();
+  }
 
   return (
     <MerchantDashboard
       merchantName="Meghana Foods & Partner Stores"
-      orders={normalizedOrders}
+      orders={orders}
+      stores={stores}
+      payouts={payouts}
       onAccept={handleAccept}
       onUpdateStatus={handleUpdateStatus}
       onReject={handleReject}
+      onToggleStoreOpen={handleToggleStoreOpen}
+      onToggleItemStock={handleToggleItemStock}
     />
   );
 }
-

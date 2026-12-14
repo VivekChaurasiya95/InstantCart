@@ -16,6 +16,9 @@ interface LiveTrackingMapProps {
   stops: readonly MapStopPoint[];
 }
 
+const HOME_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+const RIDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`;
+
 export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -31,7 +34,6 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
         attributionControl: false
       });
 
-      // Free OpenStreetMap standard tiles (no API key required)
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19
       }).addTo(mapRef.current);
@@ -39,7 +41,6 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
 
     const map = mapRef.current;
 
-    // Clear previous layers except tileLayer
     map.eachLayer((layer) => {
       if (!(layer instanceof L.TileLayer)) {
         map.removeLayer(layer);
@@ -48,20 +49,19 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
 
     const bounds = L.latLngBounds([]);
 
-    // Plot Stop Pins (Stores & Customer Drop)
     stops.forEach((stop, idx) => {
       const isDrop = stop.stopType === "DROP";
       const bg = isDrop ? dlsTheme.colors.positive : dlsTheme.colors.primary;
       const iconHtml = isDrop
-        ? `<div style="background:${bg};color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);">🏠</div>`
+        ? `<div style="background:${bg};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${HOME_SVG}</div>`
         : `<div style="background:${bg};color:#fff;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);white-space:nowrap;">S${idx + 1}</div>`;
 
       const marker = L.marker([stop.lat, stop.lng], {
         icon: L.divIcon({
           html: iconHtml,
           className: "",
-          iconSize: isDrop ? [28, 28] : [34, 24],
-          iconAnchor: isDrop ? [14, 14] : [17, 12]
+          iconSize: isDrop ? [30, 30] : [34, 24],
+          iconAnchor: isDrop ? [15, 15] : [17, 12]
         })
       }).addTo(map);
       marker.bindTooltip(stop.label, { direction: "top" });
@@ -69,8 +69,8 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
     });
 
     map.fitBounds(bounds.pad(0.28));
+    requestAnimationFrame(() => map.invalidateSize());
 
-    // Fetch real road geometry from free OSRM API (with straight-line fallback)
     const coordStr = stops.map((s) => `${s.lng},${s.lat}`).join(";");
     fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`)
       .then((r) => r.json())
@@ -94,7 +94,6 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
         dashArray: status === "CONFIRMED" || status === "PAYMENT_PENDING" ? "6, 8" : undefined
       }).addTo(m);
 
-      // Position rider along route based on order status
       const progress =
         status === "DELIVERED"
           ? 1
@@ -107,7 +106,7 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
       const pt = coords[targetIdx] ?? coords[0]!;
 
       const riderIcon = L.divIcon({
-        html: `<div class="anim-pulse-dot" style="background:#02060c;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.35);">🛵</div>`,
+        html: `<div class="anim-pulse-dot" style="background:#02060c;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.35);">${RIDER_SVG}</div>`,
         className: "",
         iconSize: [32, 32],
         iconAnchor: [16, 16]
@@ -125,7 +124,7 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
           position: "absolute",
           bottom: 8,
           left: 8,
-          background: "rgba(255,255,255,0.92)",
+          background: "rgba(255,255,255,0.94)",
           padding: "4px 10px",
           borderRadius: 999,
           fontSize: 10,
@@ -134,9 +133,8 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
           zIndex: 500
         }}
       >
-        OpenStreetMap + OSRM Route
+        OpenStreetMap · OSRM Live Route
       </div>
     </div>
   );
 }
-

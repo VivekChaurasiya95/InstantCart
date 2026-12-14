@@ -1,9 +1,30 @@
 import React, { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronLeft,
+  Flame,
+  Home,
+  IceCreamBowl,
+  Layers,
+  Leaf,
+  Navigation,
+  Phone,
+  Receipt,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Tag,
+  UtensilsCrossed,
+  Zap
+} from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import { LoginPage, AuthUser } from "./pages/LoginPage";
 import { AddressModal, SavedAddress } from "./pages/AddressModal";
 import { AccountOrdersPage, OrderHistoryItem } from "./pages/AccountOrdersPage";
-import { LiveTrackingMap } from "./components/LiveTrackingMap";
+import { LiveTrackingMap, MapStopPoint } from "./components/LiveTrackingMap";
+import { PaymentModal } from "./components/PaymentModal";
 
 interface RestaurantCard {
   id: string;
@@ -67,7 +88,7 @@ interface OrderState {
   id: string;
   status: string;
   totalAmountMinor: number;
-  merchantOrders: Array<{ id: string; merchantId?: string; merchantName: string; status: string }>;
+  merchantOrders: Array<{ id: string; merchantName: string; status: string }>;
 }
 
 type Screen = "HOME" | "MENU" | "CART" | "TRACK" | "ACCOUNT";
@@ -80,24 +101,69 @@ const DEFAULT_ADDRESS: SavedAddress = {
   lng: 77.625
 };
 
-const STORE_VISUALS: Record<string, { gradient: string; emoji: string; tag: string }> = {
+const STORE_VISUALS: Record<string, { photoUrl: string; gradient: string; tag: string; lat: number; lng: number }> = {
   "11111111-1111-1111-1111-111111111111": {
+    photoUrl: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=420&q=80",
     gradient: "linear-gradient(135deg, #b93c14 0%, #f57c20 100%)",
-    emoji: "🍛",
-    tag: "BEST IN BIRYANI"
+    tag: "BEST IN BIRYANI",
+    lat: 12.9352,
+    lng: 77.6245
   },
   "22222222-2222-2222-2222-222222222222": {
+    photoUrl: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=420&q=80",
     gradient: "linear-gradient(135deg, #4b2354 0%, #b84a62 100%)",
-    emoji: "🍨",
-    tag: "ICONIC DESSERTS"
+    tag: "ICONIC DESSERTS",
+    lat: 12.9365,
+    lng: 77.619
+  },
+  "33333333-3333-3333-3333-333333333333": {
+    photoUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=420&q=80",
+    gradient: "linear-gradient(135deg, #2b2d42 0%, #8d99ae 100%)",
+    tag: "BURGERS & CAFE",
+    lat: 12.9345,
+    lng: 77.6265
+  },
+  "44444444-4444-4444-4444-444444444444": {
+    photoUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=420&q=80",
+    gradient: "linear-gradient(135deg, #3c2a21 0%, #85586f 100%)",
+    tag: "SPECIALTY COFFEE",
+    lat: 12.9382,
+    lng: 77.6218
+  },
+  "55555555-5555-5555-5555-555555555555": {
+    photoUrl: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=420&q=80",
+    gradient: "linear-gradient(135deg, #1b4332 0%, #40916c 100%)",
+    tag: "PURE VEG TIFFIN",
+    lat: 12.9142,
+    lng: 77.6387
+  },
+  "66666666-6666-6666-6666-666666666666": {
+    photoUrl: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=420&q=80",
+    gradient: "linear-gradient(135deg, #7f1d1d 0%, #ef4444 100%)",
+    tag: "WINGS & GRILL",
+    lat: 12.9784,
+    lng: 77.6408
   }
 };
 
+const DISH_PHOTOS: Record<string, string> = {
+  "item-biryani-1": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=320&q=80",
+  "item-paneer-1": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=320&q=80",
+  "item-dbc-1": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=320&q=80",
+  "item-brownie-1": "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=320&q=80",
+  "item-truffles-1": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=320&q=80",
+  "item-truffles-2": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=320&q=80",
+  "item-twc-1": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=320&q=80",
+  "item-twc-2": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=320&q=80",
+  "item-a2b-1": "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=320&q=80",
+  "item-leons-1": "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=320&q=80"
+};
+
 const CATEGORIES = [
-  { label: "Biryani", emoji: "🍛", query: "biryani" },
-  { label: "Desserts", emoji: "🍨", query: "ice cream" },
-  { label: "Pure Veg", emoji: "🥗", query: "" },
-  { label: "All", emoji: "🍽️", query: "" }
+  { label: "Biryani", Icon: Flame, query: "biryani" },
+  { label: "Desserts", Icon: IceCreamBowl, query: "ice cream" },
+  { label: "Pure Veg", Icon: Leaf, query: "" },
+  { label: "All Food", Icon: UtensilsCrossed, query: "" }
 ];
 
 function DietaryIcon({ tag }: { tag: "VEG" | "NON_VEG" | "EGG" }) {
@@ -139,6 +205,12 @@ export function App() {
   const [vegOnly, setVegOnly] = useState(false);
   const [restaurants, setRestaurants] = useState<RestaurantCard[]>([]);
   const [compatibleStores, setCompatibleStores] = useState<RestaurantCard[]>([]);
+  const [instantTiers, setInstantTiers] = useState<{
+    recommendedNearby: RestaurantCard[];
+    moderateDistance: RestaurantCard[];
+    extendedRange: RestaurantCard[];
+  }>({ recommendedNearby: [], moderateDistance: [], extendedRange: [] });
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [addresses, setAddresses] = useState<SavedAddress[]>([DEFAULT_ADDRESS]);
   const [selectedAddress, setSelectedAddress] = useState<SavedAddress>(DEFAULT_ADDRESS);
   const [showAddressModal, setShowAddressModal] = useState(false);
@@ -196,7 +268,6 @@ export function App() {
     return data as T;
   }
 
-  // Load saved addresses, cart, and order history once authenticated
   useEffect(() => {
     if (!token) return;
     api<{ addresses: SavedAddress[] }>("/v1/addresses")
@@ -217,7 +288,6 @@ export function App() {
       .catch(() => {});
   }, [token]);
 
-  // Discovery Feed
   useEffect(() => {
     if (!token) return;
     const params = new URLSearchParams({
@@ -232,9 +302,26 @@ export function App() {
       .catch(() => {});
   }, [token, query, vegOnly, selectedAddress]);
 
-  // Instant Cart Compatible Stores
   useEffect(() => {
+    if (!token) return;
     const primaryId = cart?.merchantGroups[0]?.merchantId;
+    const tierParams = new URLSearchParams({
+      lat: String(selectedAddress.lat),
+      lng: String(selectedAddress.lng)
+    });
+    if (primaryId) tierParams.set("primaryMerchantId", primaryId);
+
+    fetch(`/v1/discovery/instant-tiers?${tierParams.toString()}`)
+      .then((r) => r.json())
+      .then((d) =>
+        setInstantTiers({
+          recommendedNearby: d.recommendedNearby ?? [],
+          moderateDistance: d.moderateDistance ?? [],
+          extendedRange: d.extendedRange ?? []
+        })
+      )
+      .catch(() => {});
+
     if (!primaryId) {
       setCompatibleStores([]);
       return;
@@ -245,7 +332,7 @@ export function App() {
       .then((r) => r.json())
       .then((d) => setCompatibleStores(d.stores ?? []))
       .catch(() => {});
-  }, [cart, selectedAddress]);
+  }, [token, cart, selectedAddress]);
 
   if (!token || !user) {
     return <LoginPage onAuthenticated={handleAuthSuccess} />;
@@ -335,36 +422,34 @@ export function App() {
   }
 
   async function placeOrder() {
-    try {
-      const res = await api<{ order: OrderState }>("/v1/orders/checkout", {
-        method: "POST",
-        headers: { "idempotency-key": `web-${Date.now()}` },
-        body: JSON.stringify({
-          paymentMethod,
-          deliveryAddress: {
-            formattedAddress: selectedAddress.formattedAddress,
-            lat: selectedAddress.lat,
-            lng: selectedAddress.lng
-          }
-        })
+    const res = await api<{ order: OrderState }>("/v1/orders/checkout", {
+      method: "POST",
+      headers: { "idempotency-key": `web-${Date.now()}` },
+      body: JSON.stringify({
+        paymentMethod,
+        deliveryAddress: {
+          formattedAddress: selectedAddress.formattedAddress,
+          lat: selectedAddress.lat,
+          lng: selectedAddress.lng
+        }
+      })
+    });
+    let finalOrder = res.order;
+    if (finalOrder.status === "PAYMENT_PENDING") {
+      const paid = await api<{ order: OrderState }>(`/v1/orders/${finalOrder.id}/pay-demo`, {
+        method: "POST"
       });
-      let finalOrder = res.order;
-      if (finalOrder.status === "PAYMENT_PENDING") {
-        notify(`Authorizing ${paymentMethod} payment...`);
-        const paid = await api<{ order: OrderState }>(`/v1/orders/${finalOrder.id}/pay-demo`, {
-          method: "POST"
-        });
-        finalOrder = paid.order;
-      }
-      setActiveOrder(finalOrder);
-      setCart(null);
-      setScreen("TRACK");
-      const hist = await api<{ orders: OrderHistoryItem[] }>("/v1/orders");
-      setOrderHistory(hist.orders);
-      notify("Order confirmed!");
-    } catch (e) {
-      notify(e instanceof Error ? e.message : "Checkout failed");
+      finalOrder = paid.order;
     }
+    setActiveOrder(finalOrder);
+    setCart(null);
+    const hist = await api<{ orders: OrderHistoryItem[] }>("/v1/orders");
+    setOrderHistory(hist.orders);
+    setTimeout(() => {
+      setShowPaymentModal(false);
+      setScreen("TRACK");
+      notify("Order confirmed!");
+    }, 650);
   }
 
   async function completePendingPayment(orderId: string) {
@@ -471,9 +556,9 @@ export function App() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div onClick={() => setShowAddressModal(true)} style={{ cursor: "pointer" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 800, fontSize: 16 }}>
-              <span style={{ color: dlsTheme.colors.primary, fontSize: 16 }}>➤</span>
+              <Navigation size={15} color={dlsTheme.colors.primary} fill={dlsTheme.colors.primary} />
               <span>{selectedAddress.label}</span>
-              <span style={{ fontSize: 11, color: dlsTheme.colors.textMed }}>▼</span>
+              <ChevronDown size={14} color={dlsTheme.colors.textMed} />
             </div>
             <div style={{ fontSize: 12, color: dlsTheme.colors.textMed, marginTop: 1 }}>
               {selectedAddress.formattedAddress}
@@ -511,7 +596,7 @@ export function App() {
                 gap: 8
               }}
             >
-              <span style={{ color: dlsTheme.colors.textMed, fontSize: 14 }}>🔍</span>
+              <Search size={16} color={dlsTheme.colors.textMed} />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -537,10 +622,13 @@ export function App() {
                 color: vegOnly ? dlsTheme.colors.veg : dlsTheme.colors.textMed,
                 fontWeight: 800,
                 fontSize: 11,
-                letterSpacing: 0.4
+                letterSpacing: 0.4,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5
               }}
             >
-              PURE VEG
+              <Leaf size={13} /> VEG
             </button>
           </div>
         )}
@@ -572,7 +660,7 @@ export function App() {
         className="anim-screen"
         style={{
           flex: 1,
-          paddingBottom: 110,
+          paddingBottom: 115,
           background:
             screen === "CART" || screen === "TRACK" || screen === "ACCOUNT"
               ? dlsTheme.colors.bgSecondary
@@ -592,8 +680,8 @@ export function App() {
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary, letterSpacing: 0.6 }}>
-                    ⚡ INSTANT CART · PAIR WITH NEARBY STORE
+                  <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary, letterSpacing: 0.6, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <Zap size={13} fill={dlsTheme.colors.primary} /> INSTANT CART · PAIR WITH NEARBY STORE
                   </span>
                   <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.textMed }}>1 delivery</span>
                 </div>
@@ -637,35 +725,34 @@ export function App() {
             )}
 
             <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>What's on your mind?</div>
-            <div style={{ display: "flex", gap: 16, marginBottom: 22, overflowX: "auto" }}>
-              {CATEGORIES.map((c) => (
+            <div style={{ display: "flex", gap: 14, marginBottom: 22, overflowX: "auto" }}>
+              {CATEGORIES.map(({ label, Icon, query: catQuery }) => (
                 <div
-                  key={c.label}
+                  key={label}
                   onClick={() => {
-                    if (c.label === "Pure Veg") setVegOnly(true);
+                    if (label === "Pure Veg") setVegOnly(true);
                     else {
                       setVegOnly(false);
-                      setQuery(c.query);
+                      setQuery(catQuery);
                     }
                   }}
-                  style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer", minWidth: 68 }}
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer", minWidth: 72 }}
                 >
                   <div
                     style={{
-                      width: 64,
-                      height: 64,
+                      width: 60,
+                      height: 60,
                       borderRadius: "50%",
                       background: dlsTheme.colors.bgSecondary,
                       display: "flex",
                       alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 28
+                      justifyContent: "center"
                     }}
                   >
-                    {c.emoji}
+                    <Icon size={24} color={dlsTheme.colors.primary} />
                   </div>
                   <span style={{ fontSize: 12, fontWeight: 600, marginTop: 6, color: dlsTheme.colors.textHigh }}>
-                    {c.label}
+                    {label}
                   </span>
                 </div>
               ))}
@@ -675,8 +762,8 @@ export function App() {
 
             {restaurants.map((r) => {
               const vis = STORE_VISUALS[r.id] ?? {
+                photoUrl: "",
                 gradient: "linear-gradient(135deg, #282c3f 0%, #4a506b 100%)",
-                emoji: "🍽️",
                 tag: "POPULAR"
               };
               return (
@@ -694,15 +781,20 @@ export function App() {
                       background: vis.gradient,
                       position: "relative",
                       flexShrink: 0,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 48,
                       boxShadow: "0 6px 16px rgba(0,0,0,0.12)",
                       overflow: "hidden"
                     }}
                   >
-                    <span>{vis.emoji}</span>
+                    {vis.photoUrl && (
+                      <img
+                        src={vis.photoUrl}
+                        alt={r.name}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).style.display = "none";
+                        }}
+                      />
+                    )}
                     {r.offerBadgeText && (
                       <div
                         style={{
@@ -710,8 +802,8 @@ export function App() {
                           bottom: 0,
                           left: 0,
                           right: 0,
-                          padding: "18px 8px 8px",
-                          background: "linear-gradient(to top, rgba(2,6,12,0.88), transparent)",
+                          padding: "22px 8px 8px",
+                          background: "linear-gradient(to top, rgba(2,6,12,0.9), transparent)",
                           color: "#fff",
                           fontWeight: 800,
                           fontSize: 13,
@@ -740,11 +832,10 @@ export function App() {
                           color: "#fff",
                           display: "inline-flex",
                           alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: 10
+                          justifyContent: "center"
                         }}
                       >
-                        ★
+                        <Star size={10} fill="#fff" stroke="#fff" />
                       </span>
                       <span>
                         {r.avgRating} ({r.totalRatingsString}) • {r.slaString}
@@ -768,9 +859,9 @@ export function App() {
             <div style={{ padding: "12px 16px", background: dlsTheme.colors.bgSecondary }}>
               <button
                 onClick={() => setScreen("HOME")}
-                style={{ border: "none", background: "none", padding: 0, fontWeight: 700, fontSize: 13, color: dlsTheme.colors.textHigh }}
+                style={{ border: "none", background: "none", padding: 0, fontWeight: 700, fontSize: 13, color: dlsTheme.colors.textHigh, display: "inline-flex", alignItems: "center", gap: 4 }}
               >
-                ← Back
+                <ChevronLeft size={16} /> Back
               </button>
               <div
                 style={{
@@ -782,9 +873,10 @@ export function App() {
                 }}
               >
                 <div style={{ fontSize: 20, fontWeight: 800 }}>{selectedMenu.restaurant.name}</div>
-                <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>
-                  <span style={{ color: dlsTheme.colors.positive }}>★ {selectedMenu.restaurant.avgRating}</span>{" "}
-                  ({selectedMenu.restaurant.totalRatingsString}) • {selectedMenu.restaurant.costForTwoMessage}
+                <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6, display: "flex", alignItems: "center", gap: 5 }}>
+                  <Star size={13} color={dlsTheme.colors.positive} fill={dlsTheme.colors.positive} />
+                  <span style={{ color: dlsTheme.colors.positive }}>{selectedMenu.restaurant.avgRating}</span>
+                  <span>({selectedMenu.restaurant.totalRatingsString}) • {selectedMenu.restaurant.costForTwoMessage}</span>
                 </div>
                 <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 4 }}>
                   {selectedMenu.restaurant.cuisines.join(", ")} · {selectedMenu.restaurant.slaString}
@@ -800,6 +892,7 @@ export function App() {
                   </div>
                   {cat.items.map((item) => {
                     const qty = getItemQty(item.id);
+                    const dishPhoto = DISH_PHOTOS[item.id];
                     return (
                       <div
                         key={item.id}
@@ -816,8 +909,8 @@ export function App() {
                           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                             <DietaryIcon tag={item.dietaryTag} />
                             {item.isBestseller && (
-                              <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary }}>
-                                ★ Bestseller
+                              <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                <Sparkles size={11} /> Bestseller
                               </span>
                             )}
                           </div>
@@ -826,8 +919,9 @@ export function App() {
                             ₹{(item.basePriceMinor / 100).toFixed(0)}
                           </div>
                           {item.rating && (
-                            <div style={{ fontSize: 12, fontWeight: 700, color: dlsTheme.colors.positive, marginTop: 4 }}>
-                              ★ {item.rating} <span style={{ color: dlsTheme.colors.textMed }}>({item.ratingCount})</span>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: dlsTheme.colors.positive, marginTop: 4, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                              <Star size={11} fill={dlsTheme.colors.positive} /> {item.rating}{" "}
+                              <span style={{ color: dlsTheme.colors.textMed }}>({item.ratingCount})</span>
                             </div>
                           )}
                           <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 6, lineHeight: 1.35 }}>
@@ -845,10 +939,21 @@ export function App() {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              fontSize: 38
+                              overflow: "hidden"
                             }}
                           >
-                            {item.dietaryTag === "VEG" ? "🥗" : "🍗"}
+                            {dishPhoto ? (
+                              <img
+                                src={dishPhoto}
+                                alt={item.name}
+                                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).style.display = "none";
+                                }}
+                              />
+                            ) : (
+                              <UtensilsCrossed size={28} color={dlsTheme.colors.textLow} />
+                            )}
                           </div>
                           <button
                             onClick={() => handleAddClick(item)}
@@ -884,22 +989,42 @@ export function App() {
 
         {screen === "CART" && (
           <div style={{ padding: 16 }}>
-            <button
-              onClick={() => setScreen("HOME")}
-              style={{ border: "none", background: "none", padding: 0, fontWeight: 700, fontSize: 13, color: dlsTheme.colors.primary, marginBottom: 12 }}
-            >
-              ← Add more items
-            </button>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <button
+                onClick={() => setScreen("HOME")}
+                style={{ border: "none", background: "none", padding: 0, fontWeight: 700, fontSize: 13, color: dlsTheme.colors.primary, display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                <ChevronLeft size={16} /> Back to Food
+              </button>
+              <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary, background: dlsTheme.colors.primarySub, padding: "4px 10px", borderRadius: 999 }}>
+                INSTANT CART PLANNER
+              </span>
+            </div>
 
-            {!cart || cart.merchantGroups.length === 0 ? (
-              <div style={{ background: "#fff", borderRadius: 16, padding: 32, textAlign: "center" }}>
-                <div style={{ fontSize: 36 }}>🛒</div>
-                <div style={{ fontWeight: 800, fontSize: 16, marginTop: 8 }}>Your cart is empty</div>
-                <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 4 }}>
-                  Add items from a restaurant to start an order or pair with Instant Cart.
+            {(isMulti || (cart && cart.merchantGroups.some((g) => instantTiers.extendedRange.some((e) => e.id === g.merchantId)))) && (
+              <div
+                style={{
+                  background: dlsTheme.colors.highlightSub,
+                  border: `1px solid ${dlsTheme.colors.warning}`,
+                  borderRadius: 14,
+                  padding: 12,
+                  marginBottom: 12,
+                  display: "flex",
+                  gap: 10,
+                  alignItems: "flex-start"
+                }}
+              >
+                <AlertTriangle size={18} color={dlsTheme.colors.highlight} style={{ flexShrink: 0, marginTop: 2 }} />
+                <div style={{ fontSize: 12, color: dlsTheme.colors.textHighest, lineHeight: 1.4 }}>
+                  <strong>Instant Cart Advisory:</strong>{" "}
+                  {isMulti
+                    ? `Pairing ${cart!.merchantGroups.length} stores adds route stops — delivery charges increase (+₹15/extra stop) and earlier-picked items may cool slightly.`
+                    : "Selected store is beyond recommended distance — delivery charges may increase and food may arrive slightly cooler."}
                 </div>
               </div>
-            ) : (
+            )}
+
+            {cart && cart.merchantGroups.length > 0 && (
               <>
                 {cart.merchantGroups.map((g, idx) => (
                   <div key={g.merchantId} style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
@@ -920,24 +1045,6 @@ export function App() {
                   </div>
                 ))}
 
-                {compatibleStores.length > 0 && !isMulti && (
-                  <div style={{ background: dlsTheme.colors.primarySub, borderRadius: 16, padding: 12, marginBottom: 12 }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: dlsTheme.colors.primary }}>
-                      ⚡ PAIR WITH NEARBY STORE (INSTANT CART)
-                    </div>
-                    {compatibleStores.map((s) => (
-                      <div
-                        key={s.id}
-                        onClick={() => openRestaurant(s.id)}
-                        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8, cursor: "pointer" }}
-                      >
-                        <span style={{ fontWeight: 700, fontSize: 13 }}>{s.name} ({s.compatibilityBadge})</span>
-                        <span style={{ fontWeight: 800, color: dlsTheme.colors.primary, fontSize: 13 }}>+ Add</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
                 {isMulti && (
                   <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
                     <div style={{ fontWeight: 700, fontSize: 13 }}>If one store is unavailable:</div>
@@ -957,13 +1064,14 @@ export function App() {
                       }}
                     >
                       {cart.fallbackPreference === "PROCEED_WITH_REMAINING"
-                        ? "✓ Proceed with remaining store & refund unavailable"
-                        : "✓ Cancel entire order & refund"}
+                        ? "Proceed with remaining store & refund unavailable"
+                        : "Cancel entire order & refund"}
                     </button>
                   </div>
                 )}
 
-                <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12, display: "flex", gap: 8 }}>
+                <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
+                  <Tag size={16} color={dlsTheme.colors.primary} />
                   <input
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
@@ -977,7 +1085,7 @@ export function App() {
                       color: "#fff",
                       border: "none",
                       borderRadius: 10,
-                      padding: "0 16px",
+                      padding: "9px 16px",
                       fontWeight: 800
                     }}
                   >
@@ -1040,7 +1148,7 @@ export function App() {
                 </div>
 
                 <button
-                  onClick={placeOrder}
+                  onClick={() => setShowPaymentModal(true)}
                   style={{
                     width: "100%",
                     padding: 15,
@@ -1049,47 +1157,338 @@ export function App() {
                     background: dlsTheme.colors.positive,
                     color: "#fff",
                     fontWeight: 800,
-                    fontSize: 15
+                    fontSize: 15,
+                    marginBottom: 18
                   }}
                 >
                   Proceed to Pay · ₹{(cart.grandTotalMinor / 100).toFixed(2)}
                 </button>
               </>
             )}
+
+            <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 10 }}>
+              {cart && cart.merchantGroups.length > 0
+                ? "Add or Pair More Stores by Distance"
+                : "Build an Instant Cart by Distance"}
+            </div>
+
+            {(
+              [
+                {
+                  title: "1. Recommended · Nearby (≤ 1.5 km)",
+                  subtitle: "Best freshness & lowest delivery fee",
+                  badgeColor: dlsTheme.colors.positive,
+                  badgeBg: dlsTheme.colors.positiveSub,
+                  stores: instantTiers.recommendedNearby,
+                  warn: false
+                },
+                {
+                  title: "2. Moderate Distance (1.5 – 3.5 km)",
+                  subtitle: "Slight detour; moderate delivery fee",
+                  badgeColor: dlsTheme.colors.primary,
+                  badgeBg: dlsTheme.colors.primarySub,
+                  stores: instantTiers.moderateDistance,
+                  warn: false
+                },
+                {
+                  title: "3. Extended Range (> 3.5 km)",
+                  subtitle: "Exceeds recommended limit — higher delivery fee & food may cool slightly",
+                  badgeColor: dlsTheme.colors.negativeError,
+                  badgeBg: dlsTheme.colors.negativeSub,
+                  stores: instantTiers.extendedRange,
+                  warn: true
+                }
+              ] as const
+            ).map((tier) => (
+              <div key={tier.title} style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
+                <div style={{ fontWeight: 800, fontSize: 13.5, color: tier.badgeColor }}>{tier.title}</div>
+                <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed, marginTop: 2, marginBottom: 10 }}>
+                  {tier.subtitle}
+                </div>
+                {tier.warn && tier.stores.length > 0 && (
+                  <div
+                    style={{
+                      background: dlsTheme.colors.negativeSub,
+                      color: dlsTheme.colors.negativeError,
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      marginBottom: 10,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6
+                    }}
+                  >
+                    <AlertTriangle size={14} />
+                    <span>Distance exceeds recommended limit: delivery fee may increase & food may cool slightly.</span>
+                  </div>
+                )}
+                {tier.stores.length === 0 ? (
+                  <div style={{ fontSize: 12, color: dlsTheme.colors.textLow }}>No stores in this range for current location.</div>
+                ) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {tier.stores.map((s) => {
+                      const vis = STORE_VISUALS[s.id] ?? {
+                        photoUrl: "",
+                        gradient: "linear-gradient(135deg, #282c3f 0%, #4a506b 100%)"
+                      };
+                      return (
+                        <div
+                          key={s.id}
+                          onClick={() => openRestaurant(s.id)}
+                          style={{
+                            position: "relative",
+                            overflow: "hidden",
+                            borderRadius: 12,
+                            padding: "10px 12px",
+                            background: vis.gradient,
+                            cursor: "pointer"
+                          }}
+                        >
+                          {vis.photoUrl && (
+                            <img
+                              src={vis.photoUrl}
+                              alt=""
+                              aria-hidden="true"
+                              style={{
+                                position: "absolute",
+                                inset: 0,
+                                width: "100%",
+                                height: "100%",
+                                objectFit: "cover",
+                                opacity: 0.72,
+                                pointerEvents: "none"
+                              }}
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                              }}
+                            />
+                          )}
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              background:
+                                "linear-gradient(105deg, rgba(14, 18, 28, 0.88) 0%, rgba(14, 18, 28, 0.68) 55%, rgba(14, 18, 28, 0.42) 100%)",
+                              pointerEvents: "none"
+                            }}
+                          />
+                          <div
+                            style={{
+                              position: "relative",
+                              zIndex: 1,
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              gap: 10
+                            }}
+                          >
+                            <div>
+                              <div style={{ fontWeight: 700, fontSize: 13.5, color: "#fff" }}>{s.name}</div>
+                              <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.84)" }}>
+                                {s.distanceKm} km · {s.slaString} · {s.area}
+                              </div>
+                            </div>
+                            <span
+                              style={{
+                                background: tier.badgeBg,
+                                color: tier.badgeColor,
+                                padding: "5px 10px",
+                                borderRadius: 8,
+                                fontSize: 11.5,
+                                fontWeight: 800,
+                                flexShrink: 0
+                              }}
+                            >
+                              Browse →
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
         )}
 
         {screen === "TRACK" && (
           <div style={{ padding: 16 }}>
             {!activeOrder ? (
-              <div style={{ background: "#fff", borderRadius: 16, padding: 32, textAlign: "center" }}>
-                No active order yet.
+              <div
+                style={{
+                  background: "#fff",
+                  borderRadius: 18,
+                  padding: "36px 24px",
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  boxShadow: "0 4px 16px rgba(2,6,12,0.05)"
+                }}
+              >
+                <div
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: "50%",
+                    background: dlsTheme.colors.primarySub,
+                    color: dlsTheme.colors.primary,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginBottom: 12
+                  }}
+                >
+                  <Navigation size={26} />
+                </div>
+                <div style={{ fontWeight: 800, fontSize: 16, color: dlsTheme.colors.textHighest }}>
+                  No active order to track
+                </div>
+                <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 6, maxWidth: 260, lineHeight: 1.45 }}>
+                  Place an order or select one from Orders to track live progress.
+                </div>
+                <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+                  <button
+                    onClick={() => setScreen("HOME")}
+                    style={{
+                      border: "none",
+                      borderRadius: 10,
+                      padding: "10px 16px",
+                      background: dlsTheme.colors.primary,
+                      color: "#fff",
+                      fontWeight: 800,
+                      fontSize: 13,
+                      cursor: "pointer"
+                    }}
+                  >
+                    Browse Food
+                  </button>
+                  <button
+                    onClick={() => setScreen("ACCOUNT")}
+                    style={{
+                      border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                      borderRadius: 10,
+                      padding: "10px 16px",
+                      background: "#fff",
+                      color: dlsTheme.colors.textHigh,
+                      fontWeight: 700,
+                      fontSize: 13,
+                      cursor: "pointer"
+                    }}
+                  >
+                    View Orders
+                  </button>
+                </div>
               </div>
             ) : (
-              <div style={{ background: "#fff", borderRadius: 18, padding: 16 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span
-                    className="anim-pulse-dot"
-                    style={{ width: 8, height: 8, borderRadius: "50%", background: dlsTheme.colors.primary, display: "inline-block" }}
-                  />
-                  <span style={{ fontSize: 12, fontWeight: 800, color: dlsTheme.colors.primary }}>LIVE ORDER TRACKING</span>
-                </div>
-                <div style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}>{activeOrder.status}</div>
-                <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginBottom: 14 }}>
-                  Order #{activeOrder.id.slice(0, 8)} · ₹{(activeOrder.totalAmountMinor / 100).toFixed(2)}
-                </div>
+              <div
+                style={{
+                  background: "#fff",
+                  borderRadius: 18,
+                  padding: 16,
+                  boxShadow: "0 4px 16px rgba(2,6,12,0.05)"
+                }}
+              >
+                {(() => {
+                  const statusTitles: Record<string, string> = {
+                    PAYMENT_PENDING: "Payment Pending",
+                    CONFIRMED: "Order Confirmed",
+                    IN_FULFILLMENT: "Preparing Your Order",
+                    OUT_FOR_DELIVERY: "Out for Delivery",
+                    DELIVERED: "Order Delivered"
+                  };
+                  const isDelivered = activeOrder.status === "DELIVERED";
+                  const isPendingPay = activeOrder.status === "PAYMENT_PENDING";
+                  return (
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        gap: 12,
+                        marginBottom: 14
+                      }}
+                    >
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                          <span
+                            className={isDelivered ? undefined : "anim-pulse-dot"}
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: "50%",
+                              background: isDelivered
+                                ? dlsTheme.colors.positive
+                                : isPendingPay
+                                  ? dlsTheme.colors.warning
+                                  : dlsTheme.colors.primary,
+                              display: "inline-block",
+                              flexShrink: 0
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              letterSpacing: 0.5,
+                              color: isDelivered ? dlsTheme.colors.positive : dlsTheme.colors.primary
+                            }}
+                          >
+                            {isDelivered ? "ORDER COMPLETED" : "LIVE ORDER TRACKING"}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 19,
+                            fontWeight: 800,
+                            marginTop: 4,
+                            color: dlsTheme.colors.textHighest,
+                            lineHeight: 1.25
+                          }}
+                        >
+                          {statusTitles[activeOrder.status] ?? activeOrder.status.replace(/_/g, " ")}
+                        </div>
+                        <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed, marginTop: 3 }}>
+                          Order #{activeOrder.id.slice(0, 8)} · {activeOrder.merchantOrders.length}{" "}
+                          {activeOrder.merchantOrders.length === 1 ? "store" : "stores"}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          background: dlsTheme.colors.bgSecondary,
+                          padding: "6px 10px",
+                          borderRadius: 10,
+                          textAlign: "right",
+                          flexShrink: 0
+                        }}
+                      >
+                        <div style={{ fontSize: 10, fontWeight: 700, color: dlsTheme.colors.textMed }}>TOTAL</div>
+                        <div style={{ fontSize: 14, fontWeight: 800, color: dlsTheme.colors.textHighest }}>
+                          ₹{(activeOrder.totalAmountMinor / 100).toFixed(2)}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
 
-                {/* Free OpenStreetMap + OSRM Live Route Map */}
                 <LiveTrackingMap
                   orderStatus={activeOrder.status}
                   stops={[
                     ...activeOrder.merchantOrders.map((mo) => {
+                      const matchedStore = restaurants.find(
+                        (r) => r.name.toLowerCase() === mo.merchantName.toLowerCase()
+                      );
+                      const coords = matchedStore ? STORE_VISUALS[matchedStore.id] : undefined;
                       const isCornerHouse = mo.merchantName.toLowerCase().includes("corner house");
                       return {
                         label: mo.merchantName,
                         stopType: "PICKUP" as const,
-                        lat: isCornerHouse ? 12.9365 : 12.9352,
-                        lng: isCornerHouse ? 77.619 : 77.6245,
+                        lat: coords?.lat ?? (isCornerHouse ? 12.9365 : 12.9352),
+                        lng: coords?.lng ?? (isCornerHouse ? 77.619 : 77.6245),
                         status: mo.status
                       };
                     }),
@@ -1102,30 +1501,51 @@ export function App() {
                   ]}
                 />
 
-                {/* 4-Stage Swiggy Order Stepper */}
                 {(() => {
                   const stages = ["CONFIRMED", "IN_FULFILLMENT", "OUT_FOR_DELIVERY", "DELIVERED"];
                   const labels = ["Confirmed", "Preparing", "On the way", "Delivered"];
                   const currentIdx = stages.indexOf(activeOrder.status);
                   return (
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, gap: 4 }}>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                        gap: 6,
+                        marginBottom: 16
+                      }}
+                    >
                       {labels.map((lbl, idx) => {
-                        const done = currentIdx >= idx;
+                        const completed = currentIdx > idx || (currentIdx === 3 && idx === 3);
+                        const active = currentIdx === idx && currentIdx < 3;
+                        const barColor = completed
+                          ? dlsTheme.colors.positive
+                          : active
+                            ? dlsTheme.colors.primary
+                            : dlsTheme.colors.bgSecondary;
+                        const textColor = completed
+                          ? dlsTheme.colors.positive
+                          : active
+                            ? dlsTheme.colors.primary
+                            : dlsTheme.colors.textMed;
                         return (
-                          <div key={lbl} style={{ flex: 1, textAlign: "center" }}>
+                          <div key={lbl} style={{ textAlign: "center" }}>
                             <div
                               style={{
-                                height: 4,
-                                borderRadius: 2,
-                                background: done ? dlsTheme.colors.positive : dlsTheme.colors.bgSecondary,
+                                height: 5,
+                                borderRadius: 999,
+                                background: barColor,
                                 marginBottom: 6
                               }}
                             />
                             <span
                               style={{
+                                display: "block",
                                 fontSize: 11,
-                                fontWeight: done ? 800 : 500,
-                                color: done ? dlsTheme.colors.positive : dlsTheme.colors.textMed
+                                fontWeight: completed || active ? 800 : 500,
+                                color: textColor,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis"
                               }}
                             >
                               {lbl}
@@ -1137,35 +1557,134 @@ export function App() {
                   );
                 })()}
 
-                {activeOrder.merchantOrders.map((mo, i) => (
+                <div
+                  style={{
+                    borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
+                    paddingTop: 12
+                  }}
+                >
                   <div
-                    key={mo.id}
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 800,
+                      letterSpacing: 0.4,
+                      color: dlsTheme.colors.textMed,
+                      marginBottom: 6
+                    }}
+                  >
+                    ROUTE STOPS
+                  </div>
+
+                  {activeOrder.merchantOrders.map((mo, i) => (
+                    <div
+                      key={mo.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 10,
+                        padding: "9px 0",
+                        borderBottom: `1px solid ${dlsTheme.colors.borderTertiary}`
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
+                        <span
+                          style={{
+                            width: 28,
+                            height: 24,
+                            borderRadius: 999,
+                            background: dlsTheme.colors.primary,
+                            color: "#fff",
+                            fontSize: 11,
+                            fontWeight: 800,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0
+                          }}
+                        >
+                          S{i + 1}
+                        </span>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: 10.5, fontWeight: 700, color: dlsTheme.colors.textMed }}>
+                            STOP {i + 1} · PICKUP
+                          </div>
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              fontSize: 13.5,
+                              color: dlsTheme.colors.textHighest,
+                              whiteSpace: "nowrap",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis"
+                            }}
+                          >
+                            {mo.merchantName}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        style={{
+                          background: dlsTheme.colors.primarySub,
+                          color: dlsTheme.colors.primary,
+                          padding: "4px 10px",
+                          borderRadius: 999,
+                          fontSize: 10.5,
+                          fontWeight: 800,
+                          whiteSpace: "nowrap",
+                          flexShrink: 0
+                        }}
+                      >
+                        {mo.status.replace(/_/g, " ")}
+                      </span>
+                    </div>
+                  ))}
+
+                  <div
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      padding: "10px 0",
-                      borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`
+                      gap: 10,
+                      padding: "9px 0 2px"
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.textMed }}>STOP {i + 1}</div>
-                      <div style={{ fontWeight: 700, fontSize: 14 }}>{mo.merchantName}</div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
+                      <span
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: "50%",
+                          background: dlsTheme.colors.positive,
+                          color: "#fff",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0
+                        }}
+                      >
+                        <Home size={14} />
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: dlsTheme.colors.positive }}>
+                          DROP-OFF · {selectedAddress.label.toUpperCase()}
+                        </div>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: 12.5,
+                            color: dlsTheme.colors.textHigh,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis"
+                          }}
+                        >
+                          {selectedAddress.formattedAddress}
+                        </div>
+                      </div>
                     </div>
-                    <span
-                      style={{
-                        background: dlsTheme.colors.primarySub,
-                        color: dlsTheme.colors.primary,
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        fontSize: 11,
-                        fontWeight: 800
-                      }}
-                    >
-                      {mo.status}
-                    </span>
                   </div>
-                ))}
+                </div>
 
                 {activeOrder.status === "PAYMENT_PENDING" ? (
                   <button
@@ -1173,30 +1692,33 @@ export function App() {
                     style={{
                       marginTop: 14,
                       width: "100%",
-                      padding: 12,
-                      borderRadius: 10,
+                      padding: "12px 14px",
+                      borderRadius: 12,
                       border: "none",
                       background: dlsTheme.colors.positive,
                       color: "#fff",
-                      fontWeight: 800
+                      fontWeight: 800,
+                      fontSize: 13.5,
+                      cursor: "pointer"
                     }}
                   >
                     Complete Payment Now
                   </button>
                 ) : (
-                  <>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 14 }}>
                     {activeOrder.status !== "DELIVERED" && (
                       <button
                         onClick={simulateNextStep}
                         style={{
-                          marginTop: 14,
                           width: "100%",
-                          padding: 12,
-                          borderRadius: 10,
+                          padding: "12px 14px",
+                          borderRadius: 12,
                           border: "none",
                           background: dlsTheme.colors.primary,
                           color: "#fff",
-                          fontWeight: 800
+                          fontWeight: 800,
+                          fontSize: 13.5,
+                          cursor: "pointer"
                         }}
                       >
                         Demo: Advance Kitchen / Rider Step →
@@ -1205,19 +1727,24 @@ export function App() {
                     <button
                       onClick={handleMaskedCall}
                       style={{
-                        marginTop: 10,
                         width: "100%",
-                        padding: 12,
-                        borderRadius: 10,
+                        padding: "12px 14px",
+                        borderRadius: 12,
                         border: `1px solid ${dlsTheme.colors.primary}`,
                         background: dlsTheme.colors.primarySub,
                         color: dlsTheme.colors.primary,
-                        fontWeight: 800
+                        fontWeight: 800,
+                        fontSize: 13.5,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 8,
+                        cursor: "pointer"
                       }}
                     >
-                      Call Delivery Partner (Masked)
+                      <Phone size={15} /> Call Delivery Partner (Masked)
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
             )}
@@ -1250,7 +1777,15 @@ export function App() {
         />
       )}
 
-      {/* Variant & Add-on Customization Bottom Sheet */}
+      {showPaymentModal && cart && (
+        <PaymentModal
+          amountMinor={cart.grandTotalMinor}
+          paymentMethod={paymentMethod}
+          onConfirmAndPay={placeOrder}
+          onClose={() => setShowPaymentModal(false)}
+        />
+      )}
+
       {customizingItem && (
         <div
           style={{
@@ -1295,9 +1830,7 @@ export function App() {
                       />{" "}
                       {v.name}
                     </span>
-                    <span style={{ fontWeight: 700 }}>
-                      +₹{(v.priceDeltaMinor / 100).toFixed(0)}
-                    </span>
+                    <span style={{ fontWeight: 700 }}>+₹{(v.priceDeltaMinor / 100).toFixed(0)}</span>
                   </label>
                 ))}
               </div>
@@ -1349,14 +1882,13 @@ export function App() {
         </div>
       )}
 
-      {/* Floating Cart Bar */}
       {totalItems > 0 && screen !== "CART" && (
         <div
           className="anim-cart-bar"
           onClick={() => setScreen("CART")}
           style={{
             position: "fixed",
-            bottom: 58,
+            bottom: 64,
             width: 384,
             marginLeft: 14,
             background: dlsTheme.colors.positive,
@@ -1380,7 +1912,7 @@ export function App() {
         </div>
       )}
 
-      {/* Swiggy Bottom Nav */}
+      {/* Structured Bottom Navigation Bar with Proper Vector Icons */}
       <nav
         style={{
           position: "sticky",
@@ -1389,32 +1921,79 @@ export function App() {
           borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
           display: "flex",
           justifyContent: "space-around",
-          padding: "10px 0",
+          padding: "8px 0 10px",
           zIndex: 20
         }}
       >
         {(
           [
-            { id: "HOME", label: "Food" },
-            { id: "CART", label: isMulti ? "Instant Cart" : "Cart" },
-            { id: "TRACK", label: "Track" },
-            { id: "ACCOUNT", label: "Orders" }
+            { id: "HOME", label: "Home", Icon: Home },
+            { id: "CART", label: "Instant Cart", Icon: Layers, badge: totalItems > 0 ? totalItems : undefined },
+            { id: "TRACK", label: "Track", Icon: Navigation, live: Boolean(activeOrder && activeOrder.status !== "DELIVERED") },
+            { id: "ACCOUNT", label: "Orders", Icon: Receipt }
           ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setScreen(tab.id)}
-            style={{
-              border: "none",
-              background: "none",
-              fontSize: 12,
-              fontWeight: screen === tab.id ? 800 : 600,
-              color: screen === tab.id ? dlsTheme.colors.primary : dlsTheme.colors.textMed
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
+        ).map(({ id, label, Icon, ...meta }) => {
+          const active = screen === id || (id === "HOME" && screen === "MENU");
+          return (
+            <button
+              key={id}
+              onClick={() => setScreen(id)}
+              style={{
+                border: "none",
+                background: "none",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 3,
+                position: "relative",
+                fontSize: 11,
+                fontWeight: active ? 800 : 600,
+                color: active ? dlsTheme.colors.primary : dlsTheme.colors.textMed
+              }}
+            >
+              <div style={{ position: "relative", display: "inline-flex" }}>
+                <Icon size={20} strokeWidth={active ? 2.4 : 1.9} />
+                {"badge" in meta && meta.badge !== undefined && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: -5,
+                      right: -9,
+                      background: dlsTheme.colors.primary,
+                      color: "#fff",
+                      fontSize: 9,
+                      fontWeight: 800,
+                      minWidth: 16,
+                      height: 16,
+                      borderRadius: 999,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      padding: "0 4px"
+                    }}
+                  >
+                    {meta.badge}
+                  </span>
+                )}
+                {"live" in meta && meta.live && (
+                  <span
+                    className="anim-pulse-dot"
+                    style={{
+                      position: "absolute",
+                      top: -2,
+                      right: -4,
+                      width: 7,
+                      height: 7,
+                      borderRadius: "50%",
+                      background: dlsTheme.colors.positive
+                    }}
+                  />
+                )}
+              </div>
+              <span>{label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

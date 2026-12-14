@@ -201,7 +201,8 @@ export class CartPricingService {
       }
     }
 
-    const deliveryFeeMinor = cart.groups.size > 0 ? 3500 : 0; // ₹35 base delivery fee
+    const deliveryFeeMinor =
+      cart.groups.size > 0 ? 3500 + (cart.groups.size - 1) * 1500 : 0; // ₹35 base + ₹15 per extra stop
     const discountMinor = this.computeCouponDiscount(cart.couponCode, itemTotalMinor);
     const taxableMinor = Math.max(0, itemTotalMinor - discountMinor) + packagingMinor;
     const taxMinor = Math.round(taxableMinor * 0.05); // 5% GST

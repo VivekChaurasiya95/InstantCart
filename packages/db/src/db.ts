@@ -1,6 +1,8 @@
 import { Pool, PoolClient, QueryResult, QueryResultRow } from "pg";
 import { DomainError } from "@instantcart/shared-kernel";
 
+export type { Pool, PoolClient };
+
 export interface Queryable {
   query<T extends QueryResultRow = QueryResultRow>(
     text: string,

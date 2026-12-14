@@ -179,6 +179,53 @@ export class DiscoveryService {
     return compatible.sort((a, b) => a.detourSeconds - b.detourSeconds);
   }
 
+  /**
+   * Categorizes all open stores into 3 Instant Cart distance tiers relative to the customer drop
+   * (or relative to an active primary merchant + drop), surfacing clear disclaimers when
+   * distance exceeds recommended limits.
+   */
+  async getInstantCartTiers(
+    customerLat: number,
+    customerLng: number,
+    primaryMerchantId?: MerchantId
+  ): Promise<{
+    recommendedNearby: RestaurantCardDto[];
+    moderateDistance: RestaurantCardDto[];
+    extendedRange: RestaurantCardDto[];
+  }> {
+    const primary = primaryMerchantId ? this.catalog.getMerchant(primaryMerchantId) : undefined;
+    const recommendedNearby: RestaurantCardDto[] = [];
+    const moderateDistance: RestaurantCardDto[] = [];
+    const extendedRange: RestaurantCardDto[] = [];
+
+    for (const m of this.catalog.listMerchants()) {
+      if (!m.isOpen) continue;
+      if (primary && m.id === primary.id) continue;
+
+      const route = primary
+        ? await this.maps.estimateRoute({ lat: primary.lat, lng: primary.lng }, { lat: m.lat, lng: m.lng })
+        : await this.maps.estimateRoute({ lat: m.lat, lng: m.lng }, { lat: customerLat, lng: customerLng });
+
+      const distKm = route.distanceMeters / 1000;
+      const etaMin = Math.max(10, Math.round((m.baselinePrepSec + m.busyPrepBoostSec + route.durationSeconds) / 60));
+      const card = this.toCardDto(m, etaMin, route.distanceMeters);
+
+      if (distKm <= 1.5) {
+        recommendedNearby.push(card);
+      } else if (distKm <= 3.5) {
+        moderateDistance.push(card);
+      } else {
+        extendedRange.push(card);
+      }
+    }
+
+    return {
+      recommendedNearby: recommendedNearby.sort((a, b) => a.distanceKm - b.distanceKm),
+      moderateDistance: moderateDistance.sort((a, b) => a.distanceKm - b.distanceKm),
+      extendedRange: extendedRange.sort((a, b) => a.distanceKm - b.distanceKm)
+    };
+  }
+
   private toCardDto(m: Merchant, etaMin: number, distanceMeters: number): RestaurantCardDto {
     const minEta = Math.max(10, etaMin - 5);
     const maxEta = etaMin + 5;

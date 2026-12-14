@@ -1,9 +1,13 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPool, withTransaction } from "./db.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootEnvPath = join(__dirname, "..", "..", "..", ".env");
+if (!process.env.DATABASE_URL && existsSync(rootEnvPath)) {
+  process.loadEnvFile(rootEnvPath);
+}
 const migrationsDir = join(__dirname, "..", "migrations");
 
 async function runMigrations(): Promise<void> {
