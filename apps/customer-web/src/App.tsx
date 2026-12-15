@@ -30,6 +30,8 @@ interface RestaurantCard {
   id: string;
   name: string;
   area: string;
+  lat?: number;
+  lng?: number;
   cuisines: string[];
   avgRating: number;
   totalRatingsString: string;
@@ -227,6 +229,7 @@ export function App() {
   const [activeOrder, setActiveOrder] = useState<OrderState | null>(null);
   const [orderHistory, setOrderHistory] = useState<OrderHistoryItem[]>([]);
   const [toast, setToast] = useState("");
+  const [loadingRestaurants, setLoadingRestaurants] = useState(false);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -290,16 +293,24 @@ export function App() {
 
   useEffect(() => {
     if (!token) return;
+    const controller = new AbortController();
+    setLoadingRestaurants(true);
     const params = new URLSearchParams({
       lat: String(selectedAddress.lat),
       lng: String(selectedAddress.lng),
       vegOnly: String(vegOnly)
     });
     if (query.trim()) params.set("q", query.trim());
-    fetch(`/v1/discovery/feed?${params.toString()}`)
+    fetch(`/v1/discovery/feed?${params.toString()}`, { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => setRestaurants(d.restaurants ?? []))
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.name !== "AbortError") setRestaurants([]);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingRestaurants(false);
+      });
+    return () => controller.abort();
   }, [token, query, vegOnly, selectedAddress]);
 
   useEffect(() => {
@@ -758,7 +769,26 @@ export function App() {
               ))}
             </div>
 
-            <div style={{ fontSize: 17, fontWeight: 800, marginBottom: 14 }}>Restaurants to explore</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <div style={{ fontSize: 17, fontWeight: 800 }}>Restaurants to explore</div>
+              {loadingRestaurants && (
+                <span style={{ fontSize: 11.5, fontWeight: 700, color: dlsTheme.colors.primary }}>
+                  Updating for {selectedAddress.label}...
+                </span>
+              )}
+            </div>
+
+            {loadingRestaurants && restaurants.length === 0 && (
+              <div style={{ padding: "24px 12px", textAlign: "center", fontSize: 13, color: dlsTheme.colors.textMed }}>
+                Finding nearby restaurants &amp; cafes...
+              </div>
+            )}
+
+            {!loadingRestaurants && restaurants.length === 0 && (
+              <div style={{ padding: "24px 12px", textAlign: "center", fontSize: 13, color: dlsTheme.colors.textMed }}>
+                No restaurants found for this location or filter.
+              </div>
+            )}
 
             {restaurants.map((r) => {
               const vis = STORE_VISUALS[r.id] ?? {
@@ -1487,8 +1517,8 @@ export function App() {
                       return {
                         label: mo.merchantName,
                         stopType: "PICKUP" as const,
-                        lat: coords?.lat ?? (isCornerHouse ? 12.9365 : 12.9352),
-                        lng: coords?.lng ?? (isCornerHouse ? 77.619 : 77.6245),
+                        lat: matchedStore?.lat ?? coords?.lat ?? (isCornerHouse ? 12.9365 : 12.9352),
+                        lng: matchedStore?.lng ?? coords?.lng ?? (isCornerHouse ? 77.619 : 77.6245),
                         status: mo.status
                       };
                     }),

@@ -2,6 +2,7 @@ import { MapsAdapter } from "@instantcart/adapters";
 import { CatalogItem, CatalogService, Merchant } from "@instantcart/catalog";
 import { PolicyService } from "@instantcart/policy-config";
 import { MerchantId } from "@instantcart/shared-kernel";
+import { syncNearbyOsmPlaces } from "./osm-places.js";
 
 export interface DiscoveryFilter {
   readonly lat: number;
@@ -17,6 +18,8 @@ export interface RestaurantCardDto {
   readonly id: MerchantId;
   readonly name: string;
   readonly area: string;
+  readonly lat: number;
+  readonly lng: number;
   readonly cuisines: readonly string[];
   readonly avgRating: number;
   readonly totalRatingsString: string;
@@ -52,6 +55,7 @@ export class DiscoveryService {
 
   async getHomeFeed(filter: DiscoveryFilter): Promise<readonly RestaurantCardDto[]> {
     const merchants = this.catalog.listMerchants();
+    const resolvedPoints = await this.resolveMerchantPoints(filter.lat, filter.lng);
     const cards: RestaurantCardDto[] = [];
 
     for (const m of merchants) {
@@ -64,8 +68,9 @@ export class DiscoveryService {
         continue;
       }
 
+      const pt = resolvedPoints.get(m.id) ?? { lat: m.lat, lng: m.lng, relocated: false };
       const route = await this.maps.estimateRoute(
-        { lat: m.lat, lng: m.lng },
+        { lat: pt.lat, lng: pt.lng },
         { lat: filter.lat, lng: filter.lng }
       );
       if (route.distanceMeters > 12_000) continue;
@@ -84,10 +89,15 @@ export class DiscoveryService {
         if (!nameMatch && !cuisineMatch && !itemMatch) continue;
       }
 
-      cards.push(this.toCardDto(m, etaMin, route.distanceMeters));
+      cards.push(this.toCardDto(m, etaMin, route.distanceMeters, pt));
     }
 
-    return cards.sort((a, b) => Number(b.isOpen) - Number(a.isOpen) || a.deliveryTimeMinutes - b.deliveryTimeMinutes);
+    return cards.sort(
+      (a, b) =>
+        Number(b.isOpen) - Number(a.isOpen) ||
+        a.distanceKm - b.distanceKm ||
+        a.deliveryTimeMinutes - b.deliveryTimeMinutes
+    );
   }
 
   async getStoreMenu(
@@ -97,8 +107,10 @@ export class DiscoveryService {
     vegOnly = false
   ): Promise<StoreMenuResponseDto> {
     const m = this.catalog.getMerchant(merchantId);
+    const resolvedPoints = await this.resolveMerchantPoints(customerLat, customerLng);
+    const pt = resolvedPoints.get(m.id) ?? { lat: m.lat, lng: m.lng, relocated: false };
     const route = await this.maps.estimateRoute(
-      { lat: m.lat, lng: m.lng },
+      { lat: pt.lat, lng: pt.lng },
       { lat: customerLat, lng: customerLng }
     );
     const etaMin = Math.max(10, Math.round((m.baselinePrepSec + m.busyPrepBoostSec + route.durationSeconds) / 60));
@@ -114,7 +126,7 @@ export class DiscoveryService {
     }
 
     return {
-      restaurant: this.toCardDto(m, etaMin, route.distanceMeters),
+      restaurant: this.toCardDto(m, etaMin, route.distanceMeters, pt),
       categories: Array.from(grouped.entries()).map(([categoryName, items]) => ({
         categoryName,
         items
@@ -132,6 +144,8 @@ export class DiscoveryService {
     customerLng: number
   ): Promise<readonly CompatibleStoreCardDto[]> {
     const primary = this.catalog.getMerchant(primaryMerchantId);
+    const resolvedPoints = await this.resolveMerchantPoints(customerLat, customerLng);
+    const primaryPt = resolvedPoints.get(primary.id) ?? { lat: primary.lat, lng: primary.lng, relocated: false };
     const maxDetourSec = this.policies
       ? await this.policies.get("instantcart.max_detour_seconds")
       : 360;
@@ -140,7 +154,7 @@ export class DiscoveryService {
       : 2700;
 
     const directLeg = await this.maps.estimateRoute(
-      { lat: primary.lat, lng: primary.lng },
+      { lat: primaryPt.lat, lng: primaryPt.lng },
       { lat: customerLat, lng: customerLng }
     );
 
@@ -148,12 +162,13 @@ export class DiscoveryService {
     for (const candidate of this.catalog.listMerchants()) {
       if (candidate.id === primaryMerchantId || !candidate.isOpen) continue;
 
+      const candidatePt = resolvedPoints.get(candidate.id) ?? { lat: candidate.lat, lng: candidate.lng, relocated: false };
       const legAtoB = await this.maps.estimateRoute(
-        { lat: primary.lat, lng: primary.lng },
-        { lat: candidate.lat, lng: candidate.lng }
+        { lat: primaryPt.lat, lng: primaryPt.lng },
+        { lat: candidatePt.lat, lng: candidatePt.lng }
       );
       const legBtoDrop = await this.maps.estimateRoute(
-        { lat: candidate.lat, lng: candidate.lng },
+        { lat: candidatePt.lat, lng: candidatePt.lng },
         { lat: customerLat, lng: customerLng }
       );
 
@@ -169,7 +184,7 @@ export class DiscoveryService {
 
       const etaMin = Math.max(10, Math.round(combinedSec / 60));
       compatible.push({
-        ...this.toCardDto(candidate, etaMin, legAtoB.distanceMeters + legBtoDrop.distanceMeters),
+        ...this.toCardDto(candidate, etaMin, legAtoB.distanceMeters + legBtoDrop.distanceMeters, candidatePt),
         detourSeconds,
         combinedEtaMinutes: etaMin,
         compatibilityBadge: `+${Math.max(1, Math.round(detourSeconds / 60))} min detour`
@@ -194,6 +209,10 @@ export class DiscoveryService {
     extendedRange: RestaurantCardDto[];
   }> {
     const primary = primaryMerchantId ? this.catalog.getMerchant(primaryMerchantId) : undefined;
+    const resolvedPoints = await this.resolveMerchantPoints(customerLat, customerLng);
+    const primaryPt = primary
+      ? resolvedPoints.get(primary.id) ?? { lat: primary.lat, lng: primary.lng, relocated: false }
+      : undefined;
     const recommendedNearby: RestaurantCardDto[] = [];
     const moderateDistance: RestaurantCardDto[] = [];
     const extendedRange: RestaurantCardDto[] = [];
@@ -202,13 +221,14 @@ export class DiscoveryService {
       if (!m.isOpen) continue;
       if (primary && m.id === primary.id) continue;
 
-      const route = primary
-        ? await this.maps.estimateRoute({ lat: primary.lat, lng: primary.lng }, { lat: m.lat, lng: m.lng })
-        : await this.maps.estimateRoute({ lat: m.lat, lng: m.lng }, { lat: customerLat, lng: customerLng });
+      const pt = resolvedPoints.get(m.id) ?? { lat: m.lat, lng: m.lng, relocated: false };
+      const route = primaryPt
+        ? await this.maps.estimateRoute({ lat: primaryPt.lat, lng: primaryPt.lng }, { lat: pt.lat, lng: pt.lng })
+        : await this.maps.estimateRoute({ lat: pt.lat, lng: pt.lng }, { lat: customerLat, lng: customerLng });
 
       const distKm = route.distanceMeters / 1000;
       const etaMin = Math.max(10, Math.round((m.baselinePrepSec + m.busyPrepBoostSec + route.durationSeconds) / 60));
-      const card = this.toCardDto(m, etaMin, route.distanceMeters);
+      const card = this.toCardDto(m, etaMin, route.distanceMeters, pt);
 
       if (distKm <= 1.5) {
         recommendedNearby.push(card);
@@ -226,13 +246,65 @@ export class DiscoveryService {
     };
   }
 
-  private toCardDto(m: Merchant, etaMin: number, distanceMeters: number): RestaurantCardDto {
+  /**
+   * Resolves effective merchant coordinates for the given customer location.
+   * When no seeded merchant is within 12 km of the customer (e.g. customer switched to another city),
+   * projects the merchant cluster relative to its centroid onto the customer's new location.
+   */
+  private async resolveMerchantPoints(
+    customerLat: number,
+    customerLng: number
+  ): Promise<Map<MerchantId, { lat: number; lng: number; relocated: boolean }>> {
+    await syncNearbyOsmPlaces(this.catalog, customerLat, customerLng);
+    const merchants = this.catalog.listMerchants();
+    const map = new Map<MerchantId, { lat: number; lng: number; relocated: boolean }>();
+    if (merchants.length === 0) return map;
+
+    let hasNearby = false;
+    for (const m of merchants) {
+      const route = await this.maps.estimateRoute(
+        { lat: m.lat, lng: m.lng },
+        { lat: customerLat, lng: customerLng }
+      );
+      if (route.distanceMeters <= 12_000) {
+        hasNearby = true;
+        break;
+      }
+    }
+
+    if (hasNearby) {
+      for (const m of merchants) {
+        map.set(m.id, { lat: m.lat, lng: m.lng, relocated: false });
+      }
+      return map;
+    }
+
+    const centerLat = merchants.reduce((sum, m) => sum + m.lat, 0) / merchants.length;
+    const centerLng = merchants.reduce((sum, m) => sum + m.lng, 0) / merchants.length;
+    for (const m of merchants) {
+      map.set(m.id, {
+        lat: Number((customerLat + (m.lat - centerLat)).toFixed(6)),
+        lng: Number((customerLng + (m.lng - centerLng)).toFixed(6)),
+        relocated: true
+      });
+    }
+    return map;
+  }
+
+  private toCardDto(
+    m: Merchant,
+    etaMin: number,
+    distanceMeters: number,
+    point?: { lat: number; lng: number; relocated: boolean }
+  ): RestaurantCardDto {
     const minEta = Math.max(10, etaMin - 5);
     const maxEta = etaMin + 5;
     return {
       id: m.id,
       name: m.name,
-      area: m.area,
+      area: point?.relocated ? "Nearby" : m.area,
+      lat: point?.lat ?? m.lat,
+      lng: point?.lng ?? m.lng,
       cuisines: m.cuisines,
       avgRating: m.avgRating,
       totalRatingsString: m.totalRatingsString,

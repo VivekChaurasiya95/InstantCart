@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { Briefcase, Home, MapPin, Search, X } from "lucide-react";
+import { Briefcase, Home, MapPin, Navigation, Search, X } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
 
 export interface SavedAddress {
@@ -50,22 +50,53 @@ export function AddressModal({
   const [formattedAddress, setFormattedAddress] = useState(selectedAddress.formattedAddress);
   const [instructions, setInstructions] = useState("Ring bell on arrival");
   const [saving, setSaving] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
 
   const mapElRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const pinRef = useRef<L.Marker | null>(null);
 
+  function reverseGeocode(lat: number, lng: number) {
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.display_name) {
+          setFormattedAddress(String(d.display_name).split(",").slice(0, 3).join(", "));
+        }
+      })
+      .catch(() => {});
+  }
+
   function moveMapPin(lat: number, lng: number, addressText?: string) {
     setPinLat(Number(lat.toFixed(5)));
     setPinLng(Number(lng.toFixed(5)));
-    if (addressText) setFormattedAddress(addressText);
+    if (addressText) {
+      setFormattedAddress(addressText);
+    } else {
+      reverseGeocode(lat, lng);
+    }
     pinRef.current?.setLatLng([lat, lng]);
     mapRef.current?.flyTo([lat, lng], 15, { duration: 0.6 });
   }
 
+  function useCurrentGps() {
+    if (!navigator.geolocation) return;
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocatingGps(false);
+        moveMapPin(pos.coords.latitude, pos.coords.longitude);
+      },
+      () => {
+        setLocatingGps(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
-    const map = L.map(mapElRef.current, { zoomControl: false, attributionControl: false }).setView(
+    const map = L.map(mapElRef.current, { zoomControl: true, attributionControl: false }).setView(
       [pinLat, pinLng],
       15
     );
@@ -74,6 +105,7 @@ export function AddressModal({
     }).addTo(map);
 
     const pin = L.marker([pinLat, pinLng], {
+      draggable: true,
       icon: L.divIcon({
         html: PIN_SVG,
         className: "",
@@ -82,20 +114,20 @@ export function AddressModal({
       })
     }).addTo(map);
 
-    map.on("click", (e: L.LeafletMouseEvent) => {
-      const { lat, lng } = e.latlng;
+    const updateFromLatLng = (lat: number, lng: number) => {
       setPinLat(Number(lat.toFixed(5)));
       setPinLng(Number(lng.toFixed(5)));
       pin.setLatLng([lat, lng]);
+      reverseGeocode(lat, lng);
+    };
 
-      fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
-        .then((r) => r.json())
-        .then((d) => {
-          if (d?.display_name) {
-            setFormattedAddress(String(d.display_name).split(",").slice(0, 3).join(", "));
-          }
-        })
-        .catch(() => {});
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      updateFromLatLng(e.latlng.lat, e.latlng.lng);
+    });
+
+    pin.on("dragend", () => {
+      const pos = pin.getLatLng();
+      updateFromLatLng(pos.lat, pos.lng);
     });
 
     mapRef.current = map;
@@ -286,13 +318,39 @@ export function AddressModal({
         </div>
 
         <form onSubmit={handleSave} style={{ marginTop: 12, borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`, paddingTop: 12 }}>
-          <div style={{ fontWeight: 800, fontSize: 12.5, marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
-            <MapPin size={14} color={dlsTheme.colors.primary} />
-            <span>Map Pin ({pinLat}, {pinLng})</span>
+          <div style={{ fontWeight: 800, fontSize: 12.5, marginBottom: 4, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <MapPin size={14} color={dlsTheme.colors.primary} />
+              <span>Map Pin ({pinLat}, {pinLng})</span>
+            </div>
+            <button
+              type="button"
+              onClick={useCurrentGps}
+              disabled={locatingGps}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "4px 9px",
+                borderRadius: 999,
+                border: `1px solid ${dlsTheme.colors.primary}`,
+                background: dlsTheme.colors.primarySub,
+                color: dlsTheme.colors.primary,
+                fontSize: 11,
+                fontWeight: 700,
+                cursor: "pointer"
+              }}
+            >
+              <Navigation size={11} />
+              <span>{locatingGps ? "Locating..." : "Use GPS"}</span>
+            </button>
+          </div>
+          <div style={{ fontSize: 11, color: dlsTheme.colors.textMed, marginBottom: 8 }}>
+            Tap anywhere on the map or drag the orange pin to pick your exact location.
           </div>
           <div
             ref={mapElRef}
-            style={{ width: "100%", height: 150, borderRadius: 12, overflow: "hidden", marginBottom: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}` }}
+            style={{ width: "100%", height: 230, borderRadius: 12, overflow: "hidden", marginBottom: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, cursor: "crosshair" }}
           />
           <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
             {(["Home", "Work", "Other"] as const).map((l) => (
