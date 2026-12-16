@@ -225,8 +225,11 @@ export function App() {
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [cart, setCart] = useState<CartState | null>(null);
   const [couponInput, setCouponInput] = useState("WELCOME50");
+  const [selectedDistanceTier, setSelectedDistanceTier] = useState<"NEARBY" | "MODERATE" | "EXTENDED">("NEARBY");
+  const [billExpanded, setBillExpanded] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "CARD" | "WALLET" | "COD">("UPI");
   const [activeOrder, setActiveOrder] = useState<OrderState | null>(null);
+  const [activeRider, setActiveRider] = useState<{ name: string; lat: number; lng: number } | null>(null);
   const [orderHistory, setOrderHistory] = useState<OrderHistoryItem[]>([]);
   const [toast, setToast] = useState("");
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
@@ -250,8 +253,38 @@ export function App() {
     setUser(null);
     setCart(null);
     setActiveOrder(null);
+    setActiveRider(null);
     setScreen("HOME");
   }
+
+  useEffect(() => {
+    if (!token || screen !== "TRACK" || !activeOrder || activeOrder.status === "DELIVERED") return;
+    let cancelled = false;
+    const pollOrder = async () => {
+      try {
+        const res = await api<{
+          order: OrderState;
+          rider?: { name: string; lat: number; lng: number };
+        }>(`/v1/orders/${activeOrder.id}`);
+        if (cancelled) return;
+        setActiveOrder(res.order);
+        setActiveRider(res.rider ? { name: res.rider.name, lat: res.rider.lat, lng: res.rider.lng } : null);
+      } catch (err) {
+        if (err instanceof Error && /not found/i.test(err.message)) {
+          cancelled = true;
+          clearInterval(timer);
+          setActiveOrder(null);
+          setActiveRider(null);
+        }
+      }
+    };
+    pollOrder();
+    const timer = setInterval(pollOrder, 3000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [token, screen, activeOrder?.id, activeOrder?.status]);
 
   async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const res = await fetch(path, {
@@ -402,7 +435,12 @@ export function App() {
       });
       setCart(data.cart);
       setCustomizingItem(null);
-      notify("Added to cart");
+      const count = data.cart.merchantGroups.length;
+      notify(
+        count > 1
+          ? `Added! ${count} restaurants in cart — extra stop charges (+₹15/stop) & longer delivery time apply.`
+          : "Added to cart"
+      );
     } catch (e) {
       notify(e instanceof Error ? e.message : "Could not add item");
     }
@@ -1056,102 +1094,137 @@ export function App() {
 
             {cart && cart.merchantGroups.length > 0 && (
               <>
-                {cart.merchantGroups.map((g, idx) => (
-                  <div key={g.merchantId} style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                      <span style={{ fontWeight: 800, fontSize: 15 }}>{g.merchantName}</span>
-                      {isMulti && (
-                        <span style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.primary }}>
-                          STOP {idx + 1}
-                        </span>
-                      )}
-                    </div>
-                    {g.items.map((item) => (
-                      <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: 14 }}>
-                        <span>{item.name} × {item.quantity}</span>
-                        <span style={{ fontWeight: 700 }}>₹{((item.unitPriceMinor * item.quantity) / 100).toFixed(2)}</span>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-
-                {isMulti && (
-                  <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                    <div style={{ fontWeight: 700, fontSize: 13 }}>If one store is unavailable:</div>
-                    <button
-                      onClick={toggleFallback}
+                {/* Unified Cart Items + Fallback Card */}
+                <div style={{ background: "#fff", borderRadius: 16, padding: "12px 14px", marginBottom: 10 }}>
+                  {cart.merchantGroups.map((g, idx) => (
+                    <div
+                      key={g.merchantId}
                       style={{
-                        marginTop: 8,
-                        width: "100%",
-                        textAlign: "left",
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        border: `1px solid ${dlsTheme.colors.primary}`,
-                        background: dlsTheme.colors.primarySub,
-                        color: dlsTheme.colors.primary,
-                        fontWeight: 700,
+                        paddingTop: idx > 0 ? 8 : 0,
+                        marginTop: idx > 0 ? 8 : 0,
+                        borderTop: idx > 0 ? `1px dashed ${dlsTheme.colors.borderTertiary}` : "none"
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                        <span style={{ fontWeight: 800, fontSize: 14 }}>{g.merchantName}</span>
+                        {isMulti && (
+                          <span style={{ fontSize: 10.5, fontWeight: 800, color: dlsTheme.colors.primary, background: dlsTheme.colors.primarySub, padding: "2px 7px", borderRadius: 999 }}>
+                            STOP {idx + 1}
+                          </span>
+                        )}
+                      </div>
+                      {g.items.map((item) => (
+                        <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0", fontSize: 13 }}>
+                          <span style={{ color: dlsTheme.colors.textHigh }}>{item.name} × {item.quantity}</span>
+                          <span style={{ fontWeight: 700 }}>₹{((item.unitPriceMinor * item.quantity) / 100).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+
+                  {isMulti && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        paddingTop: 8,
+                        borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 8
+                      }}
+                    >
+                      <span style={{ fontSize: 11.5, fontWeight: 700, color: dlsTheme.colors.textMed }}>If a store is unavailable:</span>
+                      <button
+                        onClick={toggleFallback}
+                        style={{
+                          padding: "4px 9px",
+                          borderRadius: 8,
+                          border: `1px solid ${dlsTheme.colors.primary}`,
+                          background: dlsTheme.colors.primarySub,
+                          color: dlsTheme.colors.primary,
+                          fontWeight: 700,
+                          fontSize: 11
+                        }}
+                      >
+                        {cart.fallbackPreference === "PROCEED_WITH_REMAINING" ? "Proceed w/ remaining" : "Cancel & refund"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Unified Coupon + Compact Bill + Payment Card */}
+                <div style={{ background: "#fff", borderRadius: 16, padding: "12px 14px", marginBottom: 10 }}>
+                  <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 10 }}>
+                    <Tag size={15} color={dlsTheme.colors.primary} style={{ flexShrink: 0 }} />
+                    <input
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder="Coupon (WELCOME50)"
+                      style={{ flex: 1, minWidth: 0, padding: "6px 10px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 12.5 }}
+                    />
+                    <button
+                      onClick={() => applyCoupon()}
+                      style={{
+                        background: dlsTheme.colors.primary,
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: 8,
+                        padding: "7px 12px",
+                        fontWeight: 800,
                         fontSize: 12
                       }}
                     >
-                      {cart.fallbackPreference === "PROCEED_WITH_REMAINING"
-                        ? "Proceed with remaining store & refund unavailable"
-                        : "Cancel entire order & refund"}
+                      APPLY
                     </button>
                   </div>
-                )}
 
-                <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12, display: "flex", gap: 8, alignItems: "center" }}>
-                  <Tag size={16} color={dlsTheme.colors.primary} />
-                  <input
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Enter coupon (WELCOME50)"
-                    style={{ flex: 1, padding: "8px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}` }}
-                  />
-                  <button
-                    onClick={() => applyCoupon()}
+                  <div
+                    onClick={() => setBillExpanded((b) => !b)}
                     style={{
-                      background: dlsTheme.colors.primary,
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: 10,
-                      padding: "9px 16px",
-                      fontWeight: 800
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "6px 0",
+                      borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
+                      cursor: "pointer",
+                      fontSize: 13
                     }}
                   >
-                    APPLY
-                  </button>
-                </div>
-
-                <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                  <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 8 }}>Bill Details</div>
-                  {cart.renderingDetails.map((line) => (
-                    <div
-                      key={line.key}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        padding: line.key === "grand_total" ? "10px 0 2px" : "4px 0",
-                        marginTop: line.key === "grand_total" ? 6 : 0,
-                        borderTop: line.key === "grand_total" ? `1px dashed ${dlsTheme.colors.borderSecondary}` : "none",
-                        fontSize: line.key === "grand_total" ? 15 : 13
-                      }}
-                    >
-                      <span style={{ color: line.key === "grand_total" ? "#02060c" : dlsTheme.colors.textMed, fontWeight: line.key === "grand_total" ? 800 : 500 }}>
-                        {line.displayText}
-                      </span>
-                      <span style={{ color: line.isNegative ? dlsTheme.colors.positive : "#02060c", fontWeight: 700 }}>
-                        {line.formattedValue}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 14 }}>
-                  <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 8 }}>
-                    Pay Using {isMulti ? "· COD disabled on Instant Cart" : ""}
+                    <span style={{ fontWeight: 800 }}>
+                      To Pay · ₹{(cart.grandTotalMinor / 100).toFixed(2)}
+                    </span>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, color: dlsTheme.colors.primary, display: "inline-flex", alignItems: "center", gap: 2 }}>
+                      {billExpanded ? "Hide Bill" : "Bill Details"} <ChevronDown size={14} style={{ transform: billExpanded ? "rotate(180deg)" : "none" }} />
+                    </span>
                   </div>
-                  <div style={{ display: "flex", gap: 8 }}>
+
+                  {billExpanded && (
+                    <div style={{ paddingTop: 4, paddingBottom: 6 }}>
+                      {cart.renderingDetails.map((line) => (
+                        <div
+                          key={line.key}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            padding: line.key === "grand_total" ? "6px 0 2px" : "2px 0",
+                            marginTop: line.key === "grand_total" ? 4 : 0,
+                            borderTop: line.key === "grand_total" ? `1px dashed ${dlsTheme.colors.borderSecondary}` : "none",
+                            fontSize: line.key === "grand_total" ? 13.5 : 12
+                          }}
+                        >
+                          <span style={{ color: line.key === "grand_total" ? "#02060c" : dlsTheme.colors.textMed, fontWeight: line.key === "grand_total" ? 800 : 500 }}>
+                            {line.displayText}
+                          </span>
+                          <span style={{ color: line.isNegative ? dlsTheme.colors.positive : "#02060c", fontWeight: 700 }}>
+                            {line.formattedValue}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div style={{ display: "flex", gap: 6, marginTop: 8, paddingTop: 8, borderTop: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
                     {(["UPI", "CARD", "WALLET", "COD"] as const).map((m) => {
                       const disabled = isMulti && m === "COD";
                       return (
@@ -1161,13 +1234,13 @@ export function App() {
                           onClick={() => setPaymentMethod(m)}
                           style={{
                             flex: 1,
-                            padding: "9px 0",
-                            borderRadius: 10,
+                            padding: "7px 0",
+                            borderRadius: 8,
                             border: `1.5px solid ${paymentMethod === m ? dlsTheme.colors.primary : dlsTheme.colors.borderSecondary}`,
                             background: paymentMethod === m ? dlsTheme.colors.primarySub : "#fff",
                             opacity: disabled ? 0.35 : 1,
                             fontWeight: 800,
-                            fontSize: 12
+                            fontSize: 11.5
                           }}
                         >
                           {m}
@@ -1181,14 +1254,14 @@ export function App() {
                   onClick={() => setShowPaymentModal(true)}
                   style={{
                     width: "100%",
-                    padding: 15,
-                    borderRadius: 14,
+                    padding: "13px 16px",
+                    borderRadius: 12,
                     border: "none",
                     background: dlsTheme.colors.positive,
                     color: "#fff",
                     fontWeight: 800,
-                    fontSize: 15,
-                    marginBottom: 18
+                    fontSize: 14.5,
+                    marginBottom: 14
                   }}
                 >
                   Proceed to Pay · ₹{(cart.grandTotalMinor / 100).toFixed(2)}
@@ -1196,16 +1269,17 @@ export function App() {
               </>
             )}
 
-            <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 10 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 8 }}>
               {cart && cart.merchantGroups.length > 0
-                ? "Add or Pair More Stores by Distance"
+                ? "Add More Stores by Distance"
                 : "Build an Instant Cart by Distance"}
             </div>
 
-            {(
-              [
+            {(() => {
+              const tiers = [
                 {
-                  title: "1. Recommended · Nearby (≤ 1.5 km)",
+                  key: "NEARBY" as const,
+                  shortTitle: "Nearby ≤1.5km",
                   subtitle: "Best freshness & lowest delivery fee",
                   badgeColor: dlsTheme.colors.positive,
                   badgeBg: dlsTheme.colors.positiveSub,
@@ -1213,7 +1287,8 @@ export function App() {
                   warn: false
                 },
                 {
-                  title: "2. Moderate Distance (1.5 – 3.5 km)",
+                  key: "MODERATE" as const,
+                  shortTitle: "1.5 – 3.5 km",
                   subtitle: "Slight detour; moderate delivery fee",
                   badgeColor: dlsTheme.colors.primary,
                   badgeBg: dlsTheme.colors.primarySub,
@@ -1221,127 +1296,134 @@ export function App() {
                   warn: false
                 },
                 {
-                  title: "3. Extended Range (> 3.5 km)",
-                  subtitle: "Exceeds recommended limit — higher delivery fee & food may cool slightly",
+                  key: "EXTENDED" as const,
+                  shortTitle: "> 3.5 km",
+                  subtitle: "Higher fee & food may cool slightly",
                   badgeColor: dlsTheme.colors.negativeError,
                   badgeBg: dlsTheme.colors.negativeSub,
                   stores: instantTiers.extendedRange,
                   warn: true
                 }
-              ] as const
-            ).map((tier) => (
-              <div key={tier.title} style={{ background: "#fff", borderRadius: 16, padding: 14, marginBottom: 12 }}>
-                <div style={{ fontWeight: 800, fontSize: 13.5, color: tier.badgeColor }}>{tier.title}</div>
-                <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed, marginTop: 2, marginBottom: 10 }}>
-                  {tier.subtitle}
-                </div>
-                {tier.warn && tier.stores.length > 0 && (
-                  <div
-                    style={{
-                      background: dlsTheme.colors.negativeSub,
-                      color: dlsTheme.colors.negativeError,
-                      padding: "8px 10px",
-                      borderRadius: 8,
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      marginBottom: 10,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6
-                    }}
-                  >
-                    <AlertTriangle size={14} />
-                    <span>Distance exceeds recommended limit: delivery fee may increase & food may cool slightly.</span>
-                  </div>
-                )}
-                {tier.stores.length === 0 ? (
-                  <div style={{ fontSize: 12, color: dlsTheme.colors.textLow }}>No stores in this range for current location.</div>
-                ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {tier.stores.map((s) => {
-                      const vis = STORE_VISUALS[s.id] ?? {
-                        photoUrl: "",
-                        gradient: "linear-gradient(135deg, #282c3f 0%, #4a506b 100%)"
-                      };
+              ];
+              const activeTier = tiers.find((t) => t.key === selectedDistanceTier) ?? tiers[0]!;
+              return (
+                <div style={{ background: "#fff", borderRadius: 16, padding: 12 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, marginBottom: 10 }}>
+                    {tiers.map((t) => {
+                      const selected = t.key === activeTier.key;
                       return (
-                        <div
-                          key={s.id}
-                          onClick={() => openRestaurant(s.id)}
+                        <button
+                          key={t.key}
+                          onClick={() => setSelectedDistanceTier(t.key)}
                           style={{
-                            position: "relative",
-                            overflow: "hidden",
-                            borderRadius: 12,
-                            padding: "10px 12px",
-                            background: vis.gradient,
-                            cursor: "pointer"
+                            border: `1.5px solid ${selected ? t.badgeColor : dlsTheme.colors.borderSecondary}`,
+                            background: selected ? t.badgeBg : "#fff",
+                            color: selected ? t.badgeColor : dlsTheme.colors.textMed,
+                            borderRadius: 10,
+                            padding: "6px 4px",
+                            fontSize: 11,
+                            fontWeight: 800,
+                            textAlign: "center"
                           }}
                         >
-                          {vis.photoUrl && (
-                            <img
-                              src={vis.photoUrl}
-                              alt=""
+                          <div>{t.shortTitle}</div>
+                          <div style={{ fontSize: 10, opacity: 0.85 }}>{t.stores.length} stores</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ fontSize: 11.5, color: activeTier.warn ? dlsTheme.colors.negativeError : dlsTheme.colors.textMed, fontWeight: activeTier.warn ? 700 : 500, marginBottom: 8 }}>
+                    {activeTier.subtitle}
+                  </div>
+
+                  {activeTier.stores.length === 0 ? (
+                    <div style={{ fontSize: 12, color: dlsTheme.colors.textLow, padding: "8px 0" }}>
+                      No stores in this range for current location.
+                    </div>
+                  ) : (
+                    <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
+                      {activeTier.stores.map((s) => {
+                        const vis = STORE_VISUALS[s.id] ?? {
+                          photoUrl: "",
+                          gradient: "linear-gradient(135deg, #282c3f 0%, #4a506b 100%)"
+                        };
+                        return (
+                          <div
+                            key={s.id}
+                            onClick={() => openRestaurant(s.id)}
+                            style={{
+                              position: "relative",
+                              overflow: "hidden",
+                              borderRadius: 12,
+                              padding: "10px 12px",
+                              minWidth: 215,
+                              maxWidth: 215,
+                              flexShrink: 0,
+                              background: vis.gradient,
+                              cursor: "pointer"
+                            }}
+                          >
+                            {vis.photoUrl && (
+                              <img
+                                src={vis.photoUrl}
+                                alt=""
+                                aria-hidden="true"
+                                style={{
+                                  position: "absolute",
+                                  inset: 0,
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "cover",
+                                  opacity: 0.72,
+                                  pointerEvents: "none"
+                                }}
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).style.display = "none";
+                                }}
+                              />
+                            )}
+                            <div
                               aria-hidden="true"
                               style={{
                                 position: "absolute",
                                 inset: 0,
-                                width: "100%",
-                                height: "100%",
-                                objectFit: "cover",
-                                opacity: 0.72,
+                                background:
+                                  "linear-gradient(125deg, rgba(14, 18, 28, 0.90) 0%, rgba(14, 18, 28, 0.70) 60%, rgba(14, 18, 28, 0.45) 100%)",
                                 pointerEvents: "none"
                               }}
-                              onError={(e) => {
-                                (e.currentTarget as HTMLImageElement).style.display = "none";
-                              }}
                             />
-                          )}
-                          <div
-                            aria-hidden="true"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              background:
-                                "linear-gradient(105deg, rgba(14, 18, 28, 0.88) 0%, rgba(14, 18, 28, 0.68) 55%, rgba(14, 18, 28, 0.42) 100%)",
-                              pointerEvents: "none"
-                            }}
-                          />
-                          <div
-                            style={{
-                              position: "relative",
-                              zIndex: 1,
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              gap: 10
-                            }}
-                          >
-                            <div>
-                              <div style={{ fontWeight: 700, fontSize: 13.5, color: "#fff" }}>{s.name}</div>
-                              <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.84)" }}>
-                                {s.distanceKm} km · {s.slaString} · {s.area}
+                            <div style={{ position: "relative", zIndex: 1 }}>
+                              <div style={{ fontWeight: 800, fontSize: 13.5, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                {s.name}
+                              </div>
+                              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.84)", marginTop: 2 }}>
+                                {s.distanceKm} km · {s.slaString}
+                              </div>
+                              <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span style={{ fontSize: 10.5, color: "rgba(255,255,255,0.75)" }}>{s.area}</span>
+                                <span
+                                  style={{
+                                    background: activeTier.badgeBg,
+                                    color: activeTier.badgeColor,
+                                    padding: "3px 8px",
+                                    borderRadius: 6,
+                                    fontSize: 11,
+                                    fontWeight: 800
+                                  }}
+                                >
+                                  Browse →
+                                </span>
                               </div>
                             </div>
-                            <span
-                              style={{
-                                background: tier.badgeBg,
-                                color: tier.badgeColor,
-                                padding: "5px 10px",
-                                borderRadius: 8,
-                                fontSize: 11.5,
-                                fontWeight: 800,
-                                flexShrink: 0
-                              }}
-                            >
-                              Browse →
-                            </span>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1485,6 +1567,7 @@ export function App() {
                         <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed, marginTop: 3 }}>
                           Order #{activeOrder.id.slice(0, 8)} · {activeOrder.merchantOrders.length}{" "}
                           {activeOrder.merchantOrders.length === 1 ? "store" : "stores"}
+                          {activeRider ? ` · Rider: ${activeRider.name}` : ""}
                         </div>
                       </div>
                       <div
@@ -1507,6 +1590,7 @@ export function App() {
 
                 <LiveTrackingMap
                   orderStatus={activeOrder.status}
+                  riderLocation={activeRider}
                   stops={[
                     ...activeOrder.merchantOrders.map((mo) => {
                       const matchedStore = restaurants.find(

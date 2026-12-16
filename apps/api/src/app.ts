@@ -22,6 +22,7 @@ import {
   AssignmentId,
   CorrelationContext,
   CorrelationId,
+  DeliveryStopId,
   DomainError,
   MerchantId,
   RiderId,
@@ -69,6 +70,12 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   const recovery = new RecoveryService(orderCore, dispatch, policyService);
 
   seedDemoData(identity, catalog, dispatch);
+
+  const tryAutoDispatch = async (parentOrderId: ReturnType<typeof asParentOrderId>) => {
+    if (!dispatch.getActiveAssignmentForOrder(parentOrderId)) {
+      await dispatch.createPlanAndOffer(parentOrderId).catch(() => undefined);
+    }
+  };
 
   // Correlation ID propagation
   app.addHook("onRequest", (request, reply, done) => {
@@ -270,6 +277,9 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
         lng: address.lng
       }
     });
+    if (order.status === "CONFIRMED") {
+      await tryAutoDispatch(order.id);
+    }
     await services.pgSync?.saveParentOrder(order).catch(() => {});
 
     const responseJson = { order };
@@ -295,11 +305,14 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   app.get<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     const order = orderCore.getOrder(asParentOrderId(req.params.parentOrderId));
-    if (order.customerId !== user.id && !user.roles.includes("OPS")) {
+    if (order.customerId !== user.id && !user.roles.includes("OPS") && !user.roles.includes("RIDER")) {
       throw new DomainError("FORBIDDEN", "Cannot view another customer's order", 403);
     }
+    await dispatch.expireTimedOutOffers();
     const deliveryPlan = dispatch.getPlanForOrder(order.id);
-    return { order, deliveryPlan };
+    const assignment = dispatch.getActiveAssignmentForOrder(order.id);
+    const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
+    return { order, deliveryPlan, assignment, rider };
   });
 
   app.post<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/reorder", async (req) => {
@@ -326,6 +339,9 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     const rawBody = JSON.stringify(payload);
     const sig = paymentAdapter.signWebhookPayload(rawBody);
     const res = await orderCore.handlePaymentWebhook(rawBody, sig, payload);
+    if (res.order.status === "CONFIRMED") {
+      await tryAutoDispatch(res.order.id);
+    }
     return { order: res.order };
   });
 
@@ -348,28 +364,58 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
         await kitchenOrchestration.computeSchedulesForOrder(parentOrderId);
       }
     } else if (order.status === "IN_FULFILLMENT") {
-      const readyToPrep = order.merchantOrders.filter((m) => m.status === "READY_TO_PREP");
-      const preparing = order.merchantOrders.filter((m) => m.status === "PREPARING");
+      const activeAssign =
+        dispatch.getActiveAssignmentForOrder(parentOrderId) ??
+        (await dispatch.createPlanAndOffer(parentOrderId)).assignment;
+      if (activeAssign.status === "OFFERED") {
+        dispatch.acceptAssignment(activeAssign.id, activeAssign.riderId);
+      }
+
+      const readyToPrep = order.merchantOrders.filter(
+        (m) => m.status === "READY_TO_PREP" || m.status === "SCHEDULED_HOLD"
+      );
+      const preparing = order.merchantOrders.filter((m) => m.status === "PREPARING" || m.status === "PACKING");
       if (readyToPrep.length > 0) {
         for (const mo of readyToPrep) {
           await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "PREPARING");
           kitchenOrchestration.onMerchantMilestone(parentOrderId, mo.id, "PREPARING");
         }
+        dispatch.simulateRiderStep(activeAssign.id, activeAssign.riderId);
       } else if (preparing.length > 0) {
         for (const mo of preparing) {
           await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "READY_FOR_PICKUP");
         }
+        const plan = dispatch.getPlanForOrder(parentOrderId);
+        const firstStop = plan?.stops.find((s) => s.stopType === "PICKUP" && s.status === "PENDING");
+        if (firstStop) {
+          dispatch.arriveAtStop(activeAssign.id, firstStop.id, activeAssign.riderId);
+        }
       } else if (order.merchantOrders.every((m) => m.status === "READY_FOR_PICKUP")) {
-        const { assignment } = await dispatch.createPlanAndOffer(parentOrderId);
-        dispatch.acceptAssignment(assignment.id, assignment.riderId);
-        for (const mo of order.merchantOrders) {
-          await dispatch.confirmPickup(assignment.id, mo.id);
+        const plan = dispatch.getPlanForOrder(parentOrderId);
+        const pickupStops = plan?.stops.filter((s) => s.stopType === "PICKUP") ?? [];
+        for (const stop of pickupStops) {
+          dispatch.arriveAtStop(activeAssign.id, stop.id, activeAssign.riderId);
+          if (stop.merchantOrderId) {
+            await dispatch.confirmPickup(activeAssign.id, stop.merchantOrderId);
+          }
         }
       }
     } else if (order.status === "OUT_FOR_DELIVERY") {
-      for (const mo of order.merchantOrders) {
-        if (mo.status === "PICKED_UP") {
-          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "COMPLETED");
+      const activeAssign = dispatch.getActiveAssignmentForOrder(parentOrderId);
+      if (activeAssign && activeAssign.status === "ACTIVE") {
+        const plan = dispatch.getPlanForOrder(parentOrderId);
+        const dropStop = plan?.stops.find((s) => s.stopType === "DROP");
+        if (dropStop) {
+          dispatch.arriveAtStop(activeAssign.id, dropStop.id, activeAssign.riderId);
+        }
+        const res = await dispatch.confirmDrop(activeAssign.id);
+        paymentsLedger.recordSettlementForOrder(parentOrderId, activeAssign.riderId);
+        services.pgSync?.saveCompletedRide(res.plan, res.assignment).catch(() => undefined);
+      } else {
+        for (const mo of order.merchantOrders) {
+          if (mo.status === "PICKED_UP") {
+            await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "COMPLETED");
+          }
         }
       }
     }
@@ -383,17 +429,36 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   }>("/v1/payments/webhook", async (req) => {
     const sig = String(req.headers["x-webhook-signature"] ?? "");
     const rawBody = JSON.stringify(req.body);
-    return orderCore.handlePaymentWebhook(rawBody, sig, req.body);
+    const res = await orderCore.handlePaymentWebhook(rawBody, sig, req.body);
+    if (res.order.status === "CONFIRMED") {
+      await tryAutoDispatch(res.order.id);
+    }
+    return res;
   });
 
   // Merchant Partner Endpoints
   app.get("/v1/merchant/orders", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["MERCHANT", "OPS"]);
-    const orders = orderCore.listAllOrders().map((o) => ({
-      ...o,
-      schedules: kitchenOrchestration.getSchedulesForOrder(o.id)
-    }));
+    const orders = orderCore.listAllOrders().map((o) => {
+      const assignment = dispatch.getActiveAssignmentForOrder(o.id);
+      const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
+      const plan = dispatch.getPlanForOrder(o.id);
+      return {
+        ...o,
+        schedules: kitchenOrchestration.getSchedulesForOrder(o.id),
+        riderInfo: assignment && rider
+          ? {
+              riderName: rider.name,
+              assignmentStatus: assignment.status,
+              stops: plan?.stops.map((s) => ({
+                merchantOrderId: s.merchantOrderId,
+                status: s.status
+              }))
+            }
+          : undefined
+      };
+    });
     return { orders };
   });
 
@@ -461,6 +526,42 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return { ...result, refund };
   });
 
+  app.post<{
+    Params: { parentOrderId: string; merchantOrderId: string };
+    Body: { reason: string; extraMinutes?: number };
+  }>("/v1/merchant/orders/:parentOrderId/:merchantOrderId/delay", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
+    const extraSec = Math.max(60, Math.min(3600, Math.round((req.body.extraMinutes ?? 5) * 60)));
+    const schedule = kitchenOrchestration.reportDelay(
+      parentOrderId,
+      merchantOrderId,
+      req.body.reason || "Preparation taking longer than expected",
+      extraSec
+    );
+    return { schedule };
+  });
+
+  app.post<{
+    Params: { parentOrderId: string; merchantOrderId: string };
+  }>("/v1/merchant/orders/:parentOrderId/:merchantOrderId/handoff", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
+    const assignment = dispatch.getActiveAssignmentForOrder(parentOrderId);
+    if (!assignment) {
+      throw new DomainError("NO_ASSIGNMENT", "No rider assigned to this order yet", 409);
+    }
+    if (assignment.status === "OFFERED") {
+      dispatch.acceptAssignment(assignment.id, assignment.riderId);
+    }
+    const plan = await dispatch.confirmPickup(assignment.id, merchantOrderId);
+    return { plan, assignment };
+  });
+
   app.get<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/schedules", async (req) => {
     identity.authenticate(req.headers.authorization);
     return {
@@ -503,6 +604,48 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   );
 
   // Rider Dispatch Endpoints
+  app.get("/v1/rider/me", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["RIDER"]);
+    await dispatch.expireTimedOutOffers();
+    const riderId = asId<RiderId>(user.id);
+    const rider = dispatch.getRider(riderId);
+    const allAssignments = dispatch.getRiderAssignments(riderId).map(({ assignment, plan }) => {
+      let order: ReturnType<typeof orderCore.getOrder> | undefined;
+      try {
+        order = orderCore.getOrder(assignment.parentOrderId);
+      } catch {
+        order = undefined;
+      }
+      return {
+        assignment,
+        plan,
+        orderSummary: order
+          ? {
+              id: order.id,
+              status: order.status,
+              totalAmountMinor: order.totalAmountMinor,
+              customerAddress: order.deliveryAddressSnapshot.formattedAddress,
+              merchantCount: order.merchantOrders.length,
+              merchantOrderStatuses: Object.fromEntries(
+                order.merchantOrders.map((mo) => [mo.id, mo.status])
+              )
+            }
+          : undefined
+      };
+    });
+    const active = allAssignments.find(
+      (x) =>
+        x.assignment.status === "OFFERED" ||
+        x.assignment.status === "ACCEPTED" ||
+        x.assignment.status === "ACTIVE"
+    );
+    const history = allAssignments.filter(
+      (x) => x.assignment.status !== "OFFERED" && x.assignment.status !== "ACCEPTED" && x.assignment.status !== "ACTIVE"
+    );
+    return { rider, active, history };
+  });
+
   app.patch<{ Body: { isOnline: boolean; lat?: number; lng?: number } }>("/v1/rider/status", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["RIDER"]);
@@ -523,16 +666,70 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return { assignment: dispatch.acceptAssignment(asId<AssignmentId>(req.params.assignmentId), asId<RiderId>(user.id)) };
   });
 
+  app.post<{ Params: { assignmentId: string } }>("/v1/rider/assignments/:assignmentId/decline", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["RIDER"]);
+    return dispatch.declineOrTimeoutAssignment(
+      asId<AssignmentId>(req.params.assignmentId),
+      asId<RiderId>(user.id),
+      "DECLINED"
+    );
+  });
+
+  app.post<{ Params: { assignmentId: string; stopId: string } }>(
+    "/v1/rider/assignments/:assignmentId/stops/:stopId/arrive",
+    async (req) => {
+      const user = identity.authenticate(req.headers.authorization);
+      identity.requireRole(user, ["RIDER"]);
+      return {
+        plan: dispatch.arriveAtStop(
+          asId<AssignmentId>(req.params.assignmentId),
+          asId<DeliveryStopId>(req.params.stopId),
+          asId<RiderId>(user.id)
+        )
+      };
+    }
+  );
+
+  app.post<{ Params: { assignmentId: string } }>(
+    "/v1/rider/assignments/:assignmentId/simulate-move",
+    async (req) => {
+      const user = identity.authenticate(req.headers.authorization);
+      identity.requireRole(user, ["RIDER"]);
+      return dispatch.simulateRiderStep(asId<AssignmentId>(req.params.assignmentId), asId<RiderId>(user.id));
+    }
+  );
+
   app.post<{ Params: { assignmentId: string; merchantOrderId: string } }>(
     "/v1/rider/assignments/:assignmentId/pickup/:merchantOrderId",
     async (req) => {
       const user = identity.authenticate(req.headers.authorization);
       identity.requireRole(user, ["RIDER"]);
+      const assignmentId = asId<AssignmentId>(req.params.assignmentId);
+      const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
+
+      // Ensure kitchen milestone reaches READY_FOR_PICKUP if rider confirms pickup first
+      const myAssign = dispatch
+        .getRiderAssignments(asId<RiderId>(user.id))
+        .find((x) => x.assignment.id === assignmentId);
+      if (myAssign) {
+        const order = orderCore.getOrder(myAssign.assignment.parentOrderId);
+        const mo = order.merchantOrders.find((m) => m.id === merchantOrderId);
+        if (mo && mo.status === "AWAITING_ACCEPTANCE") {
+          await orderCore.merchantAccept(order.id, mo.id);
+        }
+        const refreshed = orderCore.getOrder(order.id).merchantOrders.find((m) => m.id === merchantOrderId);
+        if (refreshed && (refreshed.status === "READY_TO_PREP" || refreshed.status === "SCHEDULED_HOLD")) {
+          await orderCore.merchantUpdateStatus(order.id, mo!.id, "PREPARING");
+        }
+        const refreshed2 = orderCore.getOrder(order.id).merchantOrders.find((m) => m.id === merchantOrderId);
+        if (refreshed2 && (refreshed2.status === "PREPARING" || refreshed2.status === "PACKING")) {
+          await orderCore.merchantUpdateStatus(order.id, mo!.id, "READY_FOR_PICKUP");
+        }
+      }
+
       return {
-        plan: await dispatch.confirmPickup(
-          asId<AssignmentId>(req.params.assignmentId),
-          asMerchantOrderId(req.params.merchantOrderId)
-        )
+        plan: await dispatch.confirmPickup(assignmentId, merchantOrderId)
       };
     }
   );
@@ -545,6 +742,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
       result.plan.parentOrderId,
       asId<RiderId>(user.id)
     );
+    services.pgSync?.saveCompletedRide(result.plan, result.assignment).catch(() => undefined);
     return { ...result, settlement };
   });
 

@@ -31,6 +31,12 @@ export function seedDemoData(
     roles: ["RIDER"]
   });
   identity.seedUser({
+    id: SEED_RIDER_2_ID,
+    phone: "9000000004",
+    fullName: "Suresh Babu (Rider)",
+    roles: ["RIDER"]
+  });
+  identity.seedUser({
     id: "ops-user-1",
     phone: "9000000003",
     fullName: "Ops Admin",

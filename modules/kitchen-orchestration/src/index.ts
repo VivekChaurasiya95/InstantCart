@@ -19,6 +19,8 @@ export interface PreparationSchedule {
   readonly recommendedStartAt: string;
   readonly holdUntilAt?: string;
   readonly decisionReason: string;
+  readonly delayReason?: string;
+  readonly delayedAt?: string;
   isActive: boolean;
 }
 
@@ -151,6 +153,36 @@ export class KitchenOrchestrationService {
     }
 
     return released;
+  }
+
+  reportDelay(
+    parentOrderId: ParentOrderId,
+    merchantOrderId: MerchantOrderId,
+    reason: string,
+    extraSeconds = 300
+  ): PreparationSchedule {
+    const order = this.orderCore.getOrder(parentOrderId);
+    const mo = order.merchantOrders.find((m) => m.id === merchantOrderId);
+    const nowMs = Date.now();
+    const existing = this.schedules.get(merchantOrderId);
+    const baseReadyMs = existing ? Date.parse(existing.targetReadyAt) : nowMs + (mo?.estimatedPrepSec ?? 600) * 1000;
+    const updatedReadyAt = new Date(Math.max(baseReadyMs, nowMs) + extraSeconds * 1000).toISOString();
+
+    const updated: PreparationSchedule = {
+      id: existing?.id ?? randomUUID(),
+      parentOrderId,
+      merchantOrderId,
+      scheduleVersion: (existing?.scheduleVersion ?? 0) + 1,
+      targetReadyAt: updatedReadyAt,
+      recommendedStartAt: existing?.recommendedStartAt ?? new Date(nowMs).toISOString(),
+      holdUntilAt: existing?.holdUntilAt,
+      decisionReason: `Delay reported: ${reason}`,
+      delayReason: reason,
+      delayedAt: new Date(nowMs).toISOString(),
+      isActive: true
+    };
+    this.schedules.set(merchantOrderId, updated);
+    return updated;
   }
 
   getSchedulesForOrder(parentOrderId: ParentOrderId): readonly PreparationSchedule[] {

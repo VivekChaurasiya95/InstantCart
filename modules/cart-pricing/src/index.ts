@@ -111,9 +111,7 @@ export class CartPricingService {
     }
 
     const cart = this.getOrCreateRawCart(customerId);
-    const maxMerchants = input.allowMultiMerchant
-      ? await this.policies.get("instantcart.max_merchants_per_order")
-      : 1;
+    const maxMerchants = input.allowMultiMerchant ? Number.POSITIVE_INFINITY : 1;
 
     if (!cart.groups.has(merchant.id) && cart.groups.size >= maxMerchants) {
       if (input.replaceCart) {

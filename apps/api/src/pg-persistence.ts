@@ -201,6 +201,77 @@ export class PostgresSync {
     );
   }
 
+  async saveCompletedRide(
+    plan: {
+      readonly id: string;
+      readonly parentOrderId: string;
+      readonly estimatedTotalSec: number;
+      readonly estimatedDistanceMeters: number;
+      readonly stops: ReadonlyArray<{
+        readonly id: string;
+        readonly sequenceIndex: number;
+        readonly stopType: "PICKUP" | "DROP";
+        readonly merchantOrderId?: string;
+        readonly label: string;
+        readonly lat: number;
+        readonly lng: number;
+        readonly status: string;
+      }>;
+    },
+    assignment: {
+      readonly id: string;
+      readonly deliveryPlanId: string;
+      readonly riderId: string;
+      readonly status: string;
+      readonly offeredAt: string;
+      readonly acceptedAt?: string;
+      readonly completedAt?: string;
+      readonly endReason?: string;
+    }
+  ): Promise<void> {
+    await withTransaction(this.pool, async (db) => {
+      await db.query(
+        `INSERT INTO delivery_plans (id, parent_order_id, plan_version, status, estimated_total_sec, estimated_distance_m)
+         VALUES ($1, $2, 1, $3, $4, $5)
+         ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`,
+        [plan.id, plan.parentOrderId, assignment.status, plan.estimatedTotalSec, plan.estimatedDistanceMeters]
+      );
+
+      for (const stop of plan.stops) {
+        await db.query(
+          `INSERT INTO delivery_stops (id, delivery_plan_id, sequence_index, stop_type, merchant_order_id, address_snapshot_json, status, completed_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $7 = 'COMPLETED' THEN NOW() ELSE NULL END)
+           ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, completed_at = EXCLUDED.completed_at`,
+          [
+            stop.id,
+            plan.id,
+            stop.sequenceIndex,
+            stop.stopType,
+            stop.merchantOrderId ?? null,
+            JSON.stringify({ label: stop.label, lat: stop.lat, lng: stop.lng }),
+            stop.status
+          ]
+        );
+      }
+
+      await db.query(
+        `INSERT INTO assignments (id, delivery_plan_id, rider_id, status, offered_at, accepted_at, ended_at, end_reason)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, accepted_at = EXCLUDED.accepted_at, ended_at = EXCLUDED.ended_at, end_reason = EXCLUDED.end_reason`,
+        [
+          assignment.id,
+          assignment.deliveryPlanId,
+          assignment.riderId,
+          assignment.status,
+          assignment.offeredAt,
+          assignment.acceptedAt ?? null,
+          assignment.completedAt ?? null,
+          assignment.endReason ?? null
+        ]
+      );
+    });
+  }
+
   async hydrateMerchants(catalog: CatalogService): Promise<void> {
     const res = await this.pool.query<{
       id: string;

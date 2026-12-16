@@ -50,14 +50,30 @@ export interface Assignment {
   readonly riderId: RiderId;
   status: AssignmentStatus;
   readonly offeredAt: string;
+  readonly expiresAt: string;
   acceptedAt?: string;
   completedAt?: string;
+  endReason?: string;
+}
+
+const OFFER_TTL_MS = 30_000;
+
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export class DispatchRoutingService {
   private readonly riders = new Map<RiderId, RiderProfile>();
   private readonly plansByOrder = new Map<ParentOrderId, DeliveryPlan>();
   private readonly assignments = new Map<AssignmentId, Assignment>();
+  private readonly excludedRidersByOrder = new Map<ParentOrderId, Set<RiderId>>();
 
   constructor(
     private readonly catalog: CatalogService,
@@ -85,13 +101,43 @@ export class DispatchRoutingService {
     return this.riders.get(riderId);
   }
 
-  async createPlanAndOffer(parentOrderId: ParentOrderId): Promise<{ plan: DeliveryPlan; assignment: Assignment }> {
-    const order = this.orderCore.getOrder(parentOrderId);
-    const onlineRiders = Array.from(this.riders.values()).filter((r) => r.isOnline);
-    if (onlineRiders.length === 0) {
+  listRiders(): RiderProfile[] {
+    return Array.from(this.riders.values());
+  }
+
+  private isRiderBusy(riderId: RiderId): boolean {
+    for (const a of this.assignments.values()) {
+      if (
+        a.riderId === riderId &&
+        (a.status === "OFFERED" || a.status === "ACCEPTED" || a.status === "ACTIVE")
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private pickNearestAvailableRider(
+    targetLat: number,
+    targetLng: number,
+    excluded: ReadonlySet<RiderId>
+  ): RiderProfile {
+    const candidates = Array.from(this.riders.values()).filter(
+      (r) => r.isOnline && !this.isRiderBusy(r.id) && !excluded.has(r.id)
+    );
+    if (candidates.length === 0) {
       throw new DomainError("NO_RIDERS_AVAILABLE", "No online riders available", 503);
     }
+    candidates.sort(
+      (a, b) =>
+        haversineMeters(a.lat, a.lng, targetLat, targetLng) -
+        haversineMeters(b.lat, b.lng, targetLat, targetLng)
+    );
+    return candidates[0]!;
+  }
 
+  async createPlanAndOffer(parentOrderId: ParentOrderId): Promise<{ plan: DeliveryPlan; assignment: Assignment }> {
+    const order = this.orderCore.getOrder(parentOrderId);
     const activeMerchantOrders = order.merchantOrders.filter(
       (m) => m.status !== "REJECTED" && m.status !== "CANCELLED"
     );
@@ -99,14 +145,18 @@ export class DispatchRoutingService {
       throw new DomainError("NO_ACTIVE_MERCHANTS", "No active merchant orders to dispatch", 409);
     }
 
-    // Evaluate pickup sequence (for N=2, compare A->B->Drop vs B->A->Drop)
+    const firstMerchant = this.catalog.getMerchant(activeMerchantOrders[0]!.merchantId);
+    const excluded = this.excludedRidersByOrder.get(parentOrderId) ?? new Set<RiderId>();
+    const rider = this.pickNearestAvailableRider(firstMerchant.lat, firstMerchant.lng, excluded);
+
+    // Evaluate pickup sequence (for N=2 compare A->B->Drop vs B->A->Drop; for N>2 greedy nearest-neighbor from rider)
     let orderedMerchants = [...activeMerchantOrders];
     if (activeMerchantOrders.length === 2) {
       const [mA, mB] = activeMerchantOrders as [typeof activeMerchantOrders[0], typeof activeMerchantOrders[1]];
       const merchA = this.catalog.getMerchant(mA.merchantId);
       const merchB = this.catalog.getMerchant(mB.merchantId);
       const drop = { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng };
-      const riderPt = { lat: onlineRiders[0]!.lat, lng: onlineRiders[0]!.lng };
+      const riderPt = { lat: rider.lat, lng: rider.lng };
 
       const abCost =
         (await this.maps.estimateRoute(riderPt, merchA)).durationSeconds +
@@ -121,14 +171,37 @@ export class DispatchRoutingService {
       if (baCost < abCost) {
         orderedMerchants = [mB, mA];
       }
+    } else if (activeMerchantOrders.length > 2) {
+      const remaining = [...activeMerchantOrders];
+      const sorted: typeof activeMerchantOrders = [];
+      let curLat = rider.lat;
+      let curLng = rider.lng;
+      while (remaining.length > 0) {
+        let bestIdx = 0;
+        let bestDist = Number.POSITIVE_INFINITY;
+        for (let i = 0; i < remaining.length; i++) {
+          const m = this.catalog.getMerchant(remaining[i]!.merchantId);
+          const d = haversineMeters(curLat, curLng, m.lat, m.lng);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        const picked = remaining.splice(bestIdx, 1)[0]!;
+        const pm = this.catalog.getMerchant(picked.merchantId);
+        curLat = pm.lat;
+        curLng = pm.lng;
+        sorted.push(picked);
+      }
+      orderedMerchants = sorted;
     }
 
     // Build 1..N pickup stops + 1 customer drop stop
     const stops: DeliveryStop[] = [];
     let totalDist = 0;
     let totalSec = 0;
-    let prevLat = onlineRiders[0]!.lat;
-    let prevLng = onlineRiders[0]!.lng;
+    let prevLat = rider.lat;
+    let prevLng = rider.lng;
 
     for (let i = 0; i < orderedMerchants.length; i++) {
       const mo = orderedMerchants[i]!;
@@ -177,18 +250,59 @@ export class DispatchRoutingService {
     };
     this.plansByOrder.set(parentOrderId, plan);
 
-    const rider = onlineRiders[0]!;
+    const now = Date.now();
     const assignment: Assignment = {
       id: newId<AssignmentId>(),
       deliveryPlanId: plan.id,
       parentOrderId,
       riderId: rider.id,
       status: "OFFERED",
-      offeredAt: new Date().toISOString()
+      offeredAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + OFFER_TTL_MS).toISOString()
     };
     this.assignments.set(assignment.id, assignment);
 
     return { plan, assignment };
+  }
+
+  async declineOrTimeoutAssignment(
+    assignmentId: AssignmentId,
+    riderId: RiderId,
+    reason: "DECLINED" | "TIMED_OUT" = "DECLINED"
+  ): Promise<{ previous: Assignment; next?: { plan: DeliveryPlan; assignment: Assignment } }> {
+    const a = this.getAssignment(assignmentId);
+    if (a.riderId !== riderId) {
+      throw new DomainError("FORBIDDEN", "Assignment belongs to another rider", 403);
+    }
+    assertTransition("Assignment", ASSIGNMENT_TRANSITIONS, a.status, reason);
+    a.status = reason;
+    a.endReason = reason;
+
+    let excluded = this.excludedRidersByOrder.get(a.parentOrderId);
+    if (!excluded) {
+      excluded = new Set<RiderId>();
+      this.excludedRidersByOrder.set(a.parentOrderId, excluded);
+    }
+    excluded.add(riderId);
+
+    try {
+      const next = await this.createPlanAndOffer(a.parentOrderId);
+      return { previous: a, next };
+    } catch {
+      return { previous: a };
+    }
+  }
+
+  async expireTimedOutOffers(): Promise<number> {
+    const now = Date.now();
+    let cascaded = 0;
+    for (const a of Array.from(this.assignments.values())) {
+      if (a.status === "OFFERED" && Date.parse(a.expiresAt) <= now) {
+        await this.declineOrTimeoutAssignment(a.id, a.riderId, "TIMED_OUT");
+        cascaded++;
+      }
+    }
+    return cascaded;
   }
 
   acceptAssignment(assignmentId: AssignmentId, riderId: RiderId): Assignment {
@@ -203,6 +317,54 @@ export class DispatchRoutingService {
     assertTransition("Assignment", ASSIGNMENT_TRANSITIONS, a.status, "ACTIVE");
     a.status = "ACTIVE";
     return a;
+  }
+
+  arriveAtStop(assignmentId: AssignmentId, stopId: DeliveryStopId, riderId: RiderId): DeliveryPlan {
+    const a = this.getAssignment(assignmentId);
+    if (a.riderId !== riderId) {
+      throw new DomainError("FORBIDDEN", "Assignment belongs to another rider", 403);
+    }
+    const plan = this.plansByOrder.get(a.parentOrderId);
+    if (!plan) throw new DomainError("PLAN_NOT_FOUND", "DeliveryPlan not found", 404);
+    const stop = plan.stops.find((s) => s.id === stopId);
+    if (!stop) throw new DomainError("STOP_NOT_FOUND", "DeliveryStop not found", 404);
+    if (stop.status === "PENDING") {
+      stop.status = "ARRIVED";
+    }
+    const rider = this.riders.get(riderId);
+    if (rider) {
+      rider.lat = stop.lat;
+      rider.lng = stop.lng;
+      rider.lastLocationAt = new Date().toISOString();
+    }
+    return plan;
+  }
+
+  simulateRiderStep(assignmentId: AssignmentId, riderId: RiderId): { rider: RiderProfile; nextStop?: DeliveryStop } {
+    const a = this.getAssignment(assignmentId);
+    if (a.riderId !== riderId) {
+      throw new DomainError("FORBIDDEN", "Assignment belongs to another rider", 403);
+    }
+    const rider = this.riders.get(riderId);
+    if (!rider) throw new DomainError("RIDER_NOT_FOUND", "Rider not found", 404);
+    const plan = this.plansByOrder.get(a.parentOrderId);
+    if (!plan) throw new DomainError("PLAN_NOT_FOUND", "DeliveryPlan not found", 404);
+
+    const nextStop = plan.stops.find((s) => s.status !== "COMPLETED");
+    if (!nextStop) return { rider };
+
+    const dist = haversineMeters(rider.lat, rider.lng, nextStop.lat, nextStop.lng);
+    if (dist <= 120) {
+      rider.lat = nextStop.lat;
+      rider.lng = nextStop.lng;
+      if (nextStop.status === "PENDING") nextStop.status = "ARRIVED";
+    } else {
+      // Advance 35% closer toward the next stop
+      rider.lat = rider.lat + (nextStop.lat - rider.lat) * 0.35;
+      rider.lng = rider.lng + (nextStop.lng - rider.lng) * 0.35;
+    }
+    rider.lastLocationAt = new Date().toISOString();
+    return { rider, nextStop };
   }
 
   async confirmPickup(assignmentId: AssignmentId, merchantOrderId: MerchantOrderId): Promise<DeliveryPlan> {
@@ -238,6 +400,24 @@ export class DispatchRoutingService {
 
   getPlanForOrder(parentOrderId: ParentOrderId): DeliveryPlan | undefined {
     return this.plansByOrder.get(parentOrderId);
+  }
+
+  getActiveAssignmentForOrder(parentOrderId: ParentOrderId): Assignment | undefined {
+    const list = Array.from(this.assignments.values()).filter((a) => a.parentOrderId === parentOrderId);
+    return (
+      list.find((a) => a.status === "ACTIVE" || a.status === "ACCEPTED" || a.status === "OFFERED") ??
+      list[list.length - 1]
+    );
+  }
+
+  getRiderAssignments(riderId: RiderId): Array<{ assignment: Assignment; plan?: DeliveryPlan }> {
+    return Array.from(this.assignments.values())
+      .filter((a) => a.riderId === riderId)
+      .sort((a, b) => Date.parse(b.offeredAt) - Date.parse(a.offeredAt))
+      .map((assignment) => ({
+        assignment,
+        plan: this.plansByOrder.get(assignment.parentOrderId)
+      }));
   }
 
   private getAssignment(id: AssignmentId): Assignment {

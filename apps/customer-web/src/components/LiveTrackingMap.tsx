@@ -14,12 +14,13 @@ export interface MapStopPoint {
 interface LiveTrackingMapProps {
   orderStatus: string;
   stops: readonly MapStopPoint[];
+  riderLocation?: { lat: number; lng: number; name?: string } | null;
 }
 
 const HOME_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
 const RIDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>`;
 
-export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
+export function LiveTrackingMap({ orderStatus, stops, riderLocation }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const riderMarkerRef = useRef<L.Marker | null>(null);
@@ -103,7 +104,9 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
               ? 0.35
               : 0.08;
       const targetIdx = Math.min(coords.length - 1, Math.max(0, Math.floor((coords.length - 1) * progress)));
-      const pt = coords[targetIdx] ?? coords[0]!;
+      const pt: [number, number] = riderLocation
+        ? [riderLocation.lat, riderLocation.lng]
+        : (coords[targetIdx] ?? coords[0]!);
 
       const riderIcon = L.divIcon({
         html: `<div class="anim-pulse-dot" style="background:#02060c;color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.35);">${RIDER_SVG}</div>`,
@@ -113,8 +116,11 @@ export function LiveTrackingMap({ orderStatus, stops }: LiveTrackingMapProps) {
       });
 
       riderMarkerRef.current = L.marker(pt, { icon: riderIcon }).addTo(m);
+      if (riderLocation?.name) {
+        riderMarkerRef.current.bindTooltip(`Rider: ${riderLocation.name}`, { direction: "top" });
+      }
     }
-  }, [stops, orderStatus]);
+  }, [stops, orderStatus, riderLocation]);
 
   return (
     <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", marginBottom: 14, border: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
