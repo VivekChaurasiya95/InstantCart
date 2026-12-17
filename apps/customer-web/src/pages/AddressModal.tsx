@@ -140,6 +140,23 @@ export function AddressModal({
     };
   }, []);
 
+  useEffect(() => {
+    const q = placeQuery.trim();
+    if (q.length < 3) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`)
+        .then((r) => r.json())
+        .then((data: Array<{ display_name: string; lat: string; lon: string }>) => {
+          if (Array.isArray(data)) setSearchResults(data);
+        })
+        .catch(() => {});
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [placeQuery]);
+
   async function searchPlace(e: React.FormEvent) {
     e.preventDefault();
     if (!placeQuery.trim()) return;
@@ -162,11 +179,30 @@ export function AddressModal({
     e.preventDefault();
     setSaving(true);
     try {
+      let saveLat = pinLat;
+      let saveLng = pinLng;
+      const pinUnmoved =
+        Math.abs(pinLat - selectedAddress.lat) < 0.00001 &&
+        Math.abs(pinLng - selectedAddress.lng) < 0.00001;
+      if (pinUnmoved && formattedAddress.trim() && formattedAddress.trim() !== selectedAddress.formattedAddress) {
+        try {
+          const geoRes = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(formattedAddress.trim())}&limit=1`
+          );
+          const geoData = (await geoRes.json()) as Array<{ lat: string; lon: string }>;
+          if (geoData[0]) {
+            saveLat = Number(Number(geoData[0].lat).toFixed(5));
+            saveLng = Number(Number(geoData[0].lon).toFixed(5));
+          }
+        } catch {
+          // Keep existing pin coordinates if geocoding fails
+        }
+      }
       await onAddAddress({
         label,
         formattedAddress,
-        lat: pinLat,
-        lng: pinLng,
+        lat: saveLat,
+        lng: saveLng,
         instructions
       });
     } finally {

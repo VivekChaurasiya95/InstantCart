@@ -58,14 +58,44 @@ export class PostgresSync {
     });
   }
 
-  async upsertUser(user: { id: string; phone: string; fullName: string; roles: readonly string[] }): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO users (id, phone, full_name) VALUES ($1, $2, $3)
-       ON CONFLICT (phone) DO UPDATE SET full_name = EXCLUDED.full_name, updated_at = NOW()`,
-      [user.id, user.phone, user.fullName]
-    );
-    const existing = await this.pool.query<{ id: string }>(`SELECT id FROM users WHERE phone = $1`, [user.phone]);
-    const actualUserId = existing.rows[0]?.id ?? user.id;
+  async upsertUser(user: {
+    id: string;
+    phone: string;
+    email?: string;
+    fullName: string;
+    roles: readonly string[];
+  }): Promise<void> {
+    const phoneOrNull = user.phone?.trim() ? user.phone.trim() : null;
+    const emailOrNull = user.email?.trim() ? user.email.trim().toLowerCase() : null;
+    let actualUserId = user.id;
+
+    if (phoneOrNull) {
+      await this.pool.query(
+        `INSERT INTO users (id, phone, email, full_name) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (phone) DO UPDATE SET
+           email = COALESCE(EXCLUDED.email, users.email),
+           full_name = EXCLUDED.full_name,
+           updated_at = NOW()`,
+        [user.id, phoneOrNull, emailOrNull, user.fullName]
+      );
+      const existing = await this.pool.query<{ id: string }>(`SELECT id FROM users WHERE phone = $1`, [
+        phoneOrNull
+      ]);
+      actualUserId = existing.rows[0]?.id ?? user.id;
+    } else if (emailOrNull) {
+      await this.pool.query(
+        `INSERT INTO users (id, phone, email, full_name) VALUES ($1, NULL, $2, $3)
+         ON CONFLICT (email) DO UPDATE SET
+           full_name = EXCLUDED.full_name,
+           updated_at = NOW()`,
+        [user.id, emailOrNull, user.fullName]
+      );
+      const existing = await this.pool.query<{ id: string }>(`SELECT id FROM users WHERE email = $1`, [
+        emailOrNull
+      ]);
+      actualUserId = existing.rows[0]?.id ?? user.id;
+    }
+
     for (const role of user.roles) {
       await this.pool.query(
         `INSERT INTO user_roles (user_id, role) VALUES ($1, $2) ON CONFLICT DO NOTHING`,

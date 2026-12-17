@@ -1,12 +1,25 @@
 import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
 import { GeoPoint, MapsAdapter, NotificationAdapter } from "@instantcart/adapters";
 import { CustomerId, DomainError, asId } from "@instantcart/shared-kernel";
+import {
+  FirebaseTokenVerifier,
+  VerifiedFirebaseClaims,
+  createFirebaseTokenVerifier
+} from "./firebaseVerifier.js";
+
+export type { FirebaseTokenVerifier, VerifiedFirebaseClaims };
+export { createFirebaseTokenVerifier };
 
 export type UserRole = "CUSTOMER" | "MERCHANT" | "RIDER" | "OPS" | "ADMIN";
+export type SelfSignupRole = "CUSTOMER" | "MERCHANT" | "RIDER";
+export type AuthProvider = "OTP" | "FIREBASE_PHONE" | "FIREBASE_GOOGLE";
 
 export interface User {
   readonly id: string;
   readonly phone: string;
+  readonly email?: string;
+  readonly firebaseUid?: string;
+  readonly authProvider?: AuthProvider;
   readonly fullName: string;
   readonly roles: readonly UserRole[];
 }
@@ -41,29 +54,57 @@ const MAX_OTP_ATTEMPTS = 5;
 
 export class IdentityService {
   private readonly usersByPhone = new Map<string, User>();
+  private readonly usersByEmail = new Map<string, User>();
+  private readonly usersByFirebaseUid = new Map<string, User>();
   private readonly usersById = new Map<string, User>();
   private readonly otpChallenges = new Map<string, OtpChallenge>();
   private readonly sessions = new Map<string, User>();
   private readonly addresses = new Map<string, CustomerAddress[]>();
   private readonly tokenSecret: string;
+  private readonly firebaseVerifier: FirebaseTokenVerifier;
 
   constructor(
     private readonly maps: MapsAdapter,
     tokenSecret = "dev-session-secret",
-    private readonly notifications?: NotificationAdapter
+    private readonly notifications?: NotificationAdapter,
+    firebaseVerifier?: FirebaseTokenVerifier
   ) {
     this.tokenSecret = tokenSecret;
+    this.firebaseVerifier = firebaseVerifier ?? createFirebaseTokenVerifier();
   }
 
   seedUser(user: User): void {
-    const normalized = this.normalizePhone(user.phone, false);
-    const record = { ...user, phone: normalized };
-    this.usersByPhone.set(normalized, record);
+    const normalizedPhone = user.phone?.trim() ? this.normalizePhone(user.phone, false) : "";
+    const normalizedEmail = user.email?.trim().toLowerCase();
+    const record: User = {
+      ...user,
+      phone: normalizedPhone,
+      ...(normalizedEmail ? { email: normalizedEmail } : {})
+    };
+    if (normalizedPhone) {
+      this.usersByPhone.set(normalizedPhone, record);
+    }
+    if (normalizedEmail) {
+      this.usersByEmail.set(normalizedEmail, record);
+    }
+    if (record.firebaseUid) {
+      this.usersByFirebaseUid.set(record.firebaseUid, record);
+    }
     this.usersById.set(record.id, record);
   }
 
   getUserByPhone(phone: string): User | undefined {
-    return this.usersByPhone.get(this.normalizePhone(phone, false));
+    const normalized = this.normalizePhone(phone, false);
+    return normalized ? this.usersByPhone.get(normalized) : undefined;
+  }
+
+  getUserByEmail(email: string): User | undefined {
+    const normalized = email.trim().toLowerCase();
+    return normalized ? this.usersByEmail.get(normalized) : undefined;
+  }
+
+  listUsers(): readonly User[] {
+    return Array.from(this.usersById.values());
   }
 
   private normalizePhone(raw: string, strict = true): string {
@@ -136,7 +177,12 @@ export class IdentityService {
     };
   }
 
-  async verifyOtp(phone: string, otp: string, fullName?: string): Promise<AuthSession> {
+  async verifyOtp(
+    phone: string,
+    otp: string,
+    fullName?: string,
+    appRole: SelfSignupRole = "CUSTOMER"
+  ): Promise<AuthSession> {
     const normalized = this.normalizePhone(phone, true);
     const challenge = this.otpChallenges.get(normalized);
     if (!challenge) {
@@ -178,14 +224,96 @@ export class IdentityService {
       user = {
         id: randomUUID(),
         phone: normalized,
+        authProvider: "OTP",
         fullName: cleanName || "Swiggy User",
-        roles: ["CUSTOMER"]
+        roles: [appRole]
+      };
+      this.seedUser(user);
+    } else if (!user.roles.includes(appRole)) {
+      user = {
+        ...user,
+        roles: [...user.roles, appRole]
       };
       this.seedUser(user);
     }
 
     const token = this.issueToken(user);
     return { token, user, isNewUser };
+  }
+
+  async authenticateWithFirebase(input: {
+    idToken: string;
+    appRole?: SelfSignupRole;
+    fullName?: string;
+    phone?: string;
+  }): Promise<AuthSession> {
+    if (!input.idToken?.trim()) {
+      throw new DomainError("INVALID_FIREBASE_TOKEN", "Missing Firebase ID token", 400);
+    }
+
+    const claims = await this.firebaseVerifier(input.idToken.trim());
+    const allowedRoles: readonly SelfSignupRole[] = ["CUSTOMER", "MERCHANT", "RIDER"];
+    const requestedRole: SelfSignupRole = allowedRoles.includes(input.appRole as SelfSignupRole)
+      ? (input.appRole as SelfSignupRole)
+      : "CUSTOMER";
+
+    const rawPhone = claims.phoneNumber ?? input.phone;
+    const normalizedPhone = rawPhone?.trim() ? this.normalizePhone(rawPhone, false) : "";
+    const normalizedEmail = claims.email?.trim().toLowerCase();
+    const provider: AuthProvider =
+      claims.signInProvider === "phone" ? "FIREBASE_PHONE" : "FIREBASE_GOOGLE";
+
+    let existing =
+      this.usersByFirebaseUid.get(claims.uid) ??
+      (normalizedPhone ? this.usersByPhone.get(normalizedPhone) : undefined) ??
+      (normalizedEmail ? this.usersByEmail.get(normalizedEmail) : undefined);
+
+    const isNewUser = !existing;
+    const fallbackName =
+      requestedRole === "RIDER"
+        ? "InstantCart Rider"
+        : requestedRole === "MERCHANT"
+          ? "Merchant Partner"
+          : "InstantCart User";
+
+    if (!existing) {
+      const resolvedName =
+        input.fullName?.trim() ||
+        claims.name?.trim() ||
+        (normalizedEmail ? normalizedEmail.split("@")[0] : undefined) ||
+        fallbackName;
+
+      const newUser: User = {
+        id: randomUUID(),
+        phone: normalizedPhone,
+        ...(normalizedEmail ? { email: normalizedEmail } : {}),
+        firebaseUid: claims.uid,
+        authProvider: provider,
+        fullName: resolvedName,
+        roles: [requestedRole]
+      };
+      this.seedUser(newUser);
+      existing = this.usersById.get(newUser.id)!;
+    } else {
+      const mergedRoles = existing.roles.includes(requestedRole)
+        ? existing.roles
+        : ([...existing.roles, requestedRole] as const);
+
+      const updatedUser: User = {
+        ...existing,
+        phone: existing.phone || normalizedPhone,
+        email: existing.email ?? normalizedEmail,
+        firebaseUid: existing.firebaseUid ?? claims.uid,
+        authProvider: provider,
+        fullName: existing.fullName || input.fullName?.trim() || claims.name?.trim() || fallbackName,
+        roles: mergedRoles
+      };
+      this.seedUser(updatedUser);
+      existing = this.usersById.get(updatedUser.id)!;
+    }
+
+    const token = this.issueToken(existing);
+    return { token, user: existing, isNewUser };
   }
 
   issueToken(user: User): string {

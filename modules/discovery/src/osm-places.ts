@@ -49,7 +49,7 @@ function parseCuisines(place: NominatimPlace): string[] {
   return ["North Indian", "Chinese", "Multi-Cuisine"];
 }
 
-function buildMenuForPlace(merchantId: MerchantId, placeType: string | undefined, cuisines: string[]): CatalogItem[] {
+export function buildMenuForPlace(merchantId: MerchantId, placeType: string | undefined, cuisines: string[]): CatalogItem[] {
   const isCafe = placeType === "cafe" || cuisines.some((c) => /cafe|coffee|bakery/i.test(c));
   const isFastFood = placeType === "fast_food" || cuisines.some((c) => /fast food|burger|pizza/i.test(c));
 
@@ -223,6 +223,77 @@ function buildMenuForPlace(merchantId: MerchantId, placeType: string | undefined
   ];
 }
 
+interface OverpassElement {
+  readonly type: "node" | "way" | "relation";
+  readonly id: number;
+  readonly lat?: number;
+  readonly lon?: number;
+  readonly center?: { readonly lat: number; readonly lon: number };
+  readonly tags?: {
+    readonly name?: string;
+    readonly amenity?: string;
+    readonly cuisine?: string;
+    readonly "addr:street"?: string;
+    readonly "addr:suburb"?: string;
+    readonly "addr:neighbourhood"?: string;
+    readonly "addr:city"?: string;
+    readonly "addr:full"?: string;
+  };
+}
+
+async function queryOverpassRestaurants(lat: number, lng: number): Promise<NominatimPlace[]> {
+  const query = `[out:json][timeout:6];(node["amenity"~"^(restaurant|cafe|fast_food|ice_cream|bakery)$"]["name"](around:5000,${lat},${lng});way["amenity"~"^(restaurant|cafe|fast_food|ice_cream|bakery)$"]["name"](around:5000,${lat},${lng}););out center 40;`;
+  const res = await fetch("https://overpass-api.de/api/interpreter", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "User-Agent": "InstantCart/1.0"
+    },
+    body: `data=${encodeURIComponent(query)}`,
+    signal: AbortSignal.timeout(6500)
+  });
+  if (!res.ok) return [];
+  const data = (await res.json()) as { elements?: OverpassElement[] };
+  if (!Array.isArray(data.elements)) return [];
+
+  const places: NominatimPlace[] = [];
+  for (const el of data.elements) {
+    const pLat = el.lat ?? el.center?.lat;
+    const pLng = el.lon ?? el.center?.lon;
+    const name = el.tags?.name?.trim();
+    if (!name || typeof pLat !== "number" || typeof pLng !== "number") continue;
+
+    const area =
+      el.tags?.["addr:suburb"] ||
+      el.tags?.["addr:neighbourhood"] ||
+      el.tags?.["addr:street"] ||
+      el.tags?.["addr:city"] ||
+      "Nearby";
+    const city = el.tags?.["addr:city"] || "Local";
+    const displayName = el.tags?.["addr:full"] || [name, area, city].filter(Boolean).join(", ");
+
+    places.push({
+      osm_type: el.type === "node" ? "node" : "way",
+      osm_id: el.id,
+      lat: String(pLat),
+      lon: String(pLng),
+      name,
+      display_name: displayName,
+      category: "amenity",
+      type: el.tags?.amenity ?? "restaurant",
+      address: {
+        suburb: el.tags?.["addr:suburb"],
+        neighbourhood: el.tags?.["addr:neighbourhood"],
+        city: el.tags?.["addr:city"]
+      },
+      extratags: {
+        cuisine: el.tags?.cuisine
+      }
+    });
+  }
+  return places;
+}
+
 async function queryNominatimCategory(
   category: "restaurant" | "cafe" | "fast_food",
   lat: number,
@@ -271,11 +342,14 @@ export async function syncNearbyOsmPlaces(
 
   const task = (async () => {
     try {
-      // Query sequentially to respect Nominatim's 1 req/s rate limit and avoid 429 throttling
-      const restaurants = await queryNominatimCategory("restaurant", lat, lng).catch(() => []);
-      const cafes = await queryNominatimCategory("cafe", lat, lng).catch(() => []);
-
-      const combined = [...restaurants, ...cafes];
+      // Query Overpass API first for complete map POI coverage around (lat, lng);
+      // fall back to Nominatim if Overpass returns empty or times out.
+      let combined = await queryOverpassRestaurants(lat, lng).catch(() => []);
+      if (combined.length === 0) {
+        const restaurants = await queryNominatimCategory("restaurant", lat, lng).catch(() => []);
+        const cafes = await queryNominatimCategory("cafe", lat, lng).catch(() => []);
+        combined = [...restaurants, ...cafes];
+      }
       const seen = new Set<string>();
       const ids: MerchantId[] = [];
 

@@ -1,12 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Store } from "lucide-react";
+import type { ConfirmationResult } from "firebase/auth";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import {
+  AddDishInput,
   MerchantApiError,
   MerchantPayoutRow,
+  MerchantRiderInfo,
   MerchantStoreCatalog,
+  RegisterStoreInput,
   merchantApi
 } from "./api";
+import { AdminPanelModal } from "./AdminPanelModal";
+import {
+  isFirebaseConfigured,
+  isFirebasePhoneBillingError,
+  sendPhoneOtpFirebase,
+  signInWithGoogleFirebase,
+  verifyPhoneOtpFirebase
+} from "./lib/firebaseAuth";
 import { MerchantDashboard, MerchantInboxOrder } from "./MerchantDashboard";
 
 export function App() {
@@ -17,12 +29,17 @@ export function App() {
   const [phone, setPhone] = useState("9000000001");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
+  const firebaseEnabled = isFirebaseConfigured();
 
   const [orders, setOrders] = useState<MerchantInboxOrder[]>([]);
   const [stores, setStores] = useState<MerchantStoreCatalog[]>([]);
   const [payouts, setPayouts] = useState<MerchantPayoutRow[]>([]);
+  const [riders, setRiders] = useState<MerchantRiderInfo[]>([]);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminToken, setAdminToken] = useState("");
   const [loadingInitial, setLoadingInitial] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
@@ -54,10 +71,11 @@ export function App() {
       abortRef.current = controller;
 
       try {
-        const [ordersData, catData, payData] = await Promise.all([
+        const [ordersData, catData, payData, riderData] = await Promise.all([
           merchantApi.fetchOrders(authToken, controller.signal),
           merchantApi.fetchCatalog(authToken, controller.signal),
-          merchantApi.fetchPayouts(authToken, controller.signal)
+          merchantApi.fetchPayouts(authToken, controller.signal),
+          merchantApi.fetchRiders(authToken, controller.signal)
         ]);
 
         const flat: MerchantInboxOrder[] = [];
@@ -90,6 +108,7 @@ export function App() {
         setOrders(flat);
         setStores(catData.merchants);
         setPayouts(payData.payouts);
+        setRiders(riderData.riders);
         setSyncError(null);
         setLastSyncedAt(new Date().toISOString());
       } catch (err) {
@@ -108,6 +127,22 @@ export function App() {
   );
 
   useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "a") {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+          return;
+        }
+        e.preventDefault();
+        setAdminOpen(true);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  useEffect(() => {
     if (!token) return;
     setLoadingInitial(true);
     void refreshAll(token);
@@ -123,7 +158,23 @@ export function App() {
     setAuthError(null);
     setAuthLoading(true);
     try {
+      if (firebaseEnabled) {
+        try {
+          const confirmation = await sendPhoneOtpFirebase(phone, "merchant-recaptcha-container");
+          setFirebaseConfirmation(confirmation);
+          setOtp("");
+          setOtpSent(true);
+          return;
+        } catch (fbErr) {
+          if (!isFirebasePhoneBillingError(fbErr)) {
+            throw fbErr;
+          }
+          // Firebase Phone SMS requires Blaze plan — fall back seamlessly to local backend OTP
+        }
+      }
+
       const data = await merchantApi.requestOtp(phone);
+      setFirebaseConfirmation(null);
       setOtp(data.devOtpHint ?? "123456");
       setOtpSent(true);
     } catch (err) {
@@ -138,13 +189,31 @@ export function App() {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      const data = await merchantApi.verifyOtp(phone, otp);
+      const data = firebaseConfirmation
+        ? await verifyPhoneOtpFirebase(firebaseConfirmation, otp, "MERCHANT")
+        : await merchantApi.verifyOtp(phone, otp);
       localStorage.setItem("ic_merchant_token", data.token);
       localStorage.setItem("ic_merchant_name", data.user.fullName);
       setPartnerName(data.user.fullName);
       setToken(data.token);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Invalid OTP");
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setAuthError(null);
+    setAuthLoading(true);
+    try {
+      const data = await signInWithGoogleFirebase("MERCHANT");
+      localStorage.setItem("ic_merchant_token", data.token);
+      localStorage.setItem("ic_merchant_name", data.user.fullName);
+      setPartnerName(data.user.fullName);
+      setToken(data.token);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Google sign-in failed");
     } finally {
       setAuthLoading(false);
     }
@@ -290,6 +359,42 @@ export function App() {
             </button>
           </form>
 
+          <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0 12px" }}>
+            <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
+            <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.textLow }}>OR</span>
+            <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
+          </div>
+
+          <button
+            type="button"
+            disabled={authLoading}
+            onClick={() => void handleGoogleSignIn()}
+            style={{
+              width: "100%",
+              padding: "11px 14px",
+              borderRadius: 10,
+              border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
+              background: "#fff",
+              color: dlsTheme.colors.textHighest,
+              fontWeight: 700,
+              fontSize: 13.5,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              cursor: "pointer"
+            }}
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+          <div id="merchant-recaptcha-container" />
+
           <div style={{ marginTop: 18, paddingTop: 16, borderTop: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
             <button
               type="button"
@@ -341,6 +446,7 @@ export function App() {
         orders={orders}
         stores={stores}
         payouts={payouts}
+        riders={riders}
         loadingInitial={loadingInitial}
         syncError={syncError}
         lastSyncedAt={lastSyncedAt}
@@ -375,6 +481,13 @@ export function App() {
             `Delay reported (+${extraMinutes}m)`
           )
         }
+        onAssignRider={async (parentOrderId, riderId) => {
+          await runMutation(
+            `assign-${parentOrderId}`,
+            () => merchantApi.assignRider(token, parentOrderId, riderId),
+            "Rider assigned & dispatched!"
+          );
+        }}
         onConfirmHandoff={(parentOrderId, merchantOrderId) =>
           void runMutation(
             merchantOrderId,
@@ -396,6 +509,58 @@ export function App() {
             inStock ? "Item marked in stock" : "Item marked out of stock"
           )
         }
+        onRegisterStore={async (input: RegisterStoreInput) => {
+          await runMutation(
+            "register-store",
+            () => merchantApi.registerStore(token, input),
+            `Restaurant "${input.name}" registered!`
+          );
+        }}
+        onUpdateStore={async (merchantId, input) => {
+          await runMutation(
+            `edit-store-${merchantId}`,
+            () => merchantApi.updateStore(token, merchantId, input),
+            "Restaurant details updated!"
+          );
+        }}
+        onDeleteStore={async (merchantId) => {
+          await runMutation(
+            `delete-store-${merchantId}`,
+            () => merchantApi.deleteStore(token, merchantId),
+            "Restaurant deleted"
+          );
+        }}
+        onAddDish={async (merchantId: string, input: AddDishInput) => {
+          await runMutation(
+            `add-dish-${merchantId}`,
+            () => merchantApi.addDish(token, merchantId, input),
+            `Dish "${input.name}" added to menu!`
+          );
+        }}
+        onUpdateDish={async (merchantId, itemId, input) => {
+          await runMutation(
+            `edit-dish-${itemId}`,
+            () => merchantApi.updateDish(token, merchantId, itemId, input),
+            "Dish updated!"
+          );
+        }}
+        onDeleteDish={async (merchantId, itemId) => {
+          await runMutation(
+            `delete-dish-${itemId}`,
+            () => merchantApi.deleteDish(token, merchantId, itemId),
+            "Dish deleted"
+          );
+        }}
+      />
+      <AdminPanelModal
+        open={adminOpen}
+        adminToken={adminToken}
+        onUnlock={(t) => setAdminToken(t)}
+        onClose={() => setAdminOpen(false)}
+        onLock={() => {
+          setAdminToken("");
+          setAdminOpen(false);
+        }}
       />
     </>
   );

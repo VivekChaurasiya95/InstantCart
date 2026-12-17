@@ -49,6 +49,23 @@ export function LiveTrackingMap({ orderStatus, stops, riderLocation }: LiveTrack
     });
 
     const bounds = L.latLngBounds([]);
+    const placedPoints: Array<{ lat: number; lng: number }> = [];
+
+    const resolveVisualCoords = (lat: number, lng: number): [number, number] => {
+      const overlaps = placedPoints.filter(
+        (p) => Math.abs(p.lat - lat) < 0.0005 && Math.abs(p.lng - lng) < 0.0005
+      ).length;
+      if (overlaps === 0) {
+        placedPoints.push({ lat, lng });
+        return [lat, lng];
+      }
+      const angle = (overlaps * 2 * Math.PI) / 6;
+      const radius = 0.0008 * Math.ceil(overlaps / 6);
+      const offsetLat = lat + Math.sin(angle) * radius;
+      const offsetLng = lng + Math.cos(angle) * radius;
+      placedPoints.push({ lat: offsetLat, lng: offsetLng });
+      return [offsetLat, offsetLng];
+    };
 
     stops.forEach((stop, idx) => {
       const isDrop = stop.stopType === "DROP";
@@ -57,7 +74,9 @@ export function LiveTrackingMap({ orderStatus, stops, riderLocation }: LiveTrack
         ? `<div style="background:${bg};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);">${HOME_SVG}</div>`
         : `<div style="background:${bg};color:#fff;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.3);white-space:nowrap;">S${idx + 1}</div>`;
 
-      const marker = L.marker([stop.lat, stop.lng], {
+      const [visLat, visLng] = resolveVisualCoords(stop.lat, stop.lng);
+      const marker = L.marker([visLat, visLng], {
+        zIndexOffset: isDrop ? 500 : 600 + idx,
         icon: L.divIcon({
           html: iconHtml,
           className: "",
@@ -66,7 +85,7 @@ export function LiveTrackingMap({ orderStatus, stops, riderLocation }: LiveTrack
         })
       }).addTo(map);
       marker.bindTooltip(stop.label, { direction: "top" });
-      bounds.extend([stop.lat, stop.lng]);
+      bounds.extend([visLat, visLng]);
     });
 
     map.fitBounds(bounds.pad(0.28));

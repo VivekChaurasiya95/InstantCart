@@ -42,6 +42,7 @@ export interface CatalogItem {
   inStock: boolean;
   readonly isRecommended: boolean;
   readonly isBestseller?: boolean;
+  readonly imageUrl?: string;
   readonly rating?: number;
   readonly ratingCount?: string;
   readonly variants: readonly ItemVariant[];
@@ -67,6 +68,7 @@ export interface Merchant {
   readonly avgRating: number;
   readonly totalRatingsString: string;
   readonly offerBadgeText?: string;
+  readonly imageUrl?: string;
 }
 
 export class CatalogService {
@@ -78,6 +80,59 @@ export class CatalogService {
     for (const item of items) {
       this.items.set(item.id, { ...item });
     }
+  }
+
+  addItem(item: CatalogItem): CatalogItem {
+    this.getMerchant(item.merchantId);
+    const record = { ...item };
+    this.items.set(record.id, record);
+    return record;
+  }
+
+  updateMerchant(
+    merchantId: MerchantId,
+    patch: Partial<Omit<Merchant, "id" | "ownerUserId" | "slug">>
+  ): Merchant {
+    const existing = this.getMerchant(merchantId);
+    const updated: Merchant = {
+      ...existing,
+      ...patch,
+      id: existing.id,
+      ownerUserId: existing.ownerUserId,
+      slug: existing.slug
+    };
+    this.merchants.set(merchantId, updated);
+    return updated;
+  }
+
+  deleteMerchant(merchantId: MerchantId): void {
+    this.getMerchant(merchantId);
+    this.merchants.delete(merchantId);
+    for (const [itemId, item] of this.items.entries()) {
+      if (item.merchantId === merchantId) {
+        this.items.delete(itemId);
+      }
+    }
+  }
+
+  updateItem(
+    itemId: string,
+    patch: Partial<Omit<CatalogItem, "id" | "merchantId">>
+  ): CatalogItem {
+    const existing = this.getItem(itemId);
+    const updated: CatalogItem = {
+      ...existing,
+      ...patch,
+      id: existing.id,
+      merchantId: existing.merchantId
+    };
+    this.items.set(itemId, updated);
+    return updated;
+  }
+
+  deleteItem(itemId: string): void {
+    this.getItem(itemId);
+    this.items.delete(itemId);
   }
 
   listMerchants(): readonly Merchant[] {

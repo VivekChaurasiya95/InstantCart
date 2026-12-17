@@ -56,7 +56,7 @@ export interface Assignment {
   endReason?: string;
 }
 
-const OFFER_TTL_MS = 30_000;
+const OFFER_TTL_MS = 5 * 60 * 1000; // 5 minutes so multi-tab acceptance never expires prematurely
 
 function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371000;
@@ -122,9 +122,11 @@ export class DispatchRoutingService {
     targetLng: number,
     excluded: ReadonlySet<RiderId>
   ): RiderProfile {
-    const candidates = Array.from(this.riders.values()).filter(
-      (r) => r.isOnline && !this.isRiderBusy(r.id) && !excluded.has(r.id)
+    const onlineFree = Array.from(this.riders.values()).filter(
+      (r) => r.isOnline && !this.isRiderBusy(r.id)
     );
+    const unexcluded = onlineFree.filter((r) => !excluded.has(r.id));
+    const candidates = unexcluded.length > 0 ? unexcluded : onlineFree;
     if (candidates.length === 0) {
       throw new DomainError("NO_RIDERS_AVAILABLE", "No online riders available", 503);
     }
@@ -136,7 +138,10 @@ export class DispatchRoutingService {
     return candidates[0]!;
   }
 
-  async createPlanAndOffer(parentOrderId: ParentOrderId): Promise<{ plan: DeliveryPlan; assignment: Assignment }> {
+  async createPlanAndOffer(
+    parentOrderId: ParentOrderId,
+    preferredRiderId?: RiderId
+  ): Promise<{ plan: DeliveryPlan; assignment: Assignment }> {
     const order = this.orderCore.getOrder(parentOrderId);
     const activeMerchantOrders = order.merchantOrders.filter(
       (m) => m.status !== "REJECTED" && m.status !== "CANCELLED"
@@ -147,7 +152,26 @@ export class DispatchRoutingService {
 
     const firstMerchant = this.catalog.getMerchant(activeMerchantOrders[0]!.merchantId);
     const excluded = this.excludedRidersByOrder.get(parentOrderId) ?? new Set<RiderId>();
-    const rider = this.pickNearestAvailableRider(firstMerchant.lat, firstMerchant.lng, excluded);
+    const rider = preferredRiderId
+      ? (() => {
+          const found = this.riders.get(preferredRiderId);
+          if (!found) {
+            throw new DomainError("RIDER_NOT_FOUND", `Rider ${preferredRiderId} not found`, 404);
+          }
+          if (!found.isOnline) {
+            throw new DomainError("RIDER_OFFLINE", `Rider ${found.name} is currently offline`, 409);
+          }
+          return found;
+        })()
+      : this.pickNearestAvailableRider(firstMerchant.lat, firstMerchant.lng, excluded);
+
+    // If a seeded demo rider is in another city (> 25 km away), place them ~500m from the first pickup
+    // so route distances and ETAs stay local to the customer's city.
+    if (haversineMeters(rider.lat, rider.lng, firstMerchant.lat, firstMerchant.lng) > 25_000) {
+      rider.lat = Number((firstMerchant.lat + 0.004).toFixed(6));
+      rider.lng = Number((firstMerchant.lng + 0.004).toFixed(6));
+      rider.lastLocationAt = new Date().toISOString();
+    }
 
     // Evaluate pickup sequence (for N=2 compare A->B->Drop vs B->A->Drop; for N>2 greedy nearest-neighbor from rider)
     let orderedMerchants = [...activeMerchantOrders];

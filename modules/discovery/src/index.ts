@@ -30,6 +30,7 @@ export interface RestaurantCardDto {
   readonly isVegOnly: boolean;
   readonly isOpen: boolean;
   readonly offerBadgeText?: string;
+  readonly imageUrl?: string;
 }
 
 export interface StoreMenuResponseDto {
@@ -106,8 +107,8 @@ export class DiscoveryService {
     customerLng: number,
     vegOnly = false
   ): Promise<StoreMenuResponseDto> {
-    const m = this.catalog.getMerchant(merchantId);
     const resolvedPoints = await this.resolveMerchantPoints(customerLat, customerLng);
+    const m = this.catalog.getMerchant(merchantId);
     const pt = resolvedPoints.get(m.id) ?? { lat: m.lat, lng: m.lng, relocated: false };
     const route = await this.maps.estimateRoute(
       { lat: pt.lat, lng: pt.lng },
@@ -314,7 +315,8 @@ export class DiscoveryService {
       distanceKm: Number((distanceMeters / 1000).toFixed(1)),
       isVegOnly: m.isVegOnly,
       isOpen: m.isOpen,
-      offerBadgeText: m.offerBadgeText
+      offerBadgeText: m.offerBadgeText,
+      ...(m.imageUrl ? { imageUrl: m.imageUrl } : {})
     };
   }
 }

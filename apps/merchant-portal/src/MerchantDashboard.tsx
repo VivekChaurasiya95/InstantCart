@@ -4,18 +4,29 @@ import {
   Bike,
   CheckCircle2,
   Clock,
+  ImagePlus,
   IndianRupee,
   LogOut,
   PackageCheck,
+  Pencil,
+  Plus,
   Power,
   RefreshCw,
   Store,
   Timer,
+  Trash2,
   UtensilsCrossed,
+  X,
   XCircle
 } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
-import { MerchantPayoutRow, MerchantStoreCatalog } from "./api";
+import {
+  AddDishInput,
+  MerchantPayoutRow,
+  MerchantRiderInfo,
+  MerchantStoreCatalog,
+  RegisterStoreInput
+} from "./api";
 
 export type { MerchantPayoutRow, MerchantStoreCatalog };
 
@@ -45,6 +56,7 @@ export interface MerchantDashboardProps {
   orders: readonly MerchantInboxOrder[];
   stores: readonly MerchantStoreCatalog[];
   payouts: readonly MerchantPayoutRow[];
+  riders: readonly MerchantRiderInfo[];
   loadingInitial?: boolean;
   syncError?: string | null;
   lastSyncedAt?: string | null;
@@ -65,8 +77,15 @@ export interface MerchantDashboardProps {
     extraMinutes: number
   ) => void;
   onConfirmHandoff: (parentOrderId: string, merchantOrderId: string) => void;
+  onAssignRider: (parentOrderId: string, riderId?: string) => Promise<void>;
   onToggleStoreOpen: (merchantId: string, isOpen: boolean, busyPrepBoostSec?: number) => void;
   onToggleItemStock: (itemId: string, inStock: boolean) => void;
+  onRegisterStore: (input: RegisterStoreInput) => Promise<void>;
+  onUpdateStore: (merchantId: string, input: Partial<RegisterStoreInput>) => Promise<void>;
+  onDeleteStore: (merchantId: string) => Promise<void>;
+  onAddDish: (merchantId: string, input: AddDishInput) => Promise<void>;
+  onUpdateDish: (merchantId: string, itemId: string, input: Partial<AddDishInput>) => Promise<void>;
+  onDeleteDish: (merchantId: string, itemId: string) => Promise<void>;
 }
 
 type PortalTab = "INBOX" | "MENU" | "PAYOUTS";
@@ -132,6 +151,7 @@ export function MerchantDashboard({
   orders,
   stores,
   payouts,
+  riders,
   loadingInitial,
   syncError,
   lastSyncedAt,
@@ -142,9 +162,16 @@ export function MerchantDashboard({
   onUpdateStatus,
   onReject,
   onReportDelay,
+  onAssignRider,
   onConfirmHandoff,
   onToggleStoreOpen,
-  onToggleItemStock
+  onToggleItemStock,
+  onRegisterStore,
+  onUpdateStore,
+  onDeleteStore,
+  onAddDish,
+  onUpdateDish,
+  onDeleteDish
 }: MerchantDashboardProps) {
   const [tab, setTab] = useState<PortalTab>("INBOX");
   const [orderFilter, setOrderFilter] = useState<OrderFilter>("ALL_ACTIVE");
@@ -158,6 +185,43 @@ export function MerchantDashboard({
   const [delayingId, setDelayingId] = useState<string | null>(null);
   const [delayReason, setDelayReason] = useState<string>(DELAY_REASONS[0]);
   const [delayMinutes, setDelayMinutes] = useState<number>(10);
+
+  // Register / Edit Restaurant Modal state
+  const [showRegisterStore, setShowRegisterStore] = useState(false);
+  const [editingStoreId, setEditingStoreId] = useState<string | null>(null);
+  const [storeName, setStoreName] = useState("");
+  const [storeCity, setStoreCity] = useState("Bengaluru");
+  const [storeArea, setStoreArea] = useState("");
+  const [storeAddress, setStoreAddress] = useState("");
+  const [storeCuisines, setStoreCuisines] = useState("North Indian, Biryani");
+  const [storeCostForTwo, setStoreCostForTwo] = useState("450");
+  const [storePrepMinutes, setStorePrepMinutes] = useState("15");
+  const [storeIsVegOnly, setStoreIsVegOnly] = useState(false);
+  const [storeOfferBadge, setStoreOfferBadge] = useState("");
+  const [storeImageUrl, setStoreImageUrl] = useState("");
+  const [storeFormError, setStoreFormError] = useState<string | null>(null);
+
+  // Add / Edit Dish Modal state
+  const [addDishStore, setAddDishStore] = useState<MerchantStoreCatalog | null>(null);
+  const [editingDishId, setEditingDishId] = useState<string | null>(null);
+  const [selectedRiderByOrder, setSelectedRiderByOrder] = useState<Record<string, string>>({});
+  const [dishName, setDishName] = useState("");
+  const [dishPrice, setDishPrice] = useState("");
+  const [dishPackaging, setDishPackaging] = useState("15");
+  const [dishCategory, setDishCategory] = useState("Recommended");
+  const [dishCustomCategory, setDishCustomCategory] = useState("");
+  const [dishDietary, setDishDietary] = useState<"VEG" | "NON_VEG" | "EGG">("VEG");
+  const [dishHolding, setDishHolding] = useState<"STANDARD" | "HIGH_HOLD" | "PREP_SENSITIVE">("STANDARD");
+  const [dishDescription, setDishDescription] = useState("");
+  const [dishImageUrl, setDishImageUrl] = useState("");
+  const [dishRecommended, setDishRecommended] = useState(true);
+  const [dishBestseller, setDishBestseller] = useState(false);
+  const [dishInStock, setDishInStock] = useState(true);
+  const [dishVariants, setDishVariants] = useState<Array<{ name: string; priceDeltaRupees: string }>>([]);
+  const [dishAddons, setDishAddons] = useState<
+    Array<{ name: string; priceRupees: string; dietaryTag: "VEG" | "NON_VEG" | "EGG" }>
+  >([]);
+  const [dishFormError, setDishFormError] = useState<string | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setNowMs(Date.now()), 1000);
@@ -358,6 +422,53 @@ export function MerchantDashboard({
             </div>
           ))}
         </section>
+
+        {stores.length === 0 && !loadingInitial && (
+          <div
+            style={{
+              background: "#fff",
+              borderRadius: 16,
+              padding: 22,
+              marginBottom: 18,
+              border: `1.5px dashed ${dlsTheme.colors.primary}`,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 12
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 17 }}>Welcome! Register Your Restaurant</div>
+              <div style={{ fontSize: 13.5, color: dlsTheme.colors.textMed, marginTop: 3 }}>
+                You don&apos;t have a restaurant registered yet. Register your restaurant and add dishes to start receiving customer orders.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingStoreId(null);
+                setStoreFormError(null);
+                setShowRegisterStore(true);
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                background: dlsTheme.colors.primary,
+                color: "#fff",
+                border: "none",
+                borderRadius: 10,
+                padding: "10px 16px",
+                fontWeight: 800,
+                fontSize: 13.5,
+                cursor: "pointer"
+              }}
+            >
+              <Plus size={16} /> Register Restaurant
+            </button>
+          </div>
+        )}
 
         {(riderArrivedCount > 0 || delayedCount > 0) && (
           <div
@@ -669,6 +780,63 @@ export function MerchantDashboard({
                         </button>
                       )}
 
+                      {(o.status === "PREPARING" || o.status === "PACKING" || o.status === "READY_FOR_PICKUP") &&
+                        (!o.riderAssignmentStatus ||
+                          ["TIMED_OUT", "REJECTED", "EXPIRED", "CANCELLED"].includes(o.riderAssignmentStatus)) && (
+                        <div style={{ display: "inline-flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                          <select
+                            value={selectedRiderByOrder[o.parentOrderId] ?? ""}
+                            onChange={(e) =>
+                              setSelectedRiderByOrder((prev) => ({
+                                ...prev,
+                                [o.parentOrderId]: e.target.value
+                              }))
+                            }
+                            style={{
+                              padding: "7px 10px",
+                              borderRadius: 10,
+                              border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                              fontSize: 12.5,
+                              fontWeight: 700
+                            }}
+                          >
+                            <option value="">Auto-assign nearest online rider</option>
+                            {riders
+                              .filter((r) => r.isOnline)
+                              .map((r) => (
+                                <option key={r.id} value={r.id}>
+                                  {r.name} (Online)
+                                </option>
+                              ))}
+                          </select>
+                          <button
+                            type="button"
+                            disabled={isBusy || busyKey === `assign-${o.parentOrderId}`}
+                            onClick={() =>
+                              void onAssignRider(
+                                o.parentOrderId,
+                                selectedRiderByOrder[o.parentOrderId] || undefined
+                              )
+                            }
+                            style={{
+                              background: "#2563eb",
+                              color: "#fff",
+                              border: "none",
+                              borderRadius: 10,
+                              padding: "8px 14px",
+                              fontWeight: 800,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 6,
+                              cursor: "pointer"
+                            }}
+                          >
+                            <Bike size={15} />{" "}
+                            {busyKey === `assign-${o.parentOrderId}` ? "Assigning…" : "Assign Rider"}
+                          </button>
+                        </div>
+                      )}
+
                       {o.status === "READY_FOR_PICKUP" && o.riderName && (
                         <button
                           disabled={isBusy}
@@ -804,6 +972,49 @@ export function MerchantDashboard({
 
         {tab === "MENU" && (
           <div style={{ display: "grid", gap: 16 }}>
+            <div
+              style={{
+                background: "#fff",
+                borderRadius: 16,
+                padding: "16px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 12
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 17 }}>Your Restaurants & Menus</div>
+                <div style={{ fontSize: 13, color: dlsTheme.colors.textMed }}>
+                  Register your restaurant, manage store hours, and add dishes with photos, categories & veg/non-veg tags.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingStoreId(null);
+                  setStoreFormError(null);
+                  setShowRegisterStore(true);
+                }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  background: dlsTheme.colors.primary,
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 10,
+                  padding: "10px 16px",
+                  fontWeight: 800,
+                  fontSize: 13.5,
+                  cursor: "pointer"
+                }}
+              >
+                <Plus size={16} /> Register Restaurant
+              </button>
+            </div>
+
             {stores.map((store) => {
               const storeBusy = busyKey === store.id;
               return (
@@ -819,12 +1030,141 @@ export function MerchantDashboard({
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 800, fontSize: 17 }}>{store.name}</div>
-                      <div style={{ fontSize: 13, color: dlsTheme.colors.textMed }}>
-                        {store.area} · Busy prep boost: +{Math.round(store.busyPrepBoostSec / 60)}m
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                        <span style={{ fontWeight: 800, fontSize: 17 }}>{store.name}</span>
+                        {store.isVegOnly && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              padding: "2px 8px",
+                              borderRadius: 999,
+                              background: dlsTheme.colors.positiveSub,
+                              color: dlsTheme.colors.positive
+                            }}
+                          >
+                            PURE VEG
+                          </span>
+                        )}
+                        {store.offerBadgeText && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              fontWeight: 800,
+                              padding: "2px 8px",
+                              borderRadius: 999,
+                              background: dlsTheme.colors.primarySub,
+                              color: dlsTheme.colors.primary
+                            }}
+                          >
+                            {store.offerBadgeText}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                        {store.area}
+                        {store.city ? `, ${store.city}` : ""} ·{" "}
+                        {store.cuisines?.length ? `${store.cuisines.join(", ")} · ` : ""}
+                        Busy prep boost: +{Math.round(store.busyPrepBoostSec / 60)}m · {store.items.length} dishes
                       </div>
                     </div>
-                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingDishId(null);
+                          setDishFormError(null);
+                          setDishName("");
+                          setDishPrice("");
+                          setDishPackaging("15");
+                          setDishCategory("Recommended");
+                          setDishCustomCategory("");
+                          setDishDietary(store.isVegOnly ? "VEG" : "NON_VEG");
+                          setDishHolding("STANDARD");
+                          setDishDescription("");
+                          setDishImageUrl("");
+                          setDishRecommended(true);
+                          setDishBestseller(false);
+                          setDishInStock(true);
+                          setDishVariants([]);
+                          setDishAddons([]);
+                          setAddDishStore(store);
+                        }}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          background: dlsTheme.colors.primarySub,
+                          color: dlsTheme.colors.primary,
+                          border: `1px solid ${dlsTheme.colors.primary}`,
+                          borderRadius: 10,
+                          padding: "7px 12px",
+                          fontWeight: 800,
+                          fontSize: 12.5,
+                          cursor: "pointer"
+                        }}
+                      >
+                        <Plus size={14} /> Add Dish
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingStoreId(store.id);
+                          setStoreName(store.name);
+                          setStoreCity(store.city ?? "Bengaluru");
+                          setStoreArea(store.area);
+                          setStoreAddress(store.address ?? "");
+                          setStoreCuisines((store.cuisines ?? []).join(", "));
+                          setStoreCostForTwo(String(Math.round((store.costForTwoMinor ?? 40000) / 100)));
+                          setStorePrepMinutes(String(Math.round((store.baselinePrepSec ?? 900) / 60)));
+                          setStoreIsVegOnly(Boolean(store.isVegOnly));
+                          setStoreOfferBadge(store.offerBadgeText ?? "");
+                          setStoreImageUrl(store.imageUrl ?? "");
+                          setStoreFormError(null);
+                          setShowRegisterStore(true);
+                        }}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          background: "#fff",
+                          color: dlsTheme.colors.textHigh,
+                          border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                          borderRadius: 10,
+                          padding: "7px 10px",
+                          fontWeight: 700,
+                          fontSize: 12.5,
+                          cursor: "pointer"
+                        }}
+                        title="Edit restaurant"
+                      >
+                        <Pencil size={13} /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={storeBusy}
+                        onClick={() => {
+                          if (window.confirm(`Delete restaurant "${store.name}" and all its dishes?`)) {
+                            void onDeleteStore(store.id);
+                          }
+                        }}
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          background: "#fff",
+                          color: dlsTheme.colors.negativeError,
+                          border: `1px solid ${dlsTheme.colors.negativeError}`,
+                          borderRadius: 10,
+                          padding: "7px 10px",
+                          fontWeight: 700,
+                          fontSize: 12.5,
+                          cursor: "pointer"
+                        }}
+                        title="Delete restaurant"
+                      >
+                        <Trash2 size={13} />
+                      </button>
                       <select
                         disabled={storeBusy}
                         value={store.busyPrepBoostSec}
@@ -864,44 +1204,211 @@ export function MerchantDashboard({
                     </div>
                   </div>
 
-                  {store.items.map((item) => {
-                    const itemBusy = busyKey === item.id;
-                    return (
-                      <div
-                        key={item.id}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: "10px 0",
-                          borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: 14 }}>{item.name}</div>
-                          <div style={{ fontSize: 12, color: dlsTheme.colors.textMed }}>
-                            ₹{(item.basePriceMinor / 100).toFixed(0)} · {item.dietaryTag}
-                          </div>
-                        </div>
-                        <button
-                          disabled={itemBusy}
-                          onClick={() => onToggleItemStock(item.id, !item.inStock)}
+                  {store.items.length === 0 ? (
+                    <div
+                      style={{
+                        padding: "18px 14px",
+                        borderRadius: 12,
+                        background: dlsTheme.colors.bgSecondary,
+                        color: dlsTheme.colors.textMed,
+                        fontSize: 13.5,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center"
+                      }}
+                    >
+                      <span>No dishes added yet. Add your first dish to start receiving orders.</span>
+                    </div>
+                  ) : (
+                    store.items.map((item) => {
+                      const itemBusy = busyKey === item.id;
+                      const dotColor =
+                        item.dietaryTag === "VEG"
+                          ? "#16a34a"
+                          : item.dietaryTag === "EGG"
+                            ? "#ca8a04"
+                            : "#dc2626";
+                      return (
+                        <div
+                          key={item.id}
                           style={{
-                            background: item.inStock ? "#fff" : dlsTheme.colors.negativeSub,
-                            color: item.inStock ? dlsTheme.colors.positive : dlsTheme.colors.negativeError,
-                            border: `1px solid ${item.inStock ? dlsTheme.colors.positive : dlsTheme.colors.negativeError}`,
-                            borderRadius: 8,
-                            padding: "6px 12px",
-                            fontWeight: 700,
-                            fontSize: 12.5,
-                            cursor: "pointer"
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: 12,
+                            padding: "12px 0",
+                            borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`
                           }}
                         >
-                          {item.inStock ? "In Stock" : "Out of Stock"}
-                        </button>
-                      </div>
-                    );
-                  })}
+                          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                            <div
+                              style={{
+                                width: 52,
+                                height: 52,
+                                borderRadius: 10,
+                                background: dlsTheme.colors.bgSecondary,
+                                overflow: "hidden",
+                                flexShrink: 0,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center"
+                              }}
+                            >
+                              {item.imageUrl ? (
+                                <img
+                                  src={item.imageUrl}
+                                  alt={item.name}
+                                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                                />
+                              ) : (
+                                <UtensilsCrossed size={18} color={dlsTheme.colors.textLow} />
+                              )}
+                            </div>
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                                <span
+                                  style={{
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: 3,
+                                    border: `1.5px solid ${dotColor}`,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    flexShrink: 0
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      width: 6,
+                                      height: 6,
+                                      borderRadius: 99,
+                                      background: dotColor
+                                    }}
+                                  />
+                                </span>
+                                <span style={{ fontWeight: 700, fontSize: 14 }}>{item.name}</span>
+                                {item.categoryName && (
+                                  <span
+                                    style={{
+                                      fontSize: 11,
+                                      fontWeight: 700,
+                                      padding: "2px 7px",
+                                      borderRadius: 6,
+                                      background: dlsTheme.colors.bgSecondary,
+                                      color: dlsTheme.colors.textMed
+                                    }}
+                                  >
+                                    {item.categoryName}
+                                  </span>
+                                )}
+                                {item.isBestseller && (
+                                  <span
+                                    style={{
+                                      fontSize: 10.5,
+                                      fontWeight: 800,
+                                      padding: "2px 6px",
+                                      borderRadius: 6,
+                                      background: dlsTheme.colors.primarySub,
+                                      color: dlsTheme.colors.primary
+                                    }}
+                                  >
+                                    Bestseller
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                                ₹{(item.basePriceMinor / 100).toFixed(0)}
+                                {item.packagingMinor ? ` (+₹${(item.packagingMinor / 100).toFixed(0)} pkg)` : ""}
+                                {" · "}
+                                {item.dietaryTag.replace("_", "-")}
+                                {item.description ? ` · ${item.description}` : ""}
+                              </div>
+                            </div>
+                          </div>
+                          <div style={{ display: "flex", gap: 6, alignItems: "center", flexShrink: 0 }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingDishId(item.id);
+                                setDishFormError(null);
+                                setDishName(item.name);
+                                setDishPrice(String(item.basePriceMinor / 100));
+                                setDishPackaging(String((item.packagingMinor ?? 0) / 100));
+                                const presetCats = ["Recommended", "Starters", "Main Course", "Biryani", "Breads", "Desserts", "Beverages"];
+                                const cat = item.categoryName ?? "Recommended";
+                                if (presetCats.includes(cat)) {
+                                  setDishCategory(cat);
+                                  setDishCustomCategory("");
+                                } else {
+                                  setDishCategory("__CUSTOM__");
+                                  setDishCustomCategory(cat);
+                                }
+                                setDishDietary((item.dietaryTag as "VEG" | "NON_VEG" | "EGG") ?? "VEG");
+                                setDishHolding((item.holdingPolicyClass as "STANDARD" | "HIGH_HOLD" | "PREP_SENSITIVE") ?? "STANDARD");
+                                setDishDescription(item.description ?? "");
+                                setDishImageUrl(item.imageUrl ?? "");
+                                setDishRecommended(Boolean(item.isRecommended));
+                                setDishBestseller(Boolean(item.isBestseller));
+                                setDishInStock(item.inStock);
+                                setDishVariants([]);
+                                setDishAddons([]);
+                                setAddDishStore(store);
+                              }}
+                              style={{
+                                background: "#fff",
+                                color: dlsTheme.colors.textHigh,
+                                border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                                borderRadius: 8,
+                                padding: "6px 8px",
+                                cursor: "pointer"
+                              }}
+                              title="Edit dish"
+                            >
+                              <Pencil size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={itemBusy}
+                              onClick={() => {
+                                if (window.confirm(`Delete dish "${item.name}"?`)) {
+                                  void onDeleteDish(store.id, item.id);
+                                }
+                              }}
+                              style={{
+                                background: "#fff",
+                                color: dlsTheme.colors.negativeError,
+                                border: `1px solid ${dlsTheme.colors.negativeError}`,
+                                borderRadius: 8,
+                                padding: "6px 8px",
+                                cursor: "pointer"
+                              }}
+                              title="Delete dish"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                            <button
+                              disabled={itemBusy}
+                              onClick={() => onToggleItemStock(item.id, !item.inStock)}
+                              style={{
+                                background: item.inStock ? "#fff" : dlsTheme.colors.negativeSub,
+                                color: item.inStock ? dlsTheme.colors.positive : dlsTheme.colors.negativeError,
+                                border: `1px solid ${item.inStock ? dlsTheme.colors.positive : dlsTheme.colors.negativeError}`,
+                                borderRadius: 8,
+                                padding: "6px 12px",
+                                fontWeight: 700,
+                                fontSize: 12.5,
+                                cursor: "pointer",
+                                flexShrink: 0
+                              }}
+                            >
+                              {item.inStock ? "In Stock" : "Out of Stock"}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               );
             })}
@@ -1017,6 +1524,748 @@ export function MerchantDashboard({
           </div>
         )}
       </main>
+
+      {/* Register Restaurant Modal */}
+      {showRegisterStore && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(2, 6, 12, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            zIndex: 1000
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 520,
+              maxHeight: "90vh",
+              overflowY: "auto",
+              background: "#fff",
+              borderRadius: 18,
+              padding: 24,
+              boxShadow: "0 20px 48px rgba(0,0,0,0.25)"
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>
+                  {editingStoreId ? "Edit Restaurant" : "Register Your Restaurant"}
+                </h2>
+                <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                  Your restaurant will immediately appear in Customer discovery and accept orders.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowRegisterStore(false)}
+                style={{ border: "none", background: "none", cursor: "pointer", padding: 4 }}
+              >
+                <X size={20} color={dlsTheme.colors.textMed} />
+              </button>
+            </div>
+
+            {storeFormError && (
+              <div
+                style={{
+                  background: dlsTheme.colors.negativeSub,
+                  color: dlsTheme.colors.negativeError,
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  marginBottom: 12
+                }}
+              >
+                {storeFormError}
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!storeName.trim() || !storeArea.trim() || !storeAddress.trim()) {
+                  setStoreFormError("Restaurant name, area, and address are required.");
+                  return;
+                }
+                setStoreFormError(null);
+                const payload: RegisterStoreInput = {
+                  name: storeName.trim(),
+                  city: storeCity.trim() || "Bengaluru",
+                  area: storeArea.trim(),
+                  address: storeAddress.trim(),
+                  cuisines: storeCuisines
+                    .split(",")
+                    .map((c) => c.trim())
+                    .filter(Boolean),
+                  costForTwoRupees: Math.max(50, Number(storeCostForTwo) || 400),
+                  baselinePrepMinutes: Math.max(5, Number(storePrepMinutes) || 15),
+                  isVegOnly: storeIsVegOnly,
+                  offerBadgeText: storeOfferBadge.trim() || undefined,
+                  imageUrl: storeImageUrl.trim() || undefined
+                };
+                if (editingStoreId) {
+                  await onUpdateStore(editingStoreId, payload);
+                } else {
+                  await onRegisterStore(payload);
+                }
+                setShowRegisterStore(false);
+                setEditingStoreId(null);
+                setStoreName("");
+                setStoreArea("");
+                setStoreAddress("");
+                setStoreOfferBadge("");
+                setStoreImageUrl("");
+              }}
+              style={{ display: "grid", gap: 12 }}
+            >
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  RESTAURANT NAME *
+                </label>
+                <input
+                  required
+                  value={storeName}
+                  onChange={(e) => setStoreName(e.target.value)}
+                  placeholder="e.g. Spice Garden Kitchen"
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    AREA / LOCALITY *
+                  </label>
+                  <input
+                    required
+                    value={storeArea}
+                    onChange={(e) => setStoreArea(e.target.value)}
+                    placeholder="e.g. Indiranagar"
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    CITY
+                  </label>
+                  <input
+                    value={storeCity}
+                    onChange={(e) => setStoreCity(e.target.value)}
+                    placeholder="Bengaluru"
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  FULL ADDRESS *
+                </label>
+                <input
+                  required
+                  value={storeAddress}
+                  onChange={(e) => setStoreAddress(e.target.value)}
+                  placeholder="100 Feet Road, Indiranagar, Bengaluru"
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  CUISINES (COMMA SEPARATED)
+                </label>
+                <input
+                  value={storeCuisines}
+                  onChange={(e) => setStoreCuisines(e.target.value)}
+                  placeholder="North Indian, Biryani, Chinese"
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    COST FOR TWO (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={50}
+                    value={storeCostForTwo}
+                    onChange={(e) => setStoreCostForTwo(e.target.value)}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    AVG PREP TIME (MIN)
+                  </label>
+                  <input
+                    type="number"
+                    min={5}
+                    max={90}
+                    value={storePrepMinutes}
+                    onChange={(e) => setStorePrepMinutes(e.target.value)}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    OFFER BADGE (OPTIONAL)
+                  </label>
+                  <input
+                    value={storeOfferBadge}
+                    onChange={(e) => setStoreOfferBadge(e.target.value)}
+                    placeholder="e.g. 20% OFF UPTO ₹80"
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    COVER IMAGE URL (OPTIONAL)
+                  </label>
+                  <input
+                    value={storeImageUrl}
+                    onChange={(e) => setStoreImageUrl(e.target.value)}
+                    placeholder="https://..."
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+              </div>
+
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 700, cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={storeIsVegOnly}
+                  onChange={(e) => setStoreIsVegOnly(e.target.checked)}
+                />
+                Pure Veg Restaurant
+              </label>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowRegisterStore(false)}
+                  style={{
+                    padding: "10px 16px",
+                    borderRadius: 10,
+                    border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                    background: "#fff",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyKey === "register-store"}
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: dlsTheme.colors.primary,
+                    color: "#fff",
+                    fontWeight: 800,
+                    cursor: "pointer"
+                  }}
+                >
+                  {busyKey === "register-store" || (editingStoreId && busyKey === `edit-store-${editingStoreId}`)
+                    ? "Saving..."
+                    : editingStoreId
+                      ? "Save Restaurant Changes"
+                      : "Register Restaurant"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Dish Modal */}
+      {addDishStore && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(2, 6, 12, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            zIndex: 1000
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 560,
+              maxHeight: "90vh",
+              overflowY: "auto",
+              background: "#fff",
+              borderRadius: 18,
+              padding: 24,
+              boxShadow: "0 20px 48px rgba(0,0,0,0.25)"
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>
+                  {editingDishId ? `Edit Dish in ${addDishStore.name}` : `Add Dish to ${addDishStore.name}`}
+                </h2>
+                <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                  Configure price, category, dietary type, photo, portions & add-ons.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddDishStore(null)}
+                style={{ border: "none", background: "none", cursor: "pointer", padding: 4 }}
+              >
+                <X size={20} color={dlsTheme.colors.textMed} />
+              </button>
+            </div>
+
+            {dishFormError && (
+              <div
+                style={{
+                  background: dlsTheme.colors.negativeSub,
+                  color: dlsTheme.colors.negativeError,
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  marginBottom: 12
+                }}
+              >
+                {dishFormError}
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const priceNum = Number(dishPrice);
+                const resolvedCategory =
+                  dishCategory === "__CUSTOM__" ? dishCustomCategory.trim() : dishCategory;
+                if (!dishName.trim() || !Number.isFinite(priceNum) || priceNum <= 0 || !resolvedCategory) {
+                  setDishFormError("Dish name, positive price, and category are required.");
+                  return;
+                }
+                setDishFormError(null);
+                const validVariants = dishVariants
+                  .filter((v) => v.name.trim())
+                  .map((v, idx) => ({
+                    groupName: "Portion",
+                    name: v.name.trim(),
+                    priceDeltaRupees: Number(v.priceDeltaRupees) || 0,
+                    isDefault: idx === 0
+                  }));
+                const validAddons = dishAddons.filter((a) => a.name.trim());
+                const dishPayload: AddDishInput = {
+                  name: dishName.trim(),
+                  description: dishDescription.trim(),
+                  categoryName: resolvedCategory,
+                  priceRupees: priceNum,
+                  packagingRupees: Math.max(0, Number(dishPackaging) || 0),
+                  dietaryTag: dishDietary,
+                  holdingPolicyClass: dishHolding,
+                  imageUrl: dishImageUrl.trim() || undefined,
+                  isRecommended: dishRecommended,
+                  isBestseller: dishBestseller,
+                  inStock: dishInStock,
+                  variants: validVariants.length > 0 ? validVariants : undefined,
+                  addonGroups:
+                    validAddons.length > 0
+                      ? [
+                          {
+                            name: "Add-ons",
+                            minAddons: 0,
+                            maxAddons: validAddons.length,
+                            options: validAddons.map((a) => ({
+                              name: a.name.trim(),
+                              priceRupees: Math.max(0, Number(a.priceRupees) || 0),
+                              dietaryTag: a.dietaryTag
+                            }))
+                          }
+                        ]
+                      : undefined
+                };
+                if (editingDishId) {
+                  await onUpdateDish(addDishStore.id, editingDishId, dishPayload);
+                } else {
+                  await onAddDish(addDishStore.id, dishPayload);
+                }
+                setEditingDishId(null);
+                setAddDishStore(null);
+              }}
+              style={{ display: "grid", gap: 12 }}
+            >
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  DISH NAME *
+                </label>
+                <input
+                  required
+                  value={dishName}
+                  onChange={(e) => setDishName(e.target.value)}
+                  placeholder="e.g. Paneer Butter Masala"
+                  style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                />
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    PRICE (₹) *
+                  </label>
+                  <input
+                    required
+                    type="number"
+                    min={1}
+                    step="0.01"
+                    value={dishPrice}
+                    onChange={(e) => setDishPrice(e.target.value)}
+                    placeholder="249"
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    PACKAGING (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={dishPackaging}
+                    onChange={(e) => setDishPackaging(e.target.value)}
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    CATEGORY *
+                  </label>
+                  <select
+                    value={dishCategory}
+                    onChange={(e) => setDishCategory(e.target.value)}
+                    style={{ width: "100%", padding: "10px 10px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13.5, boxSizing: "border-box" }}
+                  >
+                    <option value="Recommended">Recommended</option>
+                    <option value="Starters">Starters</option>
+                    <option value="Main Course">Main Course</option>
+                    <option value="Biryani">Biryani</option>
+                    <option value="Breads">Breads</option>
+                    <option value="Desserts">Desserts</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="__CUSTOM__">+ Custom Category</option>
+                  </select>
+                </div>
+              </div>
+
+              {dishCategory === "__CUSTOM__" && (
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    CUSTOM CATEGORY NAME *
+                  </label>
+                  <input
+                    required
+                    value={dishCustomCategory}
+                    onChange={(e) => setDishCustomCategory(e.target.value)}
+                    placeholder="e.g. Combos & Thalis"
+                    style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 14, boxSizing: "border-box" }}
+                  />
+                </div>
+              )}
+
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    DIETARY TYPE *
+                  </label>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {(["VEG", "NON_VEG", "EGG"] as const).map((tag) => {
+                      const active = dishDietary === tag;
+                      const color = tag === "VEG" ? "#16a34a" : tag === "EGG" ? "#ca8a04" : "#dc2626";
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setDishDietary(tag)}
+                          style={{
+                            flex: 1,
+                            padding: "9px 6px",
+                            borderRadius: 10,
+                            border: `1.5px solid ${active ? color : dlsTheme.colors.borderSecondary}`,
+                            background: active ? `${color}15` : "#fff",
+                            color: active ? color : dlsTheme.colors.textMed,
+                            fontWeight: 800,
+                            fontSize: 12,
+                            cursor: "pointer"
+                          }}
+                        >
+                          {tag.replace("_", "-")}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                    HOLDING POLICY
+                  </label>
+                  <select
+                    value={dishHolding}
+                    onChange={(e) => setDishHolding(e.target.value as "STANDARD" | "HIGH_HOLD" | "PREP_SENSITIVE")}
+                    style={{ width: "100%", padding: "10px 10px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13.5, boxSizing: "border-box" }}
+                  >
+                    <option value="STANDARD">Standard Hold</option>
+                    <option value="HIGH_HOLD">High Hold (Biryani / Curry)</option>
+                    <option value="PREP_SENSITIVE">Prep Sensitive (Ice Cream / Fries)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  DISH IMAGE (URL OR UPLOAD)
+                </label>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    value={dishImageUrl}
+                    onChange={(e) => setDishImageUrl(e.target.value)}
+                    placeholder="https://example.com/dish.jpg"
+                    style={{ flex: 1, padding: "10px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13.5 }}
+                  />
+                  <label
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "9px 12px",
+                      borderRadius: 10,
+                      border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                      background: dlsTheme.colors.bgSecondary,
+                      fontSize: 12.5,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
+                    <ImagePlus size={15} /> Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setDishImageUrl(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+                {dishImageUrl && (
+                  <img
+                    src={dishImageUrl}
+                    alt="Dish preview"
+                    style={{ marginTop: 8, width: 96, height: 72, objectFit: "cover", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderTertiary}` }}
+                  />
+                )}
+              </div>
+
+              <div>
+                <label style={{ display: "block", fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 4 }}>
+                  DESCRIPTION
+                </label>
+                <textarea
+                  rows={2}
+                  value={dishDescription}
+                  onChange={(e) => setDishDescription(e.target.value)}
+                  placeholder="Rich creamy tomato gravy cooked with cottage cheese cubes and aromatic spices."
+                  style={{ width: "100%", padding: "9px 12px", borderRadius: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13.5, boxSizing: "border-box", resize: "vertical" }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  <input type="checkbox" checked={dishRecommended} onChange={(e) => setDishRecommended(e.target.checked)} />
+                  Recommended
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  <input type="checkbox" checked={dishBestseller} onChange={(e) => setDishBestseller(e.target.checked)} />
+                  Bestseller
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+                  <input type="checkbox" checked={dishInStock} onChange={(e) => setDishInStock(e.target.checked)} />
+                  In Stock Immediately
+                </label>
+              </div>
+
+              {/* Optional Portion Variants */}
+              <div style={{ borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`, paddingTop: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: dlsTheme.colors.textMed }}>
+                    PORTION VARIANTS (OPTIONAL)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setDishVariants([...dishVariants, { name: "", priceDeltaRupees: "0" }])}
+                    style={{ border: "none", background: "none", color: dlsTheme.colors.primary, fontWeight: 800, fontSize: 12, cursor: "pointer" }}
+                  >
+                    + Add Variant
+                  </button>
+                </div>
+                {dishVariants.map((v, idx) => (
+                  <div key={idx} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                    <input
+                      value={v.name}
+                      onChange={(e) => {
+                        const next = [...dishVariants];
+                        next[idx] = { ...next[idx]!, name: e.target.value };
+                        setDishVariants(next);
+                      }}
+                      placeholder="e.g. Half / Full / Jumbo"
+                      style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13 }}
+                    />
+                    <input
+                      type="number"
+                      value={v.priceDeltaRupees}
+                      onChange={(e) => {
+                        const next = [...dishVariants];
+                        next[idx] = { ...next[idx]!, priceDeltaRupees: e.target.value };
+                        setDishVariants(next);
+                      }}
+                      placeholder="+₹"
+                      style={{ width: 90, padding: "7px 10px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setDishVariants(dishVariants.filter((_, i) => i !== idx))}
+                      style={{ border: "none", background: "none", cursor: "pointer", color: dlsTheme.colors.negativeError }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Optional Add-ons */}
+              <div style={{ borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`, paddingTop: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: dlsTheme.colors.textMed }}>
+                    ADD-ONS / EXTRAS (OPTIONAL)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDishAddons([...dishAddons, { name: "", priceRupees: "30", dietaryTag: "VEG" }])
+                    }
+                    style={{ border: "none", background: "none", color: dlsTheme.colors.primary, fontWeight: 800, fontSize: 12, cursor: "pointer" }}
+                  >
+                    + Add Extra
+                  </button>
+                </div>
+                {dishAddons.map((a, idx) => (
+                  <div key={idx} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                    <input
+                      value={a.name}
+                      onChange={(e) => {
+                        const next = [...dishAddons];
+                        next[idx] = { ...next[idx]!, name: e.target.value };
+                        setDishAddons(next);
+                      }}
+                      placeholder="e.g. Extra Cheese / Raita"
+                      style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13 }}
+                    />
+                    <input
+                      type="number"
+                      min={0}
+                      value={a.priceRupees}
+                      onChange={(e) => {
+                        const next = [...dishAddons];
+                        next[idx] = { ...next[idx]!, priceRupees: e.target.value };
+                        setDishAddons(next);
+                      }}
+                      placeholder="₹"
+                      style={{ width: 80, padding: "7px 10px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 13 }}
+                    />
+                    <select
+                      value={a.dietaryTag}
+                      onChange={(e) => {
+                        const next = [...dishAddons];
+                        next[idx] = { ...next[idx]!, dietaryTag: e.target.value as "VEG" | "NON_VEG" | "EGG" };
+                        setDishAddons(next);
+                      }}
+                      style={{ padding: "7px 8px", borderRadius: 8, border: `1px solid ${dlsTheme.colors.borderSecondary}`, fontSize: 12 }}
+                    >
+                      <option value="VEG">Veg</option>
+                      <option value="NON_VEG">Non-Veg</option>
+                      <option value="EGG">Egg</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setDishAddons(dishAddons.filter((_, i) => i !== idx))}
+                      style={{ border: "none", background: "none", cursor: "pointer", color: dlsTheme.colors.negativeError }}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => setAddDishStore(null)}
+                  style={{
+                    padding: "10px 16px",
+                    borderRadius: 10,
+                    border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                    background: "#fff",
+                    fontWeight: 700,
+                    cursor: "pointer"
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={busyKey === `add-dish-${addDishStore.id}`}
+                  style={{
+                    padding: "10px 18px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: dlsTheme.colors.primary,
+                    color: "#fff",
+                    fontWeight: 800,
+                    cursor: "pointer"
+                  }}
+                >
+                  {busyKey === `add-dish-${addDishStore.id}` || (editingDishId && busyKey === `edit-dish-${editingDishId}`)
+                    ? "Saving..."
+                    : editingDishId
+                      ? "Save Dish Changes"
+                      : "Add Dish to Menu"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

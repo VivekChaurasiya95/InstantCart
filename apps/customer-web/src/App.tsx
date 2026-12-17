@@ -66,6 +66,7 @@ interface CatalogItem {
   description: string;
   dietaryTag: "VEG" | "NON_VEG" | "EGG";
   basePriceMinor: number;
+  imageUrl?: string;
   isBestseller?: boolean;
   rating?: number;
   ratingCount?: string;
@@ -90,7 +91,7 @@ interface OrderState {
   id: string;
   status: string;
   totalAmountMinor: number;
-  merchantOrders: Array<{ id: string; merchantName: string; status: string }>;
+  merchantOrders: Array<{ id: string; merchantId?: string; merchantName: string; status: string }>;
 }
 
 type Screen = "HOME" | "MENU" | "CART" | "TRACK" | "ACCOUNT";
@@ -230,6 +231,9 @@ export function App() {
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "CARD" | "WALLET" | "COD">("UPI");
   const [activeOrder, setActiveOrder] = useState<OrderState | null>(null);
   const [activeRider, setActiveRider] = useState<{ name: string; lat: number; lng: number } | null>(null);
+  const [activeMerchantLocations, setActiveMerchantLocations] = useState<
+    Record<string, { lat: number; lng: number; name: string }>
+  >({});
   const [orderHistory, setOrderHistory] = useState<OrderHistoryItem[]>([]);
   const [toast, setToast] = useState("");
   const [loadingRestaurants, setLoadingRestaurants] = useState(false);
@@ -254,6 +258,7 @@ export function App() {
     setCart(null);
     setActiveOrder(null);
     setActiveRider(null);
+    setActiveMerchantLocations({});
     setScreen("HOME");
   }
 
@@ -265,10 +270,14 @@ export function App() {
         const res = await api<{
           order: OrderState;
           rider?: { name: string; lat: number; lng: number };
+          merchantLocations?: Record<string, { lat: number; lng: number; name: string }>;
         }>(`/v1/orders/${activeOrder.id}`);
         if (cancelled) return;
         setActiveOrder(res.order);
         setActiveRider(res.rider ? { name: res.rider.name, lat: res.rider.lat, lng: res.rider.lng } : null);
+        if (res.merchantLocations) {
+          setActiveMerchantLocations(res.merchantLocations);
+        }
       } catch (err) {
         if (err instanceof Error && /not found/i.test(err.message)) {
           cancelled = true;
@@ -311,6 +320,24 @@ export function App() {
         if (d.addresses.length > 0) {
           setAddresses(d.addresses);
           setSelectedAddress(d.addresses[0]!);
+        } else if (typeof navigator !== "undefined" && navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const lat = Number(pos.coords.latitude.toFixed(6));
+              const lng = Number(pos.coords.longitude.toFixed(6));
+              setSelectedAddress({
+                id: "live-gps",
+                label: "Other",
+                formattedAddress: `Current Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+                lat,
+                lng
+              });
+            },
+            () => {
+              // Keep default location if user denies geolocation permission
+            },
+            { enableHighAccuracy: true, timeout: 6000 }
+          );
         }
       })
       .catch(() => {});
@@ -400,12 +427,16 @@ export function App() {
   }
 
   async function openRestaurant(merchantId: string) {
-    const data = await api<{
-      restaurant: RestaurantCard;
-      categories: Array<{ categoryName: string; items: CatalogItem[] }>;
-    }>(`/v1/merchants/${merchantId}/menu?lat=${selectedAddress.lat}&lng=${selectedAddress.lng}&vegOnly=${vegOnly}`);
-    setSelectedMenu(data);
-    setScreen("MENU");
+    try {
+      const data = await api<{
+        restaurant: RestaurantCard;
+        categories: Array<{ categoryName: string; items: CatalogItem[] }>;
+      }>(`/v1/merchants/${merchantId}/menu?lat=${selectedAddress.lat}&lng=${selectedAddress.lng}&vegOnly=${vegOnly}`);
+      setSelectedMenu(data);
+      setScreen("MENU");
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Restaurant is currently unavailable");
+    }
   }
 
   function handleAddClick(item: CatalogItem) {
@@ -960,7 +991,7 @@ export function App() {
                   </div>
                   {cat.items.map((item) => {
                     const qty = getItemQty(item.id);
-                    const dishPhoto = DISH_PHOTOS[item.id];
+                    const dishPhoto = item.imageUrl || DISH_PHOTOS[item.id];
                     return (
                       <div
                         key={item.id}
@@ -1592,17 +1623,21 @@ export function App() {
                   orderStatus={activeOrder.status}
                   riderLocation={activeRider}
                   stops={[
-                    ...activeOrder.merchantOrders.map((mo) => {
+                    ...activeOrder.merchantOrders.map((mo, idx) => {
+                      const serverLoc = mo.merchantId ? activeMerchantLocations[mo.merchantId] : undefined;
                       const matchedStore = restaurants.find(
-                        (r) => r.name.toLowerCase() === mo.merchantName.toLowerCase()
+                        (r) =>
+                          r.id === mo.merchantId ||
+                          r.name.toLowerCase() === mo.merchantName.toLowerCase()
                       );
                       const coords = matchedStore ? STORE_VISUALS[matchedStore.id] : undefined;
-                      const isCornerHouse = mo.merchantName.toLowerCase().includes("corner house");
+                      const fallbackLat = selectedAddress.lat + ((idx % 3) - 1) * 0.0025;
+                      const fallbackLng = selectedAddress.lng + (Math.floor(idx / 3) - 0.5) * 0.0025;
                       return {
                         label: mo.merchantName,
                         stopType: "PICKUP" as const,
-                        lat: matchedStore?.lat ?? coords?.lat ?? (isCornerHouse ? 12.9365 : 12.9352),
-                        lng: matchedStore?.lng ?? coords?.lng ?? (isCornerHouse ? 77.619 : 77.6245),
+                        lat: serverLoc?.lat ?? matchedStore?.lat ?? coords?.lat ?? fallbackLat,
+                        lng: serverLoc?.lng ?? matchedStore?.lng ?? coords?.lng ?? fallbackLng,
                         status: mo.status
                       };
                     }),

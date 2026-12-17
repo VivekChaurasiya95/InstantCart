@@ -7,11 +7,17 @@ import {
   SwiggyMcpReadOnlyImporter
 } from "@instantcart/adapters";
 import { CartPricingService, FallbackPreference } from "@instantcart/cart-pricing";
-import { CatalogService } from "@instantcart/catalog";
+import { CatalogItem, CatalogService, DietaryTag, HoldingPolicyClass } from "@instantcart/catalog";
 import { InMemoryIdempotencyStore, InMemoryInboxStore, InMemoryOutboxStore } from "@instantcart/db";
 import { DispatchRoutingService } from "@instantcart/dispatch-routing";
 import { DiscoveryService } from "@instantcart/discovery";
-import { IdentityService, asCustomerId } from "@instantcart/identity";
+import {
+  FirebaseTokenVerifier,
+  IdentityService,
+  SelfSignupRole,
+  UserRole,
+  asCustomerId
+} from "@instantcart/identity";
 import { KitchenOrchestrationService } from "@instantcart/kitchen-orchestration";
 import { OrderCoreService, asMerchantOrderId, asParentOrderId } from "@instantcart/order-core";
 import { PaymentsLedgerService } from "@instantcart/payments-ledger";
@@ -47,7 +53,9 @@ export interface AppServices {
   pgSync?: PostgresSync;
 }
 
-export function buildApp(): FastifyInstance & { services: AppServices } {
+export function buildApp(options?: {
+  firebaseVerifier?: FirebaseTokenVerifier;
+}): FastifyInstance & { services: AppServices } {
   const app = Fastify({ logger: false });
 
   const policyService = new InMemoryPolicyService();
@@ -58,7 +66,12 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   const inbox = new InMemoryInboxStore();
   const idempotency = new InMemoryIdempotencyStore();
 
-  const identity = new IdentityService(mapsAdapter, "dev-session-secret", notificationAdapter);
+  const identity = new IdentityService(
+    mapsAdapter,
+    "dev-session-secret",
+    notificationAdapter,
+    options?.firebaseVerifier
+  );
   const catalog = new CatalogService();
   const discovery = new DiscoveryService(catalog, mapsAdapter, policyService);
   const cartPricing = new CartPricingService(catalog, policyService);
@@ -128,10 +141,48 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return identity.requestOtp(req.body.phone);
   });
 
-  app.post<{ Body: { phone: string; otp: string; fullName?: string } }>("/v1/auth/verify", async (req) => {
-    const session = await identity.verifyOtp(req.body.phone, req.body.otp, req.body.fullName);
+  const ensureRiderRegistered = (user: { id: string; fullName: string; roles: readonly string[] }) => {
+    if (!user.roles.includes("RIDER")) return;
+    const riderId = asId<RiderId>(user.id);
+    if (!dispatch.getRider(riderId)) {
+      dispatch.registerRider({
+        id: riderId,
+        name: user.fullName || "InstantCart Rider",
+        isOnline: true,
+        lat: 12.9352,
+        lng: 77.6245,
+        lastLocationAt: new Date().toISOString()
+      });
+    }
+  };
+
+  app.post<{ Body: { phone: string; otp: string; fullName?: string; appRole?: SelfSignupRole } }>(
+    "/v1/auth/verify",
+    async (req) => {
+      const session = await identity.verifyOtp(
+        req.body.phone,
+        req.body.otp,
+        req.body.fullName,
+        req.body.appRole
+      );
+      ensureRiderRegistered(session.user);
+      await services.pgSync?.upsertUser(session.user).catch(() => {});
+      return session;
+    }
+  );
+
+  app.post<{
+    Body: { idToken: string; appRole?: SelfSignupRole; fullName?: string; phone?: string };
+  }>("/v1/auth/firebase", async (req) => {
+    const session = await identity.authenticateWithFirebase(req.body);
+    ensureRiderRegistered(session.user);
     await services.pgSync?.upsertUser(session.user).catch(() => {});
     return session;
+  });
+
+  app.get("/v1/auth/me", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    return { user };
   });
 
   // Addresses & Serviceability
@@ -312,7 +363,24 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     const deliveryPlan = dispatch.getPlanForOrder(order.id);
     const assignment = dispatch.getActiveAssignmentForOrder(order.id);
     const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
-    return { order, deliveryPlan, assignment, rider };
+    const merchantLocations = Object.fromEntries(
+      order.merchantOrders.map((mo) => {
+        try {
+          const m = catalog.getMerchant(mo.merchantId);
+          return [mo.merchantId, { lat: m.lat, lng: m.lng, name: m.name }];
+        } catch {
+          return [
+            mo.merchantId,
+            {
+              lat: order.deliveryAddressSnapshot.lat,
+              lng: order.deliveryAddressSnapshot.lng,
+              name: mo.merchantName
+            }
+          ];
+        }
+      })
+    );
+    return { order, deliveryPlan, assignment, rider, merchantLocations };
   });
 
   app.post<{ Params: { parentOrderId: string } }>("/v1/orders/:parentOrderId/reorder", async (req) => {
@@ -437,28 +505,59 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
   });
 
   // Merchant Partner Endpoints
+  const isAdminOrOps = (user: { roles: readonly string[] }) =>
+    user.roles.includes("OPS") || user.roles.includes("ADMIN");
+
+  const getOwnedMerchantIds = (user: { id: string; roles: readonly string[] }) => {
+    const all = catalog.listMerchants();
+    if (isAdminOrOps(user)) {
+      return new Set(all.map((m) => m.id));
+    }
+    return new Set(all.filter((m) => m.ownerUserId === user.id).map((m) => m.id));
+  };
+
+  const assertMerchantOwnership = (user: { id: string; roles: readonly string[] }, merchantId: MerchantId) => {
+    const merchant = catalog.getMerchant(merchantId);
+    if (!isAdminOrOps(user) && merchant.ownerUserId !== user.id) {
+      throw new DomainError("FORBIDDEN", "You do not own this restaurant", 403);
+    }
+    return merchant;
+  };
+
   app.get("/v1/merchant/orders", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
-    identity.requireRole(user, ["MERCHANT", "OPS"]);
-    const orders = orderCore.listAllOrders().map((o) => {
-      const assignment = dispatch.getActiveAssignmentForOrder(o.id);
-      const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
-      const plan = dispatch.getPlanForOrder(o.id);
-      return {
-        ...o,
-        schedules: kitchenOrchestration.getSchedulesForOrder(o.id),
-        riderInfo: assignment && rider
-          ? {
-              riderName: rider.name,
-              assignmentStatus: assignment.status,
-              stops: plan?.stops.map((s) => ({
-                merchantOrderId: s.merchantOrderId,
-                status: s.status
-              }))
-            }
-          : undefined
-      };
-    });
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const ownedIds = getOwnedMerchantIds(user);
+    const adminView = isAdminOrOps(user);
+
+    const orders = orderCore
+      .listAllOrders()
+      .filter((o) => adminView || o.merchantOrders.some((mo) => ownedIds.has(mo.merchantId)))
+      .map((o) => {
+        const assignment = dispatch.getActiveAssignmentForOrder(o.id);
+        const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
+        const plan = dispatch.getPlanForOrder(o.id);
+        const visibleMerchantOrders = adminView
+          ? o.merchantOrders
+          : o.merchantOrders.filter((mo) => ownedIds.has(mo.merchantId));
+        return {
+          ...o,
+          merchantOrders: visibleMerchantOrders,
+          schedules: kitchenOrchestration.getSchedulesForOrder(o.id),
+          riderInfo:
+            assignment && rider
+              ? {
+                  riderId: rider.id,
+                  riderName: rider.name,
+                  assignmentStatus: assignment.status,
+                  stops: plan?.stops.map((s) => ({
+                    merchantOrderId: s.merchantOrderId,
+                    status: s.status
+                  }))
+                }
+              : undefined
+        };
+      });
     return { orders };
   });
 
@@ -571,12 +670,385 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
 
   app.get("/v1/merchant/catalog", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
-    identity.requireRole(user, ["MERCHANT", "OPS"]);
-    const merchants = catalog.listMerchants().map((m) => ({
-      ...m,
-      items: catalog.getItemsForMerchant(m.id)
-    }));
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const adminView = isAdminOrOps(user);
+    const merchants = catalog
+      .listMerchants()
+      .filter((m) => adminView || m.ownerUserId === user.id)
+      .map((m) => ({
+        ...m,
+        items: catalog.getItemsForMerchant(m.id)
+      }));
     return { merchants };
+  });
+
+  app.post<{
+    Body: {
+      name: string;
+      city?: string;
+      area: string;
+      address: string;
+      lat?: number;
+      lng?: number;
+      cuisines?: string[];
+      costForTwoRupees?: number;
+      costForTwoMinor?: number;
+      isVegOnly?: boolean;
+      baselinePrepMinutes?: number;
+      baselinePrepSec?: number;
+      offerBadgeText?: string;
+      imageUrl?: string;
+      ownerUserId?: string;
+    };
+  }>("/v1/merchant/stores", async (req, reply) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+
+    const name = req.body.name?.trim();
+    const area = req.body.area?.trim();
+    const address = req.body.address?.trim();
+    if (!name || !area || !address) {
+      throw new DomainError(
+        "INVALID_STORE_INPUT",
+        "Restaurant name, area, and address are required",
+        400
+      );
+    }
+
+    const merchantId = newId<MerchantId>();
+    const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "store";
+    const cuisines = (req.body.cuisines ?? [])
+      .map((c) => c.trim())
+      .filter((c) => c.length > 0);
+    const costForTwoMinor =
+      req.body.costForTwoMinor ??
+      Math.max(5000, Math.round((req.body.costForTwoRupees ?? 400) * 100));
+    const baselinePrepSec =
+      req.body.baselinePrepSec ??
+      Math.max(300, Math.round((req.body.baselinePrepMinutes ?? 15) * 60));
+
+    const ownerUserId =
+      isAdminOrOps(user) && req.body.ownerUserId?.trim()
+        ? req.body.ownerUserId.trim()
+        : user.id;
+
+    const merchant = {
+      id: merchantId,
+      ownerUserId,
+      name,
+      slug: `${slugBase}-${merchantId.slice(0, 6)}`,
+      city: req.body.city?.trim() || "Bengaluru",
+      area,
+      address,
+      lat: typeof req.body.lat === "number" ? req.body.lat : 12.9352,
+      lng: typeof req.body.lng === "number" ? req.body.lng : 77.6245,
+      cuisines: cuisines.length > 0 ? cuisines : ["Indian"],
+      costForTwoMinor,
+      isVegOnly: Boolean(req.body.isVegOnly),
+      isOpen: true,
+      busyPrepBoostSec: 0,
+      baselinePrepSec,
+      avgRating: 4.5,
+      totalRatingsString: "New",
+      ...(req.body.offerBadgeText?.trim() ? { offerBadgeText: req.body.offerBadgeText.trim() } : {}),
+      ...(req.body.imageUrl?.trim() ? { imageUrl: req.body.imageUrl.trim() } : {})
+    };
+
+    catalog.registerMerchant(merchant, []);
+    return reply.status(201).send({ merchant: { ...merchant, items: [] } });
+  });
+
+  app.post<{
+    Params: { merchantId: string };
+    Body: {
+      name: string;
+      description?: string;
+      categoryName: string;
+      priceRupees?: number;
+      basePriceMinor?: number;
+      packagingRupees?: number;
+      packagingMinor?: number;
+      dietaryTag: DietaryTag;
+      holdingPolicyClass?: HoldingPolicyClass;
+      imageUrl?: string;
+      isRecommended?: boolean;
+      isBestseller?: boolean;
+      inStock?: boolean;
+      variants?: Array<{
+        id?: string;
+        groupName?: string;
+        name: string;
+        priceDeltaRupees?: number;
+        priceDeltaMinor?: number;
+        isDefault?: boolean;
+        inStock?: boolean;
+      }>;
+      addonGroups?: Array<{
+        id?: string;
+        name: string;
+        minAddons?: number;
+        maxAddons?: number;
+        maxFreeAddons?: number;
+        options: Array<{
+          id?: string;
+          name: string;
+          priceRupees?: number;
+          priceMinor?: number;
+          dietaryTag?: DietaryTag;
+          inStock?: boolean;
+        }>;
+      }>;
+    };
+  }>("/v1/merchant/stores/:merchantId/items", async (req, reply) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS"]);
+
+    const merchantId = asId<MerchantId>(req.params.merchantId);
+    assertMerchantOwnership(user, merchantId);
+    const name = req.body.name?.trim();
+    const categoryName = req.body.categoryName?.trim() || "Recommended";
+    const basePriceMinor =
+      req.body.basePriceMinor ?? Math.round((req.body.priceRupees ?? 0) * 100);
+
+    if (!name || !Number.isFinite(basePriceMinor) || basePriceMinor <= 0) {
+      throw new DomainError(
+        "INVALID_ITEM_INPUT",
+        "Dish name and a positive price are required",
+        400
+      );
+    }
+
+    const dietaryTag: DietaryTag =
+      req.body.dietaryTag === "NON_VEG" || req.body.dietaryTag === "EGG"
+        ? req.body.dietaryTag
+        : "VEG";
+    const holdingPolicyClass: HoldingPolicyClass =
+      req.body.holdingPolicyClass === "HIGH_HOLD" || req.body.holdingPolicyClass === "PREP_SENSITIVE"
+        ? req.body.holdingPolicyClass
+        : "STANDARD";
+    const packagingMinor =
+      req.body.packagingMinor ?? Math.max(0, Math.round((req.body.packagingRupees ?? 0) * 100));
+
+    const item: CatalogItem = {
+      id: `item-${newId()}`,
+      merchantId,
+      categoryName,
+      name,
+      description: req.body.description?.trim() ?? "",
+      dietaryTag,
+      basePriceMinor,
+      packagingMinor,
+      holdingPolicyClass,
+      inStock: req.body.inStock ?? true,
+      isRecommended: Boolean(req.body.isRecommended),
+      isBestseller: Boolean(req.body.isBestseller),
+      ...(req.body.imageUrl?.trim() ? { imageUrl: req.body.imageUrl.trim() } : {}),
+      variants: (req.body.variants ?? [])
+        .filter((v) => v.name?.trim())
+        .map((v, idx) => ({
+          id: v.id ?? `var-${newId().slice(0, 8)}`,
+          groupName: v.groupName?.trim() || "Portion",
+          name: v.name.trim(),
+          priceDeltaMinor:
+            v.priceDeltaMinor ?? Math.round((v.priceDeltaRupees ?? 0) * 100),
+          isDefault: v.isDefault ?? idx === 0,
+          inStock: v.inStock ?? true
+        })),
+      addonGroups: (req.body.addonGroups ?? [])
+        .filter((g) => g.name?.trim() && g.options?.length > 0)
+        .map((g) => ({
+          id: g.id ?? `grp-${newId().slice(0, 8)}`,
+          name: g.name.trim(),
+          minAddons: g.minAddons ?? 0,
+          maxAddons: g.maxAddons ?? g.options.length,
+          maxFreeAddons: g.maxFreeAddons ?? 0,
+          options: g.options
+            .filter((o) => o.name?.trim())
+            .map((o) => ({
+              id: o.id ?? `add-${newId().slice(0, 8)}`,
+              name: o.name.trim(),
+              priceMinor: o.priceMinor ?? Math.round((o.priceRupees ?? 0) * 100),
+              dietaryTag: o.dietaryTag ?? "VEG",
+              inStock: o.inStock ?? true
+            }))
+        }))
+    };
+
+    const created = catalog.addItem(item);
+    return reply.status(201).send({ item: created });
+  });
+
+  app.patch<{
+    Params: { merchantId: string };
+    Body: {
+      name?: string;
+      city?: string;
+      area?: string;
+      address?: string;
+      cuisines?: string[];
+      costForTwoRupees?: number;
+      isVegOnly?: boolean;
+      baselinePrepMinutes?: number;
+      offerBadgeText?: string;
+      imageUrl?: string;
+      isOpen?: boolean;
+    };
+  }>("/v1/merchant/stores/:merchantId", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const merchantId = asId<MerchantId>(req.params.merchantId);
+    assertMerchantOwnership(user, merchantId);
+
+    const patch: Record<string, unknown> = {};
+    if (req.body.name?.trim()) patch.name = req.body.name.trim();
+    if (req.body.city?.trim()) patch.city = req.body.city.trim();
+    if (req.body.area?.trim()) patch.area = req.body.area.trim();
+    if (req.body.address?.trim()) patch.address = req.body.address.trim();
+    if (Array.isArray(req.body.cuisines)) {
+      const cleaned = req.body.cuisines.map((c) => c.trim()).filter(Boolean);
+      if (cleaned.length > 0) patch.cuisines = cleaned;
+    }
+    if (typeof req.body.costForTwoRupees === "number") {
+      patch.costForTwoMinor = Math.max(5000, Math.round(req.body.costForTwoRupees * 100));
+    }
+    if (typeof req.body.baselinePrepMinutes === "number") {
+      patch.baselinePrepSec = Math.max(300, Math.round(req.body.baselinePrepMinutes * 60));
+    }
+    if (typeof req.body.isVegOnly === "boolean") patch.isVegOnly = req.body.isVegOnly;
+    if (typeof req.body.isOpen === "boolean") patch.isOpen = req.body.isOpen;
+    if (req.body.offerBadgeText !== undefined) {
+      patch.offerBadgeText = req.body.offerBadgeText.trim() || undefined;
+    }
+    if (req.body.imageUrl !== undefined) {
+      patch.imageUrl = req.body.imageUrl.trim() || undefined;
+    }
+
+    const updated = catalog.updateMerchant(merchantId, patch);
+    return { merchant: { ...updated, items: catalog.getItemsForMerchant(merchantId) } };
+  });
+
+  app.delete<{ Params: { merchantId: string } }>("/v1/merchant/stores/:merchantId", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const merchantId = asId<MerchantId>(req.params.merchantId);
+    assertMerchantOwnership(user, merchantId);
+    catalog.deleteMerchant(merchantId);
+    return { deleted: true, merchantId };
+  });
+
+  app.patch<{
+    Params: { merchantId: string; itemId: string };
+    Body: {
+      name?: string;
+      description?: string;
+      categoryName?: string;
+      priceRupees?: number;
+      packagingRupees?: number;
+      dietaryTag?: DietaryTag;
+      holdingPolicyClass?: HoldingPolicyClass;
+      imageUrl?: string;
+      isRecommended?: boolean;
+      isBestseller?: boolean;
+      inStock?: boolean;
+    };
+  }>("/v1/merchant/stores/:merchantId/items/:itemId", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const merchantId = asId<MerchantId>(req.params.merchantId);
+    assertMerchantOwnership(user, merchantId);
+    const existing = catalog.getItem(req.params.itemId);
+    if (existing.merchantId !== merchantId) {
+      throw new DomainError("FORBIDDEN", "Dish does not belong to this restaurant", 403);
+    }
+
+    const patch: Record<string, unknown> = {};
+    if (req.body.name?.trim()) patch.name = req.body.name.trim();
+    if (req.body.description !== undefined) patch.description = req.body.description.trim();
+    if (req.body.categoryName?.trim()) patch.categoryName = req.body.categoryName.trim();
+    if (typeof req.body.priceRupees === "number" && req.body.priceRupees > 0) {
+      patch.basePriceMinor = Math.round(req.body.priceRupees * 100);
+    }
+    if (typeof req.body.packagingRupees === "number" && req.body.packagingRupees >= 0) {
+      patch.packagingMinor = Math.round(req.body.packagingRupees * 100);
+    }
+    if (req.body.dietaryTag) patch.dietaryTag = req.body.dietaryTag;
+    if (req.body.holdingPolicyClass) patch.holdingPolicyClass = req.body.holdingPolicyClass;
+    if (req.body.imageUrl !== undefined) patch.imageUrl = req.body.imageUrl.trim() || undefined;
+    if (typeof req.body.isRecommended === "boolean") patch.isRecommended = req.body.isRecommended;
+    if (typeof req.body.isBestseller === "boolean") patch.isBestseller = req.body.isBestseller;
+    if (typeof req.body.inStock === "boolean") patch.inStock = req.body.inStock;
+
+    return { item: catalog.updateItem(req.params.itemId, patch) };
+  });
+
+  app.delete<{ Params: { merchantId: string; itemId: string } }>(
+    "/v1/merchant/stores/:merchantId/items/:itemId",
+    async (req) => {
+      const user = identity.authenticate(req.headers.authorization);
+      identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+      const merchantId = asId<MerchantId>(req.params.merchantId);
+      assertMerchantOwnership(user, merchantId);
+      const existing = catalog.getItem(req.params.itemId);
+      if (existing.merchantId !== merchantId) {
+        throw new DomainError("FORBIDDEN", "Dish does not belong to this restaurant", 403);
+      }
+      catalog.deleteItem(req.params.itemId);
+      return { deleted: true, itemId: req.params.itemId };
+    }
+  );
+
+  app.get("/v1/merchant/riders", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    return {
+      riders: dispatch.listRiders().map((r) => ({
+        id: r.id,
+        name: r.name,
+        isOnline: r.isOnline,
+        lat: r.lat,
+        lng: r.lng
+      }))
+    };
+  });
+
+  app.post<{
+    Params: { parentOrderId: string };
+    Body: { riderId?: string };
+  }>("/v1/merchant/orders/:parentOrderId/assign-rider", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const order = orderCore.getOrder(parentOrderId);
+    const ownedIds = getOwnedMerchantIds(user);
+
+    if (!isAdminOrOps(user) && !order.merchantOrders.some((mo) => ownedIds.has(mo.merchantId))) {
+      throw new DomainError("FORBIDDEN", "Cannot assign rider to another merchant's order", 403);
+    }
+
+    const existing = dispatch.getActiveAssignmentForOrder(parentOrderId);
+    if (
+      existing &&
+      (existing.status === "OFFERED" ||
+        existing.status === "ACCEPTED" ||
+        existing.status === "ACTIVE" ||
+        existing.status === "COMPLETED")
+    ) {
+      return {
+        assignment: existing,
+        plan: dispatch.getPlanForOrder(parentOrderId),
+        rider: dispatch.getRider(existing.riderId)
+      };
+    }
+
+    const preferredRiderId = req.body?.riderId?.trim()
+      ? asId<RiderId>(req.body.riderId.trim())
+      : undefined;
+    const { plan, assignment } = await dispatch.createPlanAndOffer(parentOrderId, preferredRiderId);
+    return {
+      assignment,
+      plan,
+      rider: dispatch.getRider(assignment.riderId)
+    };
   });
 
   app.patch<{
@@ -609,6 +1081,7 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     identity.requireRole(user, ["RIDER"]);
     await dispatch.expireTimedOutOffers();
     const riderId = asId<RiderId>(user.id);
+    ensureRiderRegistered(user);
     const rider = dispatch.getRider(riderId);
     const allAssignments = dispatch.getRiderAssignments(riderId).map(({ assignment, plan }) => {
       let order: ReturnType<typeof orderCore.getOrder> | undefined;
@@ -814,11 +1287,14 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
 
   app.get<{ Querystring: { merchantId?: string } }>("/v1/merchant/payouts", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
-    identity.requireRole(user, ["MERCHANT", "OPS"]);
+    identity.requireRole(user, ["MERCHANT", "OPS", "ADMIN"]);
+    const ownedIds = getOwnedMerchantIds(user);
+    const adminView = isAdminOrOps(user);
+    const allPayouts = paymentsLedger.listMerchantPayouts(
+      req.query.merchantId ? asId<MerchantId>(req.query.merchantId) : undefined
+    );
     return {
-      payouts: paymentsLedger.listMerchantPayouts(
-        req.query.merchantId ? asId<MerchantId>(req.query.merchantId) : undefined
-      )
+      payouts: adminView ? allPayouts : allPayouts.filter((p) => ownedIds.has(p.merchantId))
     };
   });
 
@@ -956,12 +1432,278 @@ export function buildApp(): FastifyInstance & { services: AppServices } {
     return { cases: recovery.listCases(), audits: recovery.listAudits() };
   });
 
-  // Ops Endpoints
+  // Ops & Hidden Admin Endpoints
   app.get("/v1/ops/orders", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["OPS", "ADMIN"]);
     return { orders: orderCore.listAllOrders() };
   });
+
+  app.post<{ Body: { password: string } }>("/v1/admin/unlock", async (req) => {
+    const expected = process.env.ADMIN_PASSCODE ?? "CART123";
+    if (!req.body?.password || req.body.password !== expected) {
+      throw new DomainError("INVALID_ADMIN_PASSWORD", "Invalid admin password", 401);
+    }
+    const adminUser = {
+      id: "ops-user-1",
+      phone: "9000000003",
+      fullName: "InstantCart Admin",
+      roles: ["OPS", "ADMIN"] as const
+    };
+    const token = identity.issueToken(adminUser);
+    return { token, user: adminUser };
+  });
+
+  app.get("/v1/admin/overview", async (req) => {
+    const user = identity.authenticate(req.headers.authorization);
+    identity.requireRole(user, ["OPS", "ADMIN"]);
+    await dispatch.expireTimedOutOffers();
+
+    const users = identity.listUsers();
+    const userById = new Map(users.map((u) => [u.id, u]));
+    const merchants = catalog.listMerchants().map((m) => {
+      const items = catalog.getItemsForMerchant(m.id);
+      return {
+        ...m,
+        ownerName: userById.get(m.ownerUserId)?.fullName ?? m.ownerUserId,
+        itemCount: items.length,
+        items
+      };
+    });
+    const riders = dispatch.listRiders().map((r) => {
+      const assignments = dispatch.getRiderAssignments(r.id);
+      const active = assignments.find((a) =>
+        ["OFFERED", "ACCEPTED", "ACTIVE"].includes(a.assignment.status)
+      );
+      return {
+        ...r,
+        activeAssignmentId: active?.assignment.id,
+        activeOrderId: active?.assignment.parentOrderId,
+        activeAssignmentStatus: active?.assignment.status
+      };
+    });
+    const orders = orderCore.listAllOrders().map((o) => {
+      const assignment = dispatch.getActiveAssignmentForOrder(o.id);
+      const rider = assignment ? dispatch.getRider(assignment.riderId) : undefined;
+      const cust = userById.get(o.customerId);
+      return {
+        ...o,
+        customerName: cust?.fullName ?? o.customerId.slice(0, 8),
+        customerPhone: cust?.phone ?? "",
+        deliveryAddress: o.deliveryAddressSnapshot.formattedAddress,
+        riderId: assignment?.riderId,
+        riderName: rider?.name,
+        assignmentId: assignment?.id,
+        assignmentStatus: assignment?.status
+      };
+    });
+    const payouts = paymentsLedger.listMerchantPayouts();
+    const reconciliation = paymentsLedger.runReconciliation();
+
+    return {
+      users,
+      merchants,
+      riders,
+      orders,
+      payouts,
+      reconciliation,
+      stats: {
+        totalUsers: users.length,
+        totalMerchants: merchants.length,
+        onlineMerchants: merchants.filter((m) => m.isOpen).length,
+        totalDishes: merchants.reduce((sum, m) => sum + m.itemCount, 0),
+        totalRiders: riders.length,
+        onlineRiders: riders.filter((r) => r.isOnline).length,
+        totalOrders: orders.length
+      }
+    };
+  });
+
+  app.post<{
+    Body: {
+      fullName: string;
+      phone?: string;
+      email?: string;
+      roles: Array<"CUSTOMER" | "MERCHANT" | "RIDER" | "OPS" | "ADMIN">;
+    };
+  }>("/v1/admin/users", async (req, reply) => {
+    const admin = identity.authenticate(req.headers.authorization);
+    identity.requireRole(admin, ["OPS", "ADMIN"]);
+    const fullName = req.body.fullName?.trim();
+    const phone = req.body.phone?.replace(/\D/g, "") ?? "";
+    const email = req.body.email?.trim().toLowerCase();
+    if (!fullName || (!phone && !email)) {
+      throw new DomainError("INVALID_USER", "Full name and phone or email are required", 400);
+    }
+    const roles: readonly UserRole[] = req.body.roles?.length ? req.body.roles : ["CUSTOMER"];
+    const id = newId();
+    const created = {
+      id,
+      phone,
+      ...(email ? { email } : {}),
+      fullName,
+      roles
+    };
+    identity.seedUser(created);
+    if (roles.includes("RIDER")) {
+      dispatch.registerRider({
+        id: asId<RiderId>(id),
+        name: fullName,
+        isOnline: true,
+        lat: 12.9352,
+        lng: 77.6245,
+        lastLocationAt: new Date().toISOString()
+      });
+    }
+    return reply.status(201).send({ user: created });
+  });
+
+  app.patch<{
+    Params: { userId: string };
+    Body: { roles: Array<"CUSTOMER" | "MERCHANT" | "RIDER" | "OPS" | "ADMIN"> };
+  }>("/v1/admin/users/:userId/roles", async (req) => {
+    const admin = identity.authenticate(req.headers.authorization);
+    identity.requireRole(admin, ["OPS", "ADMIN"]);
+    const existing = identity.listUsers().find((u) => u.id === req.params.userId);
+    if (!existing) {
+      throw new DomainError("USER_NOT_FOUND", "User not found", 404);
+    }
+    const updated = { ...existing, roles: req.body.roles };
+    identity.seedUser(updated);
+    if (req.body.roles.includes("RIDER") && !dispatch.getRider(asId<RiderId>(existing.id))) {
+      dispatch.registerRider({
+        id: asId<RiderId>(existing.id),
+        name: existing.fullName,
+        isOnline: true,
+        lat: 12.9352,
+        lng: 77.6245,
+        lastLocationAt: new Date().toISOString()
+      });
+    }
+    return { user: updated };
+  });
+
+  app.post<{ Body: { name: string; phone: string } }>("/v1/admin/riders", async (req, reply) => {
+    const admin = identity.authenticate(req.headers.authorization);
+    identity.requireRole(admin, ["OPS", "ADMIN"]);
+    const name = req.body.name?.trim();
+    const phone = req.body.phone?.replace(/\D/g, "") ?? "";
+    if (!name || phone.length < 10) {
+      throw new DomainError("INVALID_RIDER", "Rider name and 10-digit phone are required", 400);
+    }
+    const riderId = asId<RiderId>(newId());
+    identity.seedUser({ id: riderId, phone, fullName: name, roles: ["RIDER"] });
+    dispatch.registerRider({
+      id: riderId,
+      name,
+      isOnline: true,
+      lat: 12.9352,
+      lng: 77.6245,
+      lastLocationAt: new Date().toISOString()
+    });
+    return reply.status(201).send({ rider: dispatch.getRider(riderId) });
+  });
+
+  app.post<{
+    Body: {
+      customerId?: string;
+      items: Array<{ catalogItemId: string; quantity: number }>;
+      paymentMethod?: "UPI" | "CARD" | "WALLET" | "COD";
+      formattedAddress?: string;
+    };
+  }>("/v1/admin/orders", async (req, reply) => {
+    const admin = identity.authenticate(req.headers.authorization);
+    identity.requireRole(admin, ["OPS", "ADMIN"]);
+    const custId = asCustomerId(req.body.customerId?.trim() || admin.id);
+    if (!req.body.items?.length) {
+      throw new DomainError("EMPTY_ITEMS", "Select at least one dish to place an order", 400);
+    }
+    await cartPricing.clearCart(custId);
+    for (const entry of req.body.items) {
+      await cartPricing.addItem(custId, {
+        catalogItemId: entry.catalogItemId,
+        quantity: Math.max(1, entry.quantity || 1),
+        allowMultiMerchant: true
+      });
+    }
+    const order = await orderCore.checkout(custId, {
+      paymentMethod: req.body.paymentMethod ?? "COD",
+      deliveryAddress: {
+        formattedAddress: req.body.formattedAddress?.trim() || "Koramangala 4th Block, Bengaluru",
+        lat: 12.9352,
+        lng: 77.6245
+      }
+    });
+    return reply.status(201).send({ order });
+  });
+
+  app.post<{
+    Params: { parentOrderId: string };
+    Body: { action: "ACCEPT" | "PICKUP" | "DELIVER" };
+  }>("/v1/admin/orders/:parentOrderId/rider-action", async (req) => {
+    const admin = identity.authenticate(req.headers.authorization);
+    identity.requireRole(admin, ["OPS", "ADMIN"]);
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const assignment = dispatch.getActiveAssignmentForOrder(parentOrderId);
+    if (!assignment) {
+      throw new DomainError("NO_ASSIGNMENT", "No rider assigned to this order yet", 409);
+    }
+
+    if (req.body.action === "ACCEPT") {
+      return { assignment: dispatch.acceptAssignment(assignment.id, assignment.riderId) };
+    }
+    if (req.body.action === "PICKUP") {
+      if (assignment.status === "OFFERED") {
+        dispatch.acceptAssignment(assignment.id, assignment.riderId);
+      }
+      const order = orderCore.getOrder(parentOrderId);
+      for (const mo of order.merchantOrders) {
+        if (mo.status === "AWAITING_ACCEPTANCE") {
+          await orderCore.merchantAccept(parentOrderId, mo.id);
+        }
+        const curr = orderCore.getOrder(parentOrderId).merchantOrders.find((m) => m.id === mo.id);
+        if (curr && (curr.status === "READY_TO_PREP" || curr.status === "SCHEDULED_HOLD")) {
+          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "PREPARING");
+        }
+        const curr2 = orderCore.getOrder(parentOrderId).merchantOrders.find((m) => m.id === mo.id);
+        if (curr2 && (curr2.status === "PREPARING" || curr2.status === "PACKING")) {
+          await orderCore.merchantUpdateStatus(parentOrderId, mo.id, "READY_FOR_PICKUP");
+        }
+        const curr3 = orderCore.getOrder(parentOrderId).merchantOrders.find((m) => m.id === mo.id);
+        if (curr3 && curr3.status === "READY_FOR_PICKUP") {
+          await dispatch.confirmPickup(assignment.id, mo.id);
+        }
+      }
+      return { plan: dispatch.getPlanForOrder(parentOrderId) };
+    }
+    const result = await dispatch.confirmDrop(assignment.id);
+    const settlement = paymentsLedger.recordSettlementForOrder(parentOrderId, assignment.riderId);
+    return { ...result, settlement };
+  });
+
+  app.post<{ Params: { riderId: string }; Body: { isOnline: boolean } }>(
+    "/v1/admin/riders/:riderId/status",
+    async (req) => {
+      const user = identity.authenticate(req.headers.authorization);
+      identity.requireRole(user, ["OPS", "ADMIN"]);
+      const rider = dispatch.updateRiderStatus(
+        asId<RiderId>(req.params.riderId),
+        Boolean(req.body.isOnline)
+      );
+      return { rider };
+    }
+  );
+
+  app.delete<{ Params: { merchantId: string } }>(
+    "/v1/admin/stores/:merchantId",
+    async (req) => {
+      const user = identity.authenticate(req.headers.authorization);
+      identity.requireRole(user, ["OPS", "ADMIN"]);
+      const merchantId = asId<MerchantId>(req.params.merchantId);
+      catalog.deleteMerchant(merchantId);
+      return { deleted: true, merchantId };
+    }
+  );
 
   const services: AppServices = {
     paymentAdapter,
