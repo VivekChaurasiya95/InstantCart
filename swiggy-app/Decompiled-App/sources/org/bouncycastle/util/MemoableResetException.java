@@ -1,5 +1,0 @@
-package org.bouncycastle.util;
-
-/* JADX INFO: loaded from: classes8.dex */
-public class MemoableResetException extends ClassCastException {
-}

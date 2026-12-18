@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.appcompat.widget.AppCompatImageView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/track_v4_map_placeholder_image"
-    android:tag="layout/track_v4_map_placeholder_image_0"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:src="@drawable/ic_track_v4_map_placeholder"
-    android:scaleType="fitStart"
-    android:elevation="@dimen/dimen_2dp"/>

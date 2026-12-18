@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.componentkit.tabs.TabsComponent xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tab_component"
-    android:tag="layout/item_collection_pager_tabs_v2_0"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"/>

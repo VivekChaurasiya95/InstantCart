@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.componentkit.basecrouton.ui.CroutonView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:theme="@style/Theme.Swiggy.Storefront.Gourmet.Dark"
-    android:id="@+id/base_crouton_dark"
-    android:tag="layout/overlay_crouton_dark_view_0"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"/>

@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?attr/colorBackgroundPrimary"/>
-    <corners
-        android:topLeftRadius="@dimen/im_ck_cart_crouton_bg_radius"
-        android:topRightRadius="@dimen/im_ck_cart_crouton_bg_radius"/>
-</shape>

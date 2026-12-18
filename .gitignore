@@ -23,3 +23,16 @@ coverage/
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Android / Capacitor / Gradle build outputs & signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+apps/*/android/app/src/main/assets/public/
+apps/*/android/app/src/main/assets/capacitor.config.json
+*.apk
+*.aab
+*.jks
+*.keystore

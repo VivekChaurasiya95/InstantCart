@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.imageview.ShapeableImageView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/gallery_image"
-    android:tag="layout/description_image_0"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/dimen_12dp"
-    android:adjustViewBounds="true"
-    app:shapeAppearance="@style/ShapeableImageViewAppearance.Corner.8dp"/>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.componentkit.menuitem.RecommendedMenuItemValueOffer xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/recommended_menu_item"
-    android:tag="layout/grid_dish_first_item_value_offer_0"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"/>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.android.dls.DLSLottieAnimationView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/swiggy_one_lottie_view"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:importantForAccessibility="no"
-    app:lottie_autoPlay="true"
-    app:lottie_repeatCount="1"/>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/dls_ck_checkmark_to_close_morphing_vector">
-    <target
-        android:name="check_path1"
-        android:animation="@animator/dls_ck_checkmark_to_close_path1"/>
-    <target
-        android:name="check_path2"
-        android:animation="@animator/dls_ck_checkmark_to_close_path2"/>
-</animated-vector>

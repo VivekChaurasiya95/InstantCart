@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.android.dls.filterchip.inline.MoreFilterChip xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/inline_chip"
-    android:tag="layout/item_filter_group_more_inline_0"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginEnd="@dimen/spacing_x_small"/>

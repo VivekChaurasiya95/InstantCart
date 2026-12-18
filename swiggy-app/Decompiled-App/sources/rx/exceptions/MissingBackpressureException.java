@@ -1,6 +1,0 @@
-package rx.exceptions;
-
-/* JADX INFO: loaded from: classes8.dex */
-public class MissingBackpressureException extends Exception {
-    private static final long serialVersionUID = 7250870679677032194L;
-}

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.android.splashcommon.view.SwiggySplashImageView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_gravity="center"
-    android:id="@+id/swiggy_splash_image"
-    android:tag="layout/android_11_or_below_splash_item_0"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:src="0x7f0808c3"/>

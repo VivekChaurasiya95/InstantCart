@@ -83,6 +83,9 @@ export function buildApp(options?: {
   const recovery = new RecoveryService(orderCore, dispatch, policyService);
 
   seedDemoData(identity, catalog, dispatch);
+  dispatch.setKitchenReadyAtLookup((parentOrderId, merchantOrderId) =>
+    kitchenOrchestration.getSchedulesForOrder(parentOrderId).find((s) => s.merchantOrderId === merchantOrderId)?.targetReadyAt
+  );
 
   const tryAutoDispatch = async (parentOrderId: ReturnType<typeof asParentOrderId>) => {
     if (!dispatch.getActiveAssignmentForOrder(parentOrderId)) {
@@ -99,6 +102,12 @@ export function buildApp(options?: {
         : newId<CorrelationId>();
 
     reply.header("x-correlation-id", correlationId);
+    reply.header("Access-Control-Allow-Origin", "*");
+    reply.header("Access-Control-Allow-Methods", "GET,POST,PATCH,PUT,DELETE,OPTIONS");
+    reply.header("Access-Control-Allow-Headers", "Content-Type,Authorization,Idempotency-Key,x-correlation-id");
+    if (request.method === "OPTIONS") {
+      return reply.status(204).send();
+    }
     CorrelationContext.run({ correlationId }, () => done());
   });
 
@@ -575,6 +584,7 @@ export function buildApp(options?: {
         order.merchantOrders.length > 1
           ? await kitchenOrchestration.computeSchedulesForOrder(parentOrderId)
           : [];
+      await dispatch.resequencePendingStops(parentOrderId);
       return { order, schedules };
     }
   );
@@ -601,6 +611,7 @@ export function buildApp(options?: {
       );
       releasedMerchantOrderIds = res.releasedMerchantOrderIds;
     }
+    await dispatch.resequencePendingStops(parentOrderId);
     return { order, releasedMerchantOrderIds };
   });
 
@@ -640,6 +651,7 @@ export function buildApp(options?: {
       req.body.reason || "Preparation taking longer than expected",
       extraSec
     );
+    await dispatch.resequencePendingStops(parentOrderId);
     return { schedule };
   });
 
@@ -1130,7 +1142,20 @@ export function buildApp(options?: {
   app.post<{ Params: { parentOrderId: string } }>("/v1/rider/dispatch/:parentOrderId/assign", async (req) => {
     const user = identity.authenticate(req.headers.authorization);
     identity.requireRole(user, ["OPS", "RIDER", "MERCHANT"]);
-    return dispatch.createPlanAndOffer(asParentOrderId(req.params.parentOrderId));
+    const parentOrderId = asParentOrderId(req.params.parentOrderId);
+    const existing = dispatch.getActiveAssignmentForOrder(parentOrderId);
+    const existingPlan = dispatch.getPlanForOrder(parentOrderId);
+    const isRiderCaller = user.roles.includes("RIDER") && !user.roles.includes("OPS");
+    if (
+      existing &&
+      existingPlan &&
+      (existing.status === "ACCEPTED" ||
+        existing.status === "ACTIVE" ||
+        (existing.status === "OFFERED" && (!isRiderCaller || existing.riderId === user.id)))
+    ) {
+      return { plan: existingPlan, assignment: existing };
+    }
+    return dispatch.createPlanAndOffer(parentOrderId, isRiderCaller ? asId<RiderId>(user.id) : undefined);
   });
 
   app.post<{ Params: { assignmentId: string } }>("/v1/rider/assignments/:assignmentId/accept", async (req) => {

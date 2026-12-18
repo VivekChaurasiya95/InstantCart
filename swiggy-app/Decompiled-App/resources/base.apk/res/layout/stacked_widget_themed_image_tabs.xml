@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.im.componentkit.stackedWidget.ThemedImageWithTextBelowTabStrip xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/themed_tab_strip"
-    android:tag="layout/stacked_widget_themed_image_tabs_0"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"/>

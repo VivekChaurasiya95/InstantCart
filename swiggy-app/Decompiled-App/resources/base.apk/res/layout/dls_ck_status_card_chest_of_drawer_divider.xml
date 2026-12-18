@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<View xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_gravity="center_vertical"
-    android:background="@drawable/dls_ck_chest_of_drawer_separator_bg"
-    android:layout_width="@dimen/dls_ck_dimen_1dp"
-    android:layout_height="@dimen/dls_ck_chest_of_drawer_divider_height"/>

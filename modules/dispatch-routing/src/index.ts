@@ -8,6 +8,7 @@ import {
   DeliveryPlanId,
   DeliveryStopId,
   DomainError,
+  MerchantId,
   MerchantOrderId,
   ParentOrderId,
   RiderId,
@@ -74,12 +75,19 @@ export class DispatchRoutingService {
   private readonly plansByOrder = new Map<ParentOrderId, DeliveryPlan>();
   private readonly assignments = new Map<AssignmentId, Assignment>();
   private readonly excludedRidersByOrder = new Map<ParentOrderId, Set<RiderId>>();
+  private kitchenReadyAtLookup?: (parentOrderId: ParentOrderId, merchantOrderId: MerchantOrderId) => string | undefined;
 
   constructor(
     private readonly catalog: CatalogService,
     private readonly orderCore: OrderCoreService,
     private readonly maps: MapsAdapter
-  ) {}
+  ) { }
+
+  setKitchenReadyAtLookup(
+    lookup: (parentOrderId: ParentOrderId, merchantOrderId: MerchantOrderId) => string | undefined
+  ): void {
+    this.kitchenReadyAtLookup = lookup;
+  }
 
   registerRider(rider: RiderProfile): void {
     this.riders.set(rider.id, { ...rider });
@@ -138,6 +146,112 @@ export class DispatchRoutingService {
     return candidates[0]!;
   }
 
+  private getMerchantReadyTimeMs(
+    parentOrderId: ParentOrderId,
+    mo: { id: MerchantOrderId; merchantId: MerchantId; status: string; estimatedPrepSec: number },
+    nowMs: number
+  ): number {
+    if (mo.status === "READY_FOR_PICKUP" || mo.status === "PICKED_UP" || mo.status === "COMPLETED") {
+      return nowMs;
+    }
+    const scheduledIso = this.kitchenReadyAtLookup?.(parentOrderId, mo.id);
+    if (scheduledIso) {
+      const parsed = Date.parse(scheduledIso);
+      if (!Number.isNaN(parsed)) return parsed;
+    }
+    const merchant = this.catalog.getMerchant(mo.merchantId);
+    return nowMs + (mo.estimatedPrepSec + (merchant.busyPrepBoostSec ?? 0)) * 1000;
+  }
+
+  private async orderMerchantsByMinCompletionTime<
+    T extends { id: MerchantOrderId; merchantId: MerchantId; status: string; estimatedPrepSec: number }
+  >(
+    parentOrderId: ParentOrderId,
+    startPt: { lat: number; lng: number },
+    merchants: readonly T[],
+    dropPt: { lat: number; lng: number },
+    nowMs: number
+  ): Promise<T[]> {
+    if (merchants.length <= 1) return [...merchants];
+
+    const routeCache = new Map<string, { durationSeconds: number; distanceMeters: number }>();
+    const leg = async (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+      const key = `${a.lat},${a.lng}->${b.lat},${b.lng}`;
+      const hit = routeCache.get(key);
+      if (hit) return hit;
+      const res = await this.maps.estimateRoute(a, b);
+      routeCache.set(key, res);
+      return res;
+    };
+
+    const scoreSequence = async (seq: readonly T[]): Promise<number> => {
+      let curPt = startPt;
+      let curMs = nowMs;
+      for (const mo of seq) {
+        const m = this.catalog.getMerchant(mo.merchantId);
+        const l = await leg(curPt, m);
+        const arrivalMs = curMs + l.durationSeconds * 1000;
+        const readyMs = this.getMerchantReadyTimeMs(parentOrderId, mo, nowMs);
+        curMs = Math.max(arrivalMs, readyMs);
+        curPt = m;
+      }
+      const dropLeg = await leg(curPt, dropPt);
+      return curMs + dropLeg.durationSeconds * 1000;
+    };
+
+    if (merchants.length <= 4) {
+      const perms: T[][] = [];
+      const permute = (arr: T[], idx: number) => {
+        if (idx === arr.length - 1) {
+          perms.push([...arr]);
+          return;
+        }
+        for (let i = idx; i < arr.length; i++) {
+          [arr[idx], arr[i]] = [arr[i]!, arr[idx]!];
+          permute(arr, idx + 1);
+          [arr[idx], arr[i]] = [arr[i]!, arr[idx]!];
+        }
+      };
+      permute([...merchants], 0);
+
+      let bestSeq = perms[0]!;
+      let bestFinish = Number.POSITIVE_INFINITY;
+      for (const seq of perms) {
+        const finish = await scoreSequence(seq);
+        if (finish < bestFinish) {
+          bestFinish = finish;
+          bestSeq = seq;
+        }
+      }
+      return bestSeq;
+    }
+
+    // Greedy earliest-departure for N > 4
+    const remaining = [...merchants];
+    const ordered: T[] = [];
+    let curPt = startPt;
+    let curMs = nowMs;
+    while (remaining.length > 0) {
+      let bestIdx = 0;
+      let bestDepart = Number.POSITIVE_INFINITY;
+      for (let i = 0; i < remaining.length; i++) {
+        const mo = remaining[i]!;
+        const m = this.catalog.getMerchant(mo.merchantId);
+        const l = await leg(curPt, m);
+        const departMs = Math.max(curMs + l.durationSeconds * 1000, this.getMerchantReadyTimeMs(parentOrderId, mo, nowMs));
+        if (departMs < bestDepart) {
+          bestDepart = departMs;
+          bestIdx = i;
+        }
+      }
+      const chosen = remaining.splice(bestIdx, 1)[0]!;
+      curPt = this.catalog.getMerchant(chosen.merchantId);
+      curMs = bestDepart;
+      ordered.push(chosen);
+    }
+    return ordered;
+  }
+
   async createPlanAndOffer(
     parentOrderId: ParentOrderId,
     preferredRiderId?: RiderId
@@ -150,19 +264,23 @@ export class DispatchRoutingService {
       throw new DomainError("NO_ACTIVE_MERCHANTS", "No active merchant orders to dispatch", 409);
     }
 
-    const firstMerchant = this.catalog.getMerchant(activeMerchantOrders[0]!.merchantId);
+    const nowMs = Date.now();
+    const earliestMo = [...activeMerchantOrders].sort(
+      (a, b) => this.getMerchantReadyTimeMs(parentOrderId, a, nowMs) - this.getMerchantReadyTimeMs(parentOrderId, b, nowMs)
+    )[0]!;
+    const firstMerchant = this.catalog.getMerchant(earliestMo.merchantId);
     const excluded = this.excludedRidersByOrder.get(parentOrderId) ?? new Set<RiderId>();
     const rider = preferredRiderId
       ? (() => {
-          const found = this.riders.get(preferredRiderId);
-          if (!found) {
-            throw new DomainError("RIDER_NOT_FOUND", `Rider ${preferredRiderId} not found`, 404);
-          }
-          if (!found.isOnline) {
-            throw new DomainError("RIDER_OFFLINE", `Rider ${found.name} is currently offline`, 409);
-          }
-          return found;
-        })()
+        const found = this.riders.get(preferredRiderId);
+        if (!found) {
+          throw new DomainError("RIDER_NOT_FOUND", `Rider ${preferredRiderId} not found`, 404);
+        }
+        if (!found.isOnline) {
+          throw new DomainError("RIDER_OFFLINE", `Rider ${found.name} is currently offline`, 409);
+        }
+        return found;
+      })()
       : this.pickNearestAvailableRider(firstMerchant.lat, firstMerchant.lng, excluded);
 
     // If a seeded demo rider is in another city (> 25 km away), place them ~500m from the first pickup
@@ -173,57 +291,19 @@ export class DispatchRoutingService {
       rider.lastLocationAt = new Date().toISOString();
     }
 
-    // Evaluate pickup sequence (for N=2 compare A->B->Drop vs B->A->Drop; for N>2 greedy nearest-neighbor from rider)
-    let orderedMerchants = [...activeMerchantOrders];
-    if (activeMerchantOrders.length === 2) {
-      const [mA, mB] = activeMerchantOrders as [typeof activeMerchantOrders[0], typeof activeMerchantOrders[1]];
-      const merchA = this.catalog.getMerchant(mA.merchantId);
-      const merchB = this.catalog.getMerchant(mB.merchantId);
-      const drop = { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng };
-      const riderPt = { lat: rider.lat, lng: rider.lng };
-
-      const abCost =
-        (await this.maps.estimateRoute(riderPt, merchA)).durationSeconds +
-        (await this.maps.estimateRoute(merchA, merchB)).durationSeconds +
-        (await this.maps.estimateRoute(merchB, drop)).durationSeconds;
-
-      const baCost =
-        (await this.maps.estimateRoute(riderPt, merchB)).durationSeconds +
-        (await this.maps.estimateRoute(merchB, merchA)).durationSeconds +
-        (await this.maps.estimateRoute(merchA, drop)).durationSeconds;
-
-      if (baCost < abCost) {
-        orderedMerchants = [mB, mA];
-      }
-    } else if (activeMerchantOrders.length > 2) {
-      const remaining = [...activeMerchantOrders];
-      const sorted: typeof activeMerchantOrders = [];
-      let curLat = rider.lat;
-      let curLng = rider.lng;
-      while (remaining.length > 0) {
-        let bestIdx = 0;
-        let bestDist = Number.POSITIVE_INFINITY;
-        for (let i = 0; i < remaining.length; i++) {
-          const m = this.catalog.getMerchant(remaining[i]!.merchantId);
-          const d = haversineMeters(curLat, curLng, m.lat, m.lng);
-          if (d < bestDist) {
-            bestDist = d;
-            bestIdx = i;
-          }
-        }
-        const picked = remaining.splice(bestIdx, 1)[0]!;
-        const pm = this.catalog.getMerchant(picked.merchantId);
-        curLat = pm.lat;
-        curLng = pm.lng;
-        sorted.push(picked);
-      }
-      orderedMerchants = sorted;
-    }
+    const dropPt = { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng };
+    const orderedMerchants = await this.orderMerchantsByMinCompletionTime(
+      parentOrderId,
+      { lat: rider.lat, lng: rider.lng },
+      activeMerchantOrders,
+      dropPt,
+      nowMs
+    );
 
     // Build 1..N pickup stops + 1 customer drop stop
     const stops: DeliveryStop[] = [];
     let totalDist = 0;
-    let totalSec = 0;
+    let curMs = nowMs;
     let prevLat = rider.lat;
     let prevLng = rider.lng;
 
@@ -232,7 +312,7 @@ export class DispatchRoutingService {
       const m = this.catalog.getMerchant(mo.merchantId);
       const leg = await this.maps.estimateRoute({ lat: prevLat, lng: prevLng }, { lat: m.lat, lng: m.lng });
       totalDist += leg.distanceMeters;
-      totalSec += leg.durationSeconds;
+      curMs = Math.max(curMs + leg.durationSeconds * 1000, this.getMerchantReadyTimeMs(parentOrderId, mo, nowMs));
       prevLat = m.lat;
       prevLng = m.lng;
 
@@ -248,12 +328,10 @@ export class DispatchRoutingService {
       });
     }
 
-    const dropLeg = await this.maps.estimateRoute(
-      { lat: prevLat, lng: prevLng },
-      { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng }
-    );
+    const dropLeg = await this.maps.estimateRoute({ lat: prevLat, lng: prevLng }, dropPt);
     totalDist += dropLeg.distanceMeters;
-    totalSec += dropLeg.durationSeconds;
+    curMs += dropLeg.durationSeconds * 1000;
+    const totalSec = Math.max(60, Math.round((curMs - nowMs) / 1000));
 
     stops.push({
       id: newId<DeliveryStopId>(),
@@ -420,6 +498,50 @@ export class DispatchRoutingService {
     a.status = "COMPLETED";
     a.completedAt = new Date().toISOString();
     return { plan, assignment: a };
+  }
+
+  async resequencePendingStops(parentOrderId: ParentOrderId): Promise<DeliveryPlan | undefined> {
+    const plan = this.plansByOrder.get(parentOrderId);
+    if (!plan) return undefined;
+    const order = this.orderCore.getOrder(parentOrderId);
+    const activeAssign = this.getActiveAssignmentForOrder(parentOrderId);
+    const rider = activeAssign ? this.riders.get(activeAssign.riderId) : undefined;
+    const startPt = rider
+      ? { lat: rider.lat, lng: rider.lng }
+      : { lat: plan.stops[0]?.lat ?? 12.935, lng: plan.stops[0]?.lng ?? 77.624 };
+
+    const fixedPickups = plan.stops.filter((s) => s.stopType === "PICKUP" && s.status !== "PENDING");
+    const pendingPickups = plan.stops.filter((s) => s.stopType === "PICKUP" && s.status === "PENDING");
+    const dropStop = plan.stops.find((s) => s.stopType === "DROP");
+
+    const pendingMos = pendingPickups
+      .map((s) => order.merchantOrders.find((mo) => mo.id === s.merchantOrderId))
+      .filter((mo): mo is NonNullable<typeof mo> => Boolean(mo && mo.status !== "REJECTED" && mo.status !== "CANCELLED"));
+
+    const dropPt = dropStop
+      ? { lat: dropStop.lat, lng: dropStop.lng }
+      : { lat: order.deliveryAddressSnapshot.lat, lng: order.deliveryAddressSnapshot.lng };
+
+    const orderedPendingMos = await this.orderMerchantsByMinCompletionTime(
+      parentOrderId,
+      startPt,
+      pendingMos,
+      dropPt,
+      Date.now()
+    );
+
+    const reorderedPendingStops = orderedPendingMos
+      .map((mo) => pendingPickups.find((s) => s.merchantOrderId === mo.id))
+      .filter((s): s is DeliveryStop => Boolean(s));
+
+    const nextStops: DeliveryStop[] = [
+      ...fixedPickups,
+      ...reorderedPendingStops,
+      ...(dropStop ? [dropStop] : [])
+    ].map((s, idx) => ({ ...s, sequenceIndex: idx }));
+
+    plan.stops.splice(0, plan.stops.length, ...nextStops);
+    return plan;
   }
 
   getPlanForOrder(parentOrderId: ParentOrderId): DeliveryPlan | undefined {

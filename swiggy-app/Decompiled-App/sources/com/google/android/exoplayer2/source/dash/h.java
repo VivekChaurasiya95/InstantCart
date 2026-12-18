@@ -1,8 +1,0 @@
-package com.google.android.exoplayer2.source.dash;
-
-/* JADX INFO: loaded from: classes3.dex */
-public final class h {
-
-    /* JADX INFO: renamed from: a, reason: collision with root package name */
-    public final com.google.android.exoplayer2.upstream.i f18294a;
-}

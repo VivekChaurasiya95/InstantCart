@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.common_component_kit.radialfilterwidget.ui.RadialFiltersWidget xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/radial_filter_widget"
-    android:tag="layout/widget_radial_filters_container_0"
-    android:fitsSystemWindows="true"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"/>

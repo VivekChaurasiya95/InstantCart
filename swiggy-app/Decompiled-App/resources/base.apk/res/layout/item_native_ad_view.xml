@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.componentkit.ads.ui.NativeAdsView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:tag="layout/item_native_ad_view_0"
-    android:layout_width="@dimen/dimen_0dp"
-    android:layout_height="@dimen/dimen_0dp"/>

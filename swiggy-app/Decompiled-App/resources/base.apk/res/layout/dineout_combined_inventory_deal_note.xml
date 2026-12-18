@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.do_component_kit.combinedinventory.buydeal.ui.BuyDealTncWidget xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/deal_tnc"
-    android:tag="layout/dineout_combined_inventory_deal_note_0"
-    android:background="@color/transparent"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"/>

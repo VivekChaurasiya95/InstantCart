@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.android.view.filtergroup.FilterGroup xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/facets_bar"
-    android:tag="layout/search_facets_bar_v2_0"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"/>

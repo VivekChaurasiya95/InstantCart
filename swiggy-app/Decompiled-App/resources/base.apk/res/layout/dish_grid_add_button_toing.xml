@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.dls.toing.componentkit.addButton.AddItemButtonV2ToingVariant xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/add_item_button_toing"
-    android:tag="layout/dish_grid_add_button_toing_0"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"/>

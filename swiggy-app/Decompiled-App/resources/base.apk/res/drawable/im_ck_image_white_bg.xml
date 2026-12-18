@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#ffffff"/>
-    <corners
-        android:topLeftRadius="@dimen/spacing_small"
-        android:topRightRadius="@dimen/im_ck_dimen_12dp"/>
-</shape>

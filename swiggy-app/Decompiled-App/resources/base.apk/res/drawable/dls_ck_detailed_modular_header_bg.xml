@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
-    <stroke
-        android:width="@dimen/dls_ck_dimen_1dp"
-        android:color="?attr/colorBorderSecondary"
-        android:dashWidth="@dimen/dls_ck_dimen_3dp"
-        android:dashGap="@dimen/dls_ck_dimen_1dp"/>
-</shape>

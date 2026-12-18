@@ -1,8 +1,0 @@
-package in.swiggy.android.irctc;
-
-/* JADX INFO: loaded from: classes6.dex */
-public final class c implements in.swiggy.android.mvvm.base.a {
-    @Override // in.swiggy.android.mvvm.base.a
-    public final void init() {
-    }
-}

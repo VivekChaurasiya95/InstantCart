@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<in.swiggy.android.dls.DLSLottieAnimationView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/animation_view"
-    android:tag="layout/layout_expiry_lottie_0"
-    android:layout_width="@dimen/dimen_0dp"
-    android:layout_height="@dimen/dimen_0dp"
-    android:scaleType="centerCrop"/>

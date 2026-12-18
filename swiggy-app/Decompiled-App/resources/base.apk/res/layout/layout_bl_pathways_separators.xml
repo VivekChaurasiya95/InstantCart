@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<View xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/separator"
-    android:tag="layout/layout_bl_pathways_separators_0"
-    android:layout_width="@dimen/dls_ck_dimen_0.5dp"
-    android:layout_height="@dimen/dimen_12dp"
-    android:layout_marginBottom="@dimen/bl_pathways_bottom_spacing"/>
