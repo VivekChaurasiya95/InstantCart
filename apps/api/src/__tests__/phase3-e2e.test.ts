@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
-import { SEED_MERCHANT_1_ID, SEED_MERCHANT_2_ID, SEED_RIDER_1_ID } from "./seed.js";
+import { buildApp } from "../app.js";
+import { SEED_MERCHANT_1_ID, SEED_MERCHANT_2_ID, SEED_RIDER_1_ID } from "../seed.js";
 
 describe("Phase 3 E2E: Native Instant Cart V1 (N > 1)", () => {
   it("coordinates 2 compatible merchants with readiness hold/release, COD gate, and 2-stop dispatch", async () => {

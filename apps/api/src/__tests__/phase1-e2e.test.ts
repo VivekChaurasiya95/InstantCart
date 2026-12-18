@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
-import { SEED_MERCHANT_1_ID, SEED_MERCHANT_2_ID, SEED_RIDER_1_ID } from "./seed.js";
+import { buildApp } from "../app.js";
+import { SEED_MERCHANT_1_ID, SEED_MERCHANT_2_ID, SEED_RIDER_1_ID } from "../seed.js";
 
 describe("Phase 1 E2E: Swiggy-parity single-merchant (N = 1) ordering loop", () => {
   it("completes Auth -> Address -> Discovery -> Menu -> Cart + Coupon -> Checkout -> Signed Webhook -> Merchant -> Rider -> Reorder", async () => {

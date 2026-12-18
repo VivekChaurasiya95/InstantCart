@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
+import { buildApp } from "../app.js";
 
 describe("Phase 4 Simulation & Resilience Suite: Split Delivery, Hybrid Timeouts & Ops Overrides", () => {
   it("evaluates severe delay, recommends SPLIT_DELIVERY, enforces Ops override rationale, and executes split", async () => {

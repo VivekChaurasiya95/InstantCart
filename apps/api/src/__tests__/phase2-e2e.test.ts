@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
-import { SEED_MERCHANT_1_ID, SEED_RIDER_1_ID } from "./seed.js";
+import { buildApp } from "../app.js";
+import { SEED_MERCHANT_1_ID, SEED_RIDER_1_ID } from "../seed.js";
 
 describe("Phase 2 E2E: Ratings, Self-Serve Support & Refunds, Number Masking, Partner Financials & Reconciliation", () => {
   it("completes post-order ratings, masked call gating, instant refund, partner payouts, and reconciliation", async () => {

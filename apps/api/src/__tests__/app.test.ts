@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildApp } from "./app.js";
+import { buildApp } from "../app.js";
 
 describe("API shell", () => {
   it("responds on /health and /v1/policies with correlation header", async () => {
