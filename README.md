@@ -142,7 +142,7 @@ pnpm build
 
 ---
 
-## Demo Walkthrough & Seeded Accounts
+## Demo Walkthrough & Seeded Account
 
 In development, OTP verification accepts `123456` (or the `devOtpHint` returned by `/v1/auth/otp`):
 
