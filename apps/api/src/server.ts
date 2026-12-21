@@ -7,7 +7,10 @@ import { PostgresSync } from "./pg-persistence.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootEnvPath = join(__dirname, "..", "..", "..", ".env");
-if (existsSync(rootEnvPath) && (!process.env.DATABASE_URL || !process.env.FIREBASE_PROJECT_ID)) {
+if (
+  existsSync(rootEnvPath) &&
+  (!process.env.DATABASE_URL || !process.env.FIREBASE_PROJECT_ID || !process.env.ADMIN_PASSCODE)
+) {
   try {
     process.loadEnvFile(rootEnvPath);
   } catch {

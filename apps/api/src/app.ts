@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import Fastify, { FastifyInstance } from "fastify";
 import {
   ConsoleNotificationAdapter,
@@ -1465,7 +1468,24 @@ export function buildApp(options?: {
   });
 
   app.post<{ Body: { password: string } }>("/v1/admin/unlock", async (req) => {
-    const expected = process.env.ADMIN_PASSCODE ?? "CART123";
+    if (!process.env.ADMIN_PASSCODE) {
+      const rootEnvPath = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env");
+      if (existsSync(rootEnvPath)) {
+        try {
+          process.loadEnvFile(rootEnvPath);
+        } catch {
+          // Ignore if unreadable
+        }
+      }
+    }
+    const expected = process.env.ADMIN_PASSCODE?.trim();
+    if (!expected) {
+      throw new DomainError(
+        "ADMIN_NOT_CONFIGURED",
+        "Admin passcode is not configured (set ADMIN_PASSCODE in .env)",
+        503
+      );
+    }
     if (!req.body?.password || req.body.password !== expected) {
       throw new DomainError("INVALID_ADMIN_PASSWORD", "Invalid admin password", 401);
     }
