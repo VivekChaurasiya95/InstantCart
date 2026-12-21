@@ -28,13 +28,6 @@ interface AddressModalProps {
 
 const PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="#FF5200" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="#ffffff"/></svg>`;
 
-const QUICK_PLACES = [
-  { name: "Koramangala", formatted: "4th Block, Koramangala, Bengaluru", lat: 12.933, lng: 77.625 },
-  { name: "Indiranagar", formatted: "100 Feet Road, Indiranagar, Bengaluru", lat: 12.9784, lng: 77.6408 },
-  { name: "HSR Layout", formatted: "27th Main, HSR Layout, Bengaluru", lat: 12.9142, lng: 77.6387 },
-  { name: "MG Road", formatted: "MG Road, Ashok Nagar, Bengaluru", lat: 12.9756, lng: 77.6066 }
-];
-
 export function AddressModal({
   addresses,
   selectedAddress,
@@ -47,14 +40,25 @@ export function AddressModal({
   const [searchResults, setSearchResults] = useState<Array<{ display_name: string; lat: string; lon: string }>>([]);
   const [pinLat, setPinLat] = useState(selectedAddress.lat);
   const [pinLng, setPinLng] = useState(selectedAddress.lng);
-  const [formattedAddress, setFormattedAddress] = useState(selectedAddress.formattedAddress);
+  const [formattedAddress, setFormattedAddress] = useState(
+    selectedAddress.id === "default-krm" ? "" : selectedAddress.formattedAddress
+  );
   const [instructions, setInstructions] = useState("Ring bell on arrival");
   const [saving, setSaving] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [manualAddressDirty, setManualAddressDirty] = useState(false);
 
   const mapElRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const pinRef = useRef<L.Marker | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const latestViewRef = useRef<{ lat: number; lng: number; zoom: number }>({
+    lat: selectedAddress.lat,
+    lng: selectedAddress.lng,
+    zoom: 16
+  });
 
   function reverseGeocode(lat: number, lng: number) {
     fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
@@ -67,38 +71,96 @@ export function AddressModal({
       .catch(() => {});
   }
 
-  function moveMapPin(lat: number, lng: number, addressText?: string) {
-    setPinLat(Number(lat.toFixed(5)));
-    setPinLng(Number(lng.toFixed(5)));
+  function moveMapPin(lat: number, lng: number, addressText?: string, zoom = 16) {
+    setPinLat(Number(lat.toFixed(6)));
+    setPinLng(Number(lng.toFixed(6)));
+    setManualAddressDirty(false);
+    latestViewRef.current = { lat, lng, zoom };
     if (addressText) {
       setFormattedAddress(addressText);
     } else {
       reverseGeocode(lat, lng);
     }
     pinRef.current?.setLatLng([lat, lng]);
-    mapRef.current?.flyTo([lat, lng], 15, { duration: 0.6 });
+    if (mapRef.current) {
+      mapRef.current.invalidateSize();
+      mapRef.current.setView([lat, lng], zoom, { animate: false });
+    }
   }
 
   function useCurrentGps() {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      setLocationNotice("Geolocation is not supported by your browser. Please search or enter your address.");
+      return;
+    }
+    setLocationNotice(null);
     setLocatingGps(true);
-    navigator.geolocation.getCurrentPosition(
+
+    let bestPos: GeolocationPosition | null = null;
+    let settled = false;
+
+    const finish = (pos: GeolocationPosition | null, err?: GeolocationPositionError) => {
+      if (settled) return;
+      settled = true;
+      navigator.geolocation.clearWatch(watchId);
+      clearTimeout(timeoutId);
+      setLocatingGps(false);
+
+      if (!pos) {
+        if (err?.code === err?.PERMISSION_DENIED) {
+          setLocationNotice("Location permission was denied. Allow location in browser settings or search your address above.");
+        } else {
+          setLocationNotice("Could not detect precise GPS location. Please search your area above.");
+        }
+        return;
+      }
+
+      const acc = pos.coords.accuracy ?? 0;
+      if (acc > 2000) {
+        const approxKm = Math.max(1, Math.round(acc / 1000));
+        setLocationNotice(
+          `Your Windows PC/Chrome only returned a ±${approxKm} km IP-based location (no hardware GPS / unindexed Wi-Fi). Type your exact area or street in the search box above.`
+        );
+        setTimeout(() => searchInputRef.current?.focus(), 100);
+        return;
+      }
+
+      if (acc > 500) {
+        setLocationNotice(`Approximate location (±${Math.round(acc)} m). Drag the pin if needed.`);
+      } else {
+        setLocationNotice(null);
+      }
+      moveMapPin(pos.coords.latitude, pos.coords.longitude, undefined, 16);
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
       (pos) => {
-        setLocatingGps(false);
-        moveMapPin(pos.coords.latitude, pos.coords.longitude);
+        if (!bestPos || (pos.coords.accuracy ?? Infinity) < (bestPos.coords.accuracy ?? Infinity)) {
+          bestPos = pos;
+        }
+        // Accept immediately once we get a precise fix (<= 500m)
+        if ((pos.coords.accuracy ?? Infinity) <= 500) {
+          finish(pos);
+        }
       },
-      () => {
-        setLocatingGps(false);
+      (err) => {
+        if (!bestPos) {
+          finish(null, err);
+        }
       },
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
     );
+
+    const timeoutId = setTimeout(() => {
+      finish(bestPos);
+    }, 5000);
   }
 
   useEffect(() => {
     if (!mapElRef.current || mapRef.current) return;
     const map = L.map(mapElRef.current, { zoomControl: true, attributionControl: false }).setView(
       [pinLat, pinLng],
-      15
+      16
     );
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19
@@ -115,8 +177,9 @@ export function AddressModal({
     }).addTo(map);
 
     const updateFromLatLng = (lat: number, lng: number) => {
-      setPinLat(Number(lat.toFixed(5)));
-      setPinLng(Number(lng.toFixed(5)));
+      setPinLat(Number(lat.toFixed(6)));
+      setPinLng(Number(lng.toFixed(6)));
+      setManualAddressDirty(false);
       pin.setLatLng([lat, lng]);
       reverseGeocode(lat, lng);
     };
@@ -133,12 +196,108 @@ export function AddressModal({
     mapRef.current = map;
     pinRef.current = pin;
 
+    // Ensure Leaflet recalculates container dimensions after modal slide-up animation
+    const rafId = requestAnimationFrame(() => {
+      map.invalidateSize();
+      map.setView([latestViewRef.current.lat, latestViewRef.current.lng], latestViewRef.current.zoom, {
+        animate: false
+      });
+    });
+    const timerId = setTimeout(() => {
+      map.invalidateSize();
+      map.setView([latestViewRef.current.lat, latestViewRef.current.lng], latestViewRef.current.zoom, {
+        animate: false
+      });
+    }, 350);
+
+    // Prompt for live GPS automatically if user is still on default Bengaluru fallback
+    if (selectedAddress.id === "default-krm") {
+      useCurrentGps();
+    }
+
     return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
       map.remove();
       mapRef.current = null;
       pinRef.current = null;
     };
   }, []);
+
+  async function geocodePlaces(
+    query: string,
+    limit = 5
+  ): Promise<Array<{ display_name: string; lat: string; lon: string }>> {
+    const q = query.trim();
+    if (!q) return [];
+    // 1. Try Photon (OpenStreetMap-based, fast & tolerant of fuzzy Indian locality names)
+    try {
+      const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}`);
+      if (pRes.ok) {
+        const pJson = (await pRes.json()) as {
+          features?: Array<{
+            geometry?: { coordinates?: [number, number] };
+            properties?: { name?: string; street?: string; locality?: string; district?: string; city?: string; state?: string; country?: string };
+          }>;
+        };
+        const mapped = (pJson.features ?? [])
+          .map((f) => {
+            const coords = f.geometry?.coordinates;
+            const props = f.properties;
+            if (!coords || coords.length < 2) return null;
+            const parts = [props?.name, props?.street, props?.locality, props?.city || props?.district, props?.state]
+              .filter((v, idx, arr) => Boolean(v) && arr.indexOf(v) === idx);
+            return {
+              display_name: parts.join(", ") || q,
+              lat: String(coords[1]),
+              lon: String(coords[0])
+            };
+          })
+          .filter((x): x is { display_name: string; lat: string; lon: string } => x !== null);
+        if (mapped.length > 0) return mapped;
+      }
+    } catch {
+      // Fall through to Nominatim
+    }
+
+    // 2. Fallback to Nominatim
+    try {
+      const nRes = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=${limit}`
+      );
+      if (nRes.ok) {
+        const nJson = (await nRes.json()) as Array<{ display_name: string; lat: string; lon: string }>;
+        if (Array.isArray(nJson)) return nJson;
+      }
+    } catch {
+      // Ignore
+    }
+    return [];
+  }
+
+  // Debounced geocoding when user edits the manual address input directly
+  useEffect(() => {
+    if (!manualAddressDirty) return;
+    const q = formattedAddress.trim();
+    if (q.length < 4) return;
+    const timer = setTimeout(() => {
+      void geocodePlaces(q, 1).then((data) => {
+        if (data[0]) {
+          const lat = Number(data[0].lat);
+          const lng = Number(data[0].lon);
+          if (Number.isFinite(lat) && Number.isFinite(lng)) {
+            latestViewRef.current = { lat, lng, zoom: 16 };
+            setPinLat(Number(lat.toFixed(6)));
+            setPinLng(Number(lng.toFixed(6)));
+            pinRef.current?.setLatLng([lat, lng]);
+            mapRef.current?.invalidateSize();
+            mapRef.current?.setView([lat, lng], 16, { animate: false });
+          }
+        }
+      });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [formattedAddress, manualAddressDirty]);
 
   useEffect(() => {
     const q = placeQuery.trim();
@@ -147,31 +306,30 @@ export function AddressModal({
       return;
     }
     const timer = setTimeout(() => {
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`)
-        .then((r) => r.json())
-        .then((data: Array<{ display_name: string; lat: string; lon: string }>) => {
-          if (Array.isArray(data)) setSearchResults(data);
-        })
-        .catch(() => {});
-    }, 450);
+      void geocodePlaces(q, 5).then((data) => {
+        setSearchResults(data);
+      });
+    }, 350);
     return () => clearTimeout(timer);
   }, [placeQuery]);
 
   async function searchPlace(e: React.FormEvent) {
     e.preventDefault();
-    if (!placeQuery.trim()) return;
+    const q = placeQuery.trim();
+    if (!q) return;
+    setSearching(true);
+    setLocationNotice(null);
     try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(placeQuery)}&limit=4`
-      );
-      const data = (await res.json()) as Array<{ display_name: string; lat: string; lon: string }>;
+      const data = await geocodePlaces(q, 5);
       setSearchResults(data);
       if (data[0]) {
         const shortName = data[0].display_name.split(",").slice(0, 3).join(", ");
-        moveMapPin(Number(data[0].lat), Number(data[0].lon), shortName);
+        moveMapPin(Number(data[0].lat), Number(data[0].lon), shortName, 16);
+      } else {
+        setLocationNotice(`Could not find "${q}". Try adding the city name or drag the map pin manually.`);
       }
-    } catch {
-      setSearchResults([]);
+    } finally {
+      setSearching(false);
     }
   }
 
@@ -181,21 +339,11 @@ export function AddressModal({
     try {
       let saveLat = pinLat;
       let saveLng = pinLng;
-      const pinUnmoved =
-        Math.abs(pinLat - selectedAddress.lat) < 0.00001 &&
-        Math.abs(pinLng - selectedAddress.lng) < 0.00001;
-      if (pinUnmoved && formattedAddress.trim() && formattedAddress.trim() !== selectedAddress.formattedAddress) {
-        try {
-          const geoRes = await fetch(
-            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(formattedAddress.trim())}&limit=1`
-          );
-          const geoData = (await geoRes.json()) as Array<{ lat: string; lon: string }>;
-          if (geoData[0]) {
-            saveLat = Number(Number(geoData[0].lat).toFixed(5));
-            saveLng = Number(Number(geoData[0].lon).toFixed(5));
-          }
-        } catch {
-          // Keep existing pin coordinates if geocoding fails
+      if (manualAddressDirty && formattedAddress.trim()) {
+        const geoData = await geocodePlaces(formattedAddress.trim(), 1);
+        if (geoData[0]) {
+          saveLat = Number(Number(geoData[0].lat).toFixed(6));
+          saveLng = Number(Number(geoData[0].lon).toFixed(6));
         }
       }
       await onAddAddress({
@@ -259,6 +407,7 @@ export function AddressModal({
           >
             <Search size={14} color={dlsTheme.colors.textMed} />
             <input
+              ref={searchInputRef}
               value={placeQuery}
               onChange={(e) => setPlaceQuery(e.target.value)}
               placeholder="Search area, street, landmark (e.g. Indiranagar)"
@@ -267,6 +416,7 @@ export function AddressModal({
           </div>
           <button
             type="submit"
+            disabled={searching}
             style={{
               padding: "0 12px",
               borderRadius: 10,
@@ -274,34 +424,13 @@ export function AddressModal({
               background: dlsTheme.colors.primary,
               color: "#fff",
               fontWeight: 800,
-              fontSize: 12
+              fontSize: 12,
+              cursor: "pointer"
             }}
           >
-            Find
+            {searching ? "..." : "Find"}
           </button>
         </form>
-
-        {/* Quick Area Chips */}
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-          {QUICK_PLACES.map((p) => (
-            <button
-              type="button"
-              key={p.name}
-              onClick={() => moveMapPin(p.lat, p.lng, p.formatted)}
-              style={{
-                padding: "4px 10px",
-                borderRadius: 999,
-                border: `1px solid ${dlsTheme.colors.borderSecondary}`,
-                background: "#fff",
-                fontSize: 11,
-                fontWeight: 700,
-                color: dlsTheme.colors.textHigh
-              }}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
 
         {searchResults.length > 0 && (
           <div style={{ marginTop: 8, background: dlsTheme.colors.bgTertiary, borderRadius: 10, padding: 6 }}>
@@ -321,36 +450,51 @@ export function AddressModal({
         )}
 
         <div style={{ marginTop: 12 }}>
-          {addresses.map((addr) => {
-            const active = addr.id === selectedAddress.id;
-            const Icon = addr.label === "Home" ? Home : addr.label === "Work" ? Briefcase : MapPin;
-            return (
-              <div
-                key={addr.id}
-                onClick={() => {
-                  onSelect(addr);
-                  onClose();
-                }}
-                style={{
-                  padding: 10,
-                  borderRadius: 12,
-                  border: `1.5px solid ${active ? dlsTheme.colors.primary : dlsTheme.colors.borderTertiary}`,
-                  background: active ? dlsTheme.colors.primarySub : "#fff",
-                  marginBottom: 6,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 10
-                }}
-              >
-                <Icon size={16} color={active ? dlsTheme.colors.primary : dlsTheme.colors.textMed} />
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: 13 }}>{addr.label}</div>
-                  <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed }}>{addr.formattedAddress}</div>
+          {addresses.length === 0 ? (
+            <div
+              style={{
+                padding: "10px 12px",
+                borderRadius: 12,
+                background: dlsTheme.colors.bgSecondary,
+                color: dlsTheme.colors.textMed,
+                fontSize: 12,
+                fontWeight: 600
+              }}
+            >
+              No saved addresses yet. Use GPS, search, or type your address below to save your Home address.
+            </div>
+          ) : (
+            addresses.map((addr) => {
+              const active = addr.id === selectedAddress.id;
+              const Icon = addr.label === "Home" ? Home : addr.label === "Work" ? Briefcase : MapPin;
+              return (
+                <div
+                  key={addr.id}
+                  onClick={() => {
+                    onSelect(addr);
+                    onClose();
+                  }}
+                  style={{
+                    padding: 10,
+                    borderRadius: 12,
+                    border: `1.5px solid ${active ? dlsTheme.colors.primary : dlsTheme.colors.borderTertiary}`,
+                    background: active ? dlsTheme.colors.primarySub : "#fff",
+                    marginBottom: 6,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10
+                  }}
+                >
+                  <Icon size={16} color={active ? dlsTheme.colors.primary : dlsTheme.colors.textMed} />
+                  <div>
+                    <div style={{ fontWeight: 800, fontSize: 13 }}>{addr.label}</div>
+                    <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed }}>{addr.formattedAddress}</div>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         <form onSubmit={handleSave} style={{ marginTop: 12, borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`, paddingTop: 12 }}>
@@ -384,6 +528,21 @@ export function AddressModal({
           <div style={{ fontSize: 11, color: dlsTheme.colors.textMed, marginBottom: 8 }}>
             Tap anywhere on the map or drag the orange pin to pick your exact location.
           </div>
+          {locationNotice && (
+            <div
+              style={{
+                marginBottom: 8,
+                padding: "8px 10px",
+                borderRadius: 10,
+                background: dlsTheme.colors.highlightSub,
+                color: dlsTheme.colors.highlight,
+                fontSize: 11.5,
+                fontWeight: 700
+              }}
+            >
+              {locationNotice}
+            </div>
+          )}
           <div
             ref={mapElRef}
             style={{ width: "100%", height: 230, borderRadius: 12, overflow: "hidden", marginBottom: 10, border: `1px solid ${dlsTheme.colors.borderSecondary}`, cursor: "crosshair" }}
@@ -410,8 +569,11 @@ export function AddressModal({
           </div>
           <input
             value={formattedAddress}
-            onChange={(e) => setFormattedAddress(e.target.value)}
-            placeholder="House / Flat / Street / Area"
+            onChange={(e) => {
+              setFormattedAddress(e.target.value);
+              setManualAddressDirty(true);
+            }}
+            placeholder="House / Flat / Street / Area (auto-locates on map)"
             required
             style={{
               width: "100%",

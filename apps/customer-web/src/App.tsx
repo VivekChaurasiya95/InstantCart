@@ -99,7 +99,7 @@ type Screen = "HOME" | "MENU" | "CART" | "TRACK" | "ACCOUNT";
 const DEFAULT_ADDRESS: SavedAddress = {
   id: "default-krm",
   label: "Home",
-  formattedAddress: "4th Block, Koramangala, Bengaluru",
+  formattedAddress: "Set your Home address",
   lat: 12.933,
   lng: 77.625
 };
@@ -214,7 +214,7 @@ export function App() {
     extendedRange: RestaurantCard[];
   }>({ recommendedNearby: [], moderateDistance: [], extendedRange: [] });
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [addresses, setAddresses] = useState<SavedAddress[]>([DEFAULT_ADDRESS]);
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<SavedAddress>(DEFAULT_ADDRESS);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState<{
