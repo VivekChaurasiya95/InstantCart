@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import type { ConfirmationResult } from "firebase/auth";
+import { getApiBaseUrl } from "./main";
 import {
   Bike,
   CheckCircle2,
@@ -87,6 +89,9 @@ export function App() {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const firebaseEnabled = isFirebaseConfigured();
+  const isNative = Capacitor.isNativePlatform();
+  const [serverUrl, setServerUrl] = useState(() => getApiBaseUrl());
+  const [serverSaved, setServerSaved] = useState("");
 
   const [tab, setTab] = useState<Tab>("DISPATCH");
   const [rider, setRider] = useState<RiderProfile | null>(null);
@@ -375,13 +380,15 @@ export function App() {
     return (
       <div
         style={{
-          width: 412,
+          width: "100%",
+          maxWidth: 430,
           minHeight: "100vh",
           background: "#fff",
           padding: 24,
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center"
+          justifyContent: "center",
+          overflowX: "hidden"
         }}
       >
         <div
@@ -550,6 +557,98 @@ export function App() {
             </button>
           </div>
         </div>
+
+        {isNative && (
+          <div
+            style={{
+              marginTop: 20,
+              padding: 12,
+              borderRadius: 12,
+              background: dlsTheme.colors.bgSecondary,
+              border: `1px solid ${dlsTheme.colors.borderTertiary}`
+            }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 6 }}>
+              API SERVER URL (MOBILE)
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              <input
+                value={serverUrl}
+                onChange={(e) => setServerUrl(e.target.value)}
+                placeholder="http://192.168.1.x:3000"
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: 8,
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  fontSize: 12
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const clean = serverUrl.trim().replace(/\/+$/, "");
+                  localStorage.setItem("ic_api_base_url", clean);
+                  setServerUrl(clean);
+                  setServerSaved("Saved!");
+                  setTimeout(() => setServerSaved(""), 2000);
+                }}
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: dlsTheme.colors.primary,
+                  color: "#fff",
+                  fontSize: 12,
+                  fontWeight: 700
+                }}
+              >
+                Save
+              </button>
+            </div>
+            <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("ic_api_base_url", "http://10.0.2.2:3000");
+                  setServerUrl("http://10.0.2.2:3000");
+                  setServerSaved("Set for Emulator");
+                }}
+                style={{
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  background: "#fff",
+                  borderRadius: 6,
+                  padding: "4px 8px",
+                  fontSize: 11
+                }}
+              >
+                Emulator (10.0.2.2)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("ic_api_base_url", "http://127.0.0.1:3000");
+                  setServerUrl("http://127.0.0.1:3000");
+                  setServerSaved("Set for USB adb reverse");
+                }}
+                style={{
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  background: "#fff",
+                  borderRadius: 6,
+                  padding: "4px 8px",
+                  fontSize: 11
+                }}
+              >
+                USB adb (127.0.0.1)
+              </button>
+              {serverSaved && (
+                <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.positive, alignSelf: "center" }}>
+                  {serverSaved}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -567,12 +666,14 @@ export function App() {
   return (
     <div
       style={{
-        width: 412,
+        width: "100%",
+        maxWidth: 430,
         minHeight: "100vh",
         background: dlsTheme.colors.bgSecondary,
         display: "flex",
         flexDirection: "column",
-        position: "relative"
+        position: "relative",
+        overflowX: "hidden"
       }}
     >
       {/* Top Rider Header */}
@@ -969,22 +1070,28 @@ export function App() {
                               </button>
                             )}
 
-                            {stop.stopType === "PICKUP" && stop.merchantOrderId && (
-                              <button
-                                onClick={() => confirmPickup(active.assignment.id, stop.merchantOrderId!)}
-                                style={{
-                                  border: "none",
-                                  background: dlsTheme.colors.primary,
-                                  color: "#fff",
-                                  padding: "7px 12px",
-                                  borderRadius: 8,
-                                  fontSize: 12,
-                                  fontWeight: 800
-                                }}
-                              >
-                                Confirm Pickup
-                              </button>
-                            )}
+                            {stop.stopType === "PICKUP" && stop.merchantOrderId && (() => {
+                              const readyForPickup = kitchenStatus === "READY_FOR_PICKUP";
+                              return (
+                                <button
+                                  disabled={!readyForPickup}
+                                  onClick={() => confirmPickup(active.assignment.id, stop.merchantOrderId!)}
+                                  style={{
+                                    border: "none",
+                                    background: readyForPickup ? dlsTheme.colors.primary : dlsTheme.colors.bgSecondary,
+                                    color: readyForPickup ? "#fff" : dlsTheme.colors.textMed,
+                                    padding: "7px 12px",
+                                    borderRadius: 8,
+                                    fontSize: 12,
+                                    fontWeight: 800,
+                                    opacity: readyForPickup ? 1 : 0.75,
+                                    cursor: readyForPickup ? "pointer" : "not-allowed"
+                                  }}
+                                >
+                                  {readyForPickup ? "Confirm Pickup" : "Waiting for kitchen…"}
+                                </button>
+                              );
+                            })()}
 
                             {canDeliver && (
                               <button
