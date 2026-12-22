@@ -845,7 +845,7 @@ export function App() {
         className="anim-screen"
         style={{
           flex: 1,
-          paddingBottom: 115,
+          paddingBottom: "calc(132px + env(safe-area-inset-bottom, 0px))",
           background:
             screen === "CART" || screen === "TRACK" || screen === "ACCOUNT"
               ? dlsTheme.colors.bgSecondary
@@ -2170,17 +2170,23 @@ export function App() {
         </div>
       )}
 
-      {/* Structured Bottom Navigation Bar with Proper Vector Icons */}
+      {/* Structured Bottom Navigation Bar fixed at bottom on screen */}
       <nav
         style={{
-          position: "sticky",
+          position: "fixed",
           bottom: 0,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "100%",
+          maxWidth: 430,
           background: "#fff",
           borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
           display: "flex",
           justifyContent: "space-around",
-          padding: "8px 0 10px",
-          zIndex: 20
+          padding: "8px 0",
+          paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+          zIndex: 30,
+          boxShadow: "0 -4px 16px rgba(2,6,12,0.06)"
         }}
       >
         {(

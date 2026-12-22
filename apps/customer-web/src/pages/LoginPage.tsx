@@ -1,17 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { ArrowRight, ChevronLeft, RefreshCw, ShieldCheck, Smartphone, User as UserIcon } from "lucide-react";
-import type { ConfirmationResult } from "firebase/auth";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import { getApiBaseUrl } from "../main";
-import {
-  completeGoogleRedirectFirebase,
-  isFirebaseConfigured,
-  isFirebasePhoneBillingError,
-  sendPhoneOtpFirebase,
-  signInWithGoogleFirebase,
-  verifyPhoneOtpFirebase
-} from "../lib/firebaseAuth";
 
 export interface AuthUser {
   id: string;
@@ -32,11 +23,8 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
   const [isNewUser, setIsNewUser] = useState(true);
   const [resendSeconds, setResendSeconds] = useState(0);
   const [devHint, setDevHint] = useState("");
-  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const firebaseEnabled = isFirebaseConfigured();
 
   const boxRefs = useRef<Array<HTMLInputElement | null>>([]);
   const isNative = Capacitor.isNativePlatform();
@@ -49,40 +37,11 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     return () => clearTimeout(t);
   }, [resendSeconds]);
 
-  useEffect(() => {
-    void completeGoogleRedirectFirebase("CUSTOMER")
-      .then((session) => {
-        if (session) onAuthenticated(session.token, session.user);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "Google sign-in failed");
-      });
-  }, []);
-
   async function requestOtp(e?: React.FormEvent) {
     e?.preventDefault();
     setError("");
     setLoading(true);
     try {
-      if (firebaseEnabled) {
-        try {
-          const confirmation = await sendPhoneOtpFirebase(phone, "customer-recaptcha-container");
-          setFirebaseConfirmation(confirmation);
-          setIsNewUser(false);
-          setResendSeconds(30);
-          setDevHint("");
-          setOtpDigits(["", "", "", "", "", ""]);
-          setStep("OTP");
-          setTimeout(() => boxRefs.current[0]?.focus(), 80);
-          return;
-        } catch (fbErr) {
-          if (!isFirebasePhoneBillingError(fbErr)) {
-            throw fbErr;
-          }
-          // Firebase Phone SMS requires Blaze plan — fall back seamlessly to local backend OTP
-        }
-      }
-
       const res = await fetch("/v1/auth/otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -91,7 +50,6 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message ?? "Failed to send OTP");
 
-      setFirebaseConfirmation(null);
       setIsNewUser(Boolean(data.isNewUser));
       setResendSeconds(Number(data.resendInSeconds ?? 30));
       setDevHint(data.devOtpHint ?? "");
@@ -143,43 +101,20 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     setError("");
     setLoading(true);
     try {
-      if (firebaseConfirmation) {
-        const session = await verifyPhoneOtpFirebase(
-          firebaseConfirmation,
+      const res = await fetch("/v1/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone,
           otp,
-          "CUSTOMER",
-          fullName || undefined
-        );
-        onAuthenticated(session.token, session.user);
-      } else {
-        const res = await fetch("/v1/auth/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            phone,
-            otp,
-            fullName: isNewUser ? fullName : undefined
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error?.message ?? "Invalid OTP");
-        onAuthenticated(data.token, data.user);
-      }
+          fullName: isNewUser ? fullName : undefined
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? "Invalid OTP");
+      onAuthenticated(data.token, data.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Verification failed");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleGoogleSignIn() {
-    setError("");
-    setLoading(true);
-    try {
-      const session = await signInWithGoogleFirebase("CUSTOMER");
-      onAuthenticated(session.token, session.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed");
     } finally {
       setLoading(false);
     }
@@ -325,42 +260,6 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
               <span>{loading ? "Sending OTP..." : "Continue"}</span>
               <ArrowRight size={17} />
             </button>
-
-            <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0 14px" }}>
-              <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
-              <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.textLow }}>OR</span>
-              <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
-            </div>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void handleGoogleSignIn()}
-              style={{
-                width: "100%",
-                height: 46,
-                borderRadius: 12,
-                border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
-                background: "#FFFFFF",
-                color: dlsTheme.colors.textHighest,
-                fontWeight: 700,
-                fontSize: 14,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 10,
-                cursor: "pointer"
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-              </svg>
-              <span>Continue with Google</span>
-            </button>
-            <div id="customer-recaptcha-container" />
           </form>
         ) : (
           <form onSubmit={verifyOtp} style={{ marginTop: 20 }}>

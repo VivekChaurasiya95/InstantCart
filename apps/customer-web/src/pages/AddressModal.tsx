@@ -133,7 +133,7 @@ export function AddressModal({
         clearTimeout(stopLoadingTimer);
         setLocatingGps(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setLocationNotice("Location permission was denied. Allow location in browser settings or search your address above.");
+          setLocationNotice("Location permission was denied. Allow location in app/browser settings or search your address above.");
         } else {
           setLocationNotice("Waiting for GPS signal... Turn on device location or search your area above.");
         }

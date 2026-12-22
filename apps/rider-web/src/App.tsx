@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import type { ConfirmationResult } from "firebase/auth";
 import { getApiBaseUrl } from "./main";
 import {
   Bike,
@@ -17,14 +16,6 @@ import {
   Wallet
 } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
-import {
-  completeGoogleRedirectFirebase,
-  isFirebaseConfigured,
-  isFirebasePhoneBillingError,
-  sendPhoneOtpFirebase,
-  signInWithGoogleFirebase,
-  verifyPhoneOtpFirebase
-} from "./lib/firebaseAuth";
 import { RiderRouteMap, RiderStopPoint } from "./components/RiderRouteMap";
 
 interface RiderProfile {
@@ -85,10 +76,8 @@ export function App() {
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [devOtpHint, setDevOtpHint] = useState("");
-  const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const firebaseEnabled = isFirebaseConfigured();
   const isNative = Capacitor.isNativePlatform();
   const [serverUrl, setServerUrl] = useState(() => getApiBaseUrl());
   const [serverSaved, setServerSaved] = useState("");
@@ -105,21 +94,6 @@ export function App() {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
   }
-
-  useEffect(() => {
-    if (token) return;
-    void completeGoogleRedirectFirebase("RIDER")
-      .then((data) => {
-        if (!data) return;
-        localStorage.setItem("ic_rider_token", data.token);
-        localStorage.setItem("ic_rider_name", data.user.fullName);
-        setToken(data.token);
-        setUserName(data.user.fullName);
-      })
-      .catch((err) => {
-        setAuthError(err instanceof Error ? err.message : "Google sign-in failed");
-      });
-  }, [token]);
 
   async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
     const res = await fetch(path, {
@@ -171,21 +145,6 @@ export function App() {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      if (firebaseEnabled) {
-        try {
-          const confirmation = await sendPhoneOtpFirebase(phone, "rider-recaptcha-container");
-          setFirebaseConfirmation(confirmation);
-          setOtp("");
-          setOtpSent(true);
-          return;
-        } catch (fbErr) {
-          if (!isFirebasePhoneBillingError(fbErr)) {
-            throw fbErr;
-          }
-          // Firebase Phone SMS requires Blaze plan — fall back seamlessly to local backend OTP
-        }
-      }
-
       const res = await fetch("/v1/auth/otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -193,7 +152,6 @@ export function App() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message ?? data.message ?? "Failed to request OTP");
-      setFirebaseConfirmation(null);
       setDevOtpHint(data.devOtpHint ?? "");
       setOtp("");
       setOtpSent(true);
@@ -209,40 +167,19 @@ export function App() {
     setAuthError(null);
     setAuthLoading(true);
     try {
-      const data = firebaseConfirmation
-        ? await verifyPhoneOtpFirebase(firebaseConfirmation, otp, "RIDER")
-        : await (async () => {
-            const res = await fetch("/v1/auth/verify", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ phone, otp, appRole: "RIDER" })
-            });
-            const json = await res.json();
-            if (!res.ok) throw new Error(json?.error?.message ?? json.message ?? "Invalid OTP");
-            return json;
-          })();
+      const res = await fetch("/v1/auth/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, otp, appRole: "RIDER" })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message ?? data.message ?? "Invalid OTP");
       localStorage.setItem("ic_rider_token", data.token);
       localStorage.setItem("ic_rider_name", data.user.fullName);
       setToken(data.token);
       setUserName(data.user.fullName);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Verification failed");
-    } finally {
-      setAuthLoading(false);
-    }
-  }
-
-  async function handleGoogleSignIn() {
-    setAuthError(null);
-    setAuthLoading(true);
-    try {
-      const data = await signInWithGoogleFirebase("RIDER");
-      localStorage.setItem("ic_rider_token", data.token);
-      localStorage.setItem("ic_rider_name", data.user.fullName);
-      setToken(data.token);
-      setUserName(data.user.fullName);
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : "Google sign-in failed");
     } finally {
       setAuthLoading(false);
     }
@@ -287,6 +224,30 @@ export function App() {
       clearInterval(tick);
     };
   }, [token]);
+
+  useEffect(() => {
+    if (!token || !rider?.isOnline) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    let lastSentAt = 0;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const now = Date.now();
+        if (now - lastSentAt < 10_000) return;
+        lastSentAt = now;
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        void api<{ rider: RiderProfile }>("/v1/rider/status", {
+          method: "PATCH",
+          body: JSON.stringify({ isOnline: true, lat, lng })
+        })
+          .then((res) => setRider(res.rider))
+          .catch(() => {});
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [token, rider?.isOnline]);
 
   async function toggleOnline() {
     if (!rider) return;
@@ -485,42 +446,6 @@ export function App() {
             {authLoading ? "Please wait…" : otpSent ? "Verify & Sign In" : "Send OTP"}
           </button>
         </form>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "18px 0 14px" }}>
-          <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.textLow }}>OR</span>
-          <div style={{ flex: 1, height: 1, background: dlsTheme.colors.borderTertiary }} />
-        </div>
-
-        <button
-          type="button"
-          disabled={authLoading}
-          onClick={() => void handleGoogleSignIn()}
-          style={{
-            width: "100%",
-            padding: "12px 14px",
-            borderRadius: 12,
-            border: `1.5px solid ${dlsTheme.colors.borderSecondary}`,
-            background: "#fff",
-            color: dlsTheme.colors.textHighest,
-            fontWeight: 700,
-            fontSize: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 10,
-            cursor: "pointer"
-          }}
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-          </svg>
-          <span>Continue with Google</span>
-        </button>
-        <div id="rider-recaptcha-container" />
 
         <div style={{ marginTop: 22, paddingTop: 18, borderTop: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
           <div style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 10 }}>
@@ -759,7 +684,7 @@ export function App() {
         </div>
       )}
 
-      <main style={{ flex: 1, padding: 16, paddingBottom: 78 }}>
+      <main style={{ flex: 1, padding: 16, paddingBottom: "calc(88px + env(safe-area-inset-bottom, 0px))" }}>
         {tab === "DISPATCH" && (
           <>
             {rider && (
@@ -1192,13 +1117,20 @@ export function App() {
 
       <nav
         style={{
-          position: "sticky",
+          position: "fixed",
           bottom: 0,
+          left: "50%",
+          transform: "translateX(-50%)",
+          width: "100%",
+          maxWidth: 430,
           background: "#fff",
           borderTop: `1px solid ${dlsTheme.colors.borderTertiary}`,
           display: "flex",
           justifyContent: "space-around",
-          padding: "10px 0"
+          padding: "10px 0",
+          paddingBottom: "calc(10px + env(safe-area-inset-bottom, 0px))",
+          zIndex: 30,
+          boxShadow: "0 -4px 16px rgba(2,6,12,0.06)"
         }}
       >
         <button
