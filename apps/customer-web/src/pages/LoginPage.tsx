@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, RefreshCw, ShieldCheck, Smartphone, User as Us
 import type { ConfirmationResult } from "firebase/auth";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import {
+  completeGoogleRedirectFirebase,
   isFirebaseConfigured,
   isFirebasePhoneBillingError,
   sendPhoneOtpFirebase,
@@ -42,6 +43,16 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
     const t = setTimeout(() => setResendSeconds((s) => Math.max(0, s - 1)), 1000);
     return () => clearTimeout(t);
   }, [resendSeconds]);
+
+  useEffect(() => {
+    void completeGoogleRedirectFirebase("CUSTOMER")
+      .then((session) => {
+        if (session) onAuthenticated(session.token, session.user);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Google sign-in failed");
+      });
+  }, []);
 
   async function requestOtp(e?: React.FormEvent) {
     e?.preventDefault();

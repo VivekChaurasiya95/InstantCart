@@ -5,8 +5,10 @@ import {
   GoogleAuthProvider,
   RecaptchaVerifier,
   getAuth,
+  getRedirectResult,
   signInWithPhoneNumber,
-  signInWithPopup
+  signInWithPopup,
+  signInWithRedirect
 } from "firebase/auth";
 
 export type AppRole = "CUSTOMER" | "MERCHANT" | "RIDER";
@@ -67,7 +69,13 @@ function getFirebaseAuth(): Auth {
 export function isFirebasePhoneBillingError(err: unknown): boolean {
   const code = (err as { code?: string })?.code ?? "";
   const msg = err instanceof Error ? err.message : "";
-  return code === "auth/billing-not-enabled" || msg.includes("auth/billing-not-enabled");
+  return (
+    code === "auth/billing-not-enabled" ||
+    code === "auth/captcha-check-failed" ||
+    code === "auth/invalid-app-credential" ||
+    code === "auth/unauthorized-domain" ||
+    msg.includes("auth/billing-not-enabled")
+  );
 }
 
 function formatFirebaseError(err: unknown): Error {
@@ -131,11 +139,41 @@ export async function signInWithGoogleFirebase(appRole: AppRole): Promise<AuthSe
     const auth = getFirebaseAuth();
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    const credential = await signInWithPopup(auth, provider);
-    const idToken = await credential.user.getIdToken();
+    try {
+      const credential = await signInWithPopup(auth, provider);
+      const idToken = await credential.user.getIdToken();
+      return await exchangeFirebaseToken(idToken, appRole, {
+        fullName: credential.user.displayName ?? undefined,
+        phone: credential.user.phoneNumber ?? undefined
+      });
+    } catch (popupErr) {
+      const code = (popupErr as { code?: string })?.code ?? "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        await signInWithRedirect(auth, provider);
+        throw new Error("Redirecting to Google Sign-In...");
+      }
+      throw popupErr;
+    }
+  } catch (err) {
+    throw formatFirebaseError(err);
+  }
+}
+
+export async function completeGoogleRedirectFirebase(
+  appRole: AppRole
+): Promise<AuthSessionResponse | null> {
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const auth = getFirebaseAuth();
+    const result = await getRedirectResult(auth);
+    if (!result?.user) return null;
+    const idToken = await result.user.getIdToken();
     return await exchangeFirebaseToken(idToken, appRole, {
-      fullName: credential.user.displayName ?? undefined,
-      phone: credential.user.phoneNumber ?? undefined
+      fullName: result.user.displayName ?? undefined,
+      phone: result.user.phoneNumber ?? undefined
     });
   } catch (err) {
     throw formatFirebaseError(err);
@@ -162,6 +200,11 @@ export async function sendPhoneOtpFirebase(
         // Ignore cleanup errors
       }
       activeRecaptcha = null;
+    }
+
+    const containerEl = typeof document !== "undefined" ? document.getElementById(recaptchaContainerId) : null;
+    if (containerEl) {
+      containerEl.innerHTML = "";
     }
 
     activeRecaptcha = new RecaptchaVerifier(auth, recaptchaContainerId, {

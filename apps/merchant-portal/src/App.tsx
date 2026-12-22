@@ -13,6 +13,7 @@ import {
 } from "./api";
 import { AdminPanelModal } from "./AdminPanelModal";
 import {
+  completeGoogleRedirectFirebase,
   isFirebaseConfigured,
   isFirebasePhoneBillingError,
   sendPhoneOtpFirebase,
@@ -29,6 +30,7 @@ export function App() {
   const [phone, setPhone] = useState("9000000001");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [devOtpHint, setDevOtpHint] = useState("");
   const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
@@ -143,6 +145,21 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (token) return;
+    void completeGoogleRedirectFirebase("MERCHANT")
+      .then((data) => {
+        if (!data) return;
+        localStorage.setItem("ic_merchant_token", data.token);
+        localStorage.setItem("ic_merchant_name", data.user.fullName);
+        setPartnerName(data.user.fullName);
+        setToken(data.token);
+      })
+      .catch((err) => {
+        setAuthError(err instanceof Error ? err.message : "Google sign-in failed");
+      });
+  }, [token]);
+
+  useEffect(() => {
     if (!token) return;
     setLoadingInitial(true);
     void refreshAll(token);
@@ -175,7 +192,8 @@ export function App() {
 
       const data = await merchantApi.requestOtp(phone);
       setFirebaseConfirmation(null);
-      setOtp(data.devOtpHint ?? "123456");
+      setDevOtpHint(data.devOtpHint ?? "");
+      setOtp("");
       setOtpSent(true);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Failed to send OTP");
@@ -329,17 +347,33 @@ export function App() {
               }}
             />
             {otpSent && (
-              <input
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder="Enter 6-digit OTP"
-                style={{
-                  padding: "11px 13px",
-                  borderRadius: 10,
-                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
-                  fontSize: 14
-                }}
-              />
+              <>
+                {devOtpHint && (
+                  <div
+                    style={{
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      background: dlsTheme.colors.primarySub,
+                      color: dlsTheme.colors.primary,
+                      fontSize: 12,
+                      fontWeight: 700
+                    }}
+                  >
+                    Dev SMS OTP: <strong>{devOtpHint}</strong>
+                  </div>
+                )}
+                <input
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="Enter 6-digit OTP"
+                  style={{
+                    padding: "11px 13px",
+                    borderRadius: 10,
+                    border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                    fontSize: 14
+                  }}
+                />
+              </>
             )}
             <button
               type="submit"

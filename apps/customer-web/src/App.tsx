@@ -162,6 +162,69 @@ const DISH_PHOTOS: Record<string, string> = {
   "item-leons-1": "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=320&q=80"
 };
 
+const FOOD_IMAGE_BUFFER: ReadonlyArray<{ keywords: RegExp; url: string }> = [
+  {
+    keywords: /biryani|pulao|dum/i,
+    url: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /paneer|tikka|makhani|kadai|masala|curry|dal|thali|gravy|roti|naan/i,
+    url: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /burger|patty|whopper/i,
+    url: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /pizza|margherita|pepperoni|farmhouse/i,
+    url: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /fries|peri|nugget|wings|chicken|crispy|tandoori|kebab/i,
+    url: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /coffee|cappuccino|latte|espresso|mocha|americano|chai|tea/i,
+    url: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /shake|milkshake|smoothie|cold|mojito|juice|lassi|beverage/i,
+    url: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /croissant|bakery|bread|bun|puff|muffin|donut/i,
+    url: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /ice cream|gelato|fudge|sundae|brownie|cake|chocolate|dessert|sweet|gulab|jamun/i,
+    url: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /dosa|idli|vada|uttapam|sambar/i,
+    url: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /noodle|hakka|chowmein|manchurian|momos|fried rice|pasta/i,
+    url: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=320&q=80"
+  },
+  {
+    keywords: /sandwich|wrap|roll|shawarma|frankie|sub/i,
+    url: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=320&q=80"
+  }
+];
+
+function getFoodImageForDish(item: { id: string; name: string; imageUrl?: string }): string {
+  if (item.imageUrl?.trim()) return item.imageUrl;
+  if (DISH_PHOTOS[item.id]) return DISH_PHOTOS[item.id]!;
+  const matched = FOOD_IMAGE_BUFFER.find((entry) => entry.keywords.test(item.name));
+  if (matched) return matched.url;
+  let hash = 0;
+  for (let i = 0; i < item.name.length; i++) {
+    hash = (hash * 31 + item.name.charCodeAt(i)) >>> 0;
+  }
+  return FOOD_IMAGE_BUFFER[hash % FOOD_IMAGE_BUFFER.length]!.url;
+}
+
 const CATEGORIES = [
   { label: "Biryani", Icon: Flame, query: "biryani" },
   { label: "Desserts", Icon: IceCreamBowl, query: "ice cream" },
@@ -315,29 +378,57 @@ export function App() {
 
   useEffect(() => {
     if (!token) return;
+    let watchId: number | null = null;
+    let bestAcc = Infinity;
+    let cancelled = false;
+
+    const startLiveGpsWatch = () => {
+      if (typeof navigator === "undefined" || !navigator.geolocation || watchId !== null) return;
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (cancelled) return;
+          const acc = pos.coords.accuracy ?? Infinity;
+          if (acc > bestAcc && bestAcc <= 500) return;
+          bestAcc = acc;
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          setSelectedAddress((prev) =>
+            prev.id !== "default-krm" && prev.id !== "live-gps"
+              ? prev
+              : {
+                  id: "live-gps",
+                  label: "Home",
+                  formattedAddress: `Current Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
+                  lat,
+                  lng
+                }
+          );
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+            .then((r) => r.json())
+            .then((geo) => {
+              if (cancelled || !geo?.display_name) return;
+              const shortAddr = String(geo.display_name).split(",").slice(0, 3).join(", ");
+              setSelectedAddress((prev) =>
+                prev.id === "live-gps" ? { ...prev, formattedAddress: shortAddr } : prev
+              );
+            })
+            .catch(() => {});
+        },
+        () => {
+          // Wait silently if GPS is currently off; watchPosition / permissions listener will pick it up when turned on
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      );
+    };
+
     api<{ addresses: SavedAddress[] }>("/v1/addresses")
       .then((d) => {
+        if (cancelled) return;
         if (d.addresses.length > 0) {
           setAddresses(d.addresses);
           setSelectedAddress(d.addresses[0]!);
-        } else if (typeof navigator !== "undefined" && navigator.geolocation) {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              const lat = Number(pos.coords.latitude.toFixed(6));
-              const lng = Number(pos.coords.longitude.toFixed(6));
-              setSelectedAddress({
-                id: "live-gps",
-                label: "Other",
-                formattedAddress: `Current Location (${lat.toFixed(4)}, ${lng.toFixed(4)})`,
-                lat,
-                lng
-              });
-            },
-            () => {
-              // Keep default location if user denies geolocation permission
-            },
-            { enableHighAccuracy: true, timeout: 6000 }
-          );
+        } else {
+          startLiveGpsWatch();
         }
       })
       .catch(() => {});
@@ -349,6 +440,13 @@ export function App() {
     api<{ orders: OrderHistoryItem[] }>("/v1/orders")
       .then((d) => setOrderHistory(d.orders))
       .catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (watchId !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+    };
   }, [token]);
 
   useEffect(() => {
@@ -991,7 +1089,7 @@ export function App() {
                   </div>
                   {cat.items.map((item) => {
                     const qty = getItemQty(item.id);
-                    const dishPhoto = item.imageUrl || DISH_PHOTOS[item.id];
+                    const dishPhoto = getFoodImageForDish(item);
                     return (
                       <div
                         key={item.id}

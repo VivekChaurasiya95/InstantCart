@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
 import {
+  completeGoogleRedirectFirebase,
   isFirebaseConfigured,
   isFirebasePhoneBillingError,
   sendPhoneOtpFirebase,
@@ -81,6 +82,7 @@ export function App() {
   const [phone, setPhone] = useState("9000000002");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [devOtpHint, setDevOtpHint] = useState("");
   const [firebaseConfirmation, setFirebaseConfirmation] = useState<ConfirmationResult | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -98,6 +100,21 @@ export function App() {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
   }
+
+  useEffect(() => {
+    if (token) return;
+    void completeGoogleRedirectFirebase("RIDER")
+      .then((data) => {
+        if (!data) return;
+        localStorage.setItem("ic_rider_token", data.token);
+        localStorage.setItem("ic_rider_name", data.user.fullName);
+        setToken(data.token);
+        setUserName(data.user.fullName);
+      })
+      .catch((err) => {
+        setAuthError(err instanceof Error ? err.message : "Google sign-in failed");
+      });
+  }, [token]);
 
   async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
     const res = await fetch(path, {
@@ -172,7 +189,8 @@ export function App() {
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error?.message ?? data.message ?? "Failed to request OTP");
       setFirebaseConfirmation(null);
-      setOtp(data.devOtpHint ?? "123456");
+      setDevOtpHint(data.devOtpHint ?? "");
+      setOtp("");
       setOtpSent(true);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : "Failed to request OTP");
@@ -415,17 +433,33 @@ export function App() {
             }}
           />
           {otpSent && (
-            <input
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              placeholder="Enter OTP"
-              style={{
-                padding: "12px 14px",
-                borderRadius: 12,
-                border: `1px solid ${dlsTheme.colors.borderSecondary}`,
-                fontSize: 14
-              }}
-            />
+            <>
+              {devOtpHint && (
+                <div
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: 10,
+                    background: dlsTheme.colors.primarySub,
+                    color: dlsTheme.colors.primary,
+                    fontSize: 12,
+                    fontWeight: 700
+                  }}
+                >
+                  Dev SMS OTP: <strong>{devOtpHint}</strong>
+                </div>
+              )}
+              <input
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="Enter 6-digit OTP"
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  fontSize: 14
+                }}
+              />
+            </>
           )}
           <button
             type="submit"

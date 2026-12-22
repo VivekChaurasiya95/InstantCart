@@ -88,6 +88,8 @@ export function AddressModal({
     }
   }
 
+  const gpsWatchRef = useRef<number | null>(null);
+
   function useCurrentGps() {
     if (!navigator.geolocation) {
       setLocationNotice("Geolocation is not supported by your browser. Please search or enter your address.");
@@ -96,64 +98,48 @@ export function AddressModal({
     setLocationNotice(null);
     setLocatingGps(true);
 
-    let bestPos: GeolocationPosition | null = null;
-    let settled = false;
+    if (gpsWatchRef.current !== null) {
+      navigator.geolocation.clearWatch(gpsWatchRef.current);
+      gpsWatchRef.current = null;
+    }
 
-    const finish = (pos: GeolocationPosition | null, err?: GeolocationPositionError) => {
-      if (settled) return;
-      settled = true;
-      navigator.geolocation.clearWatch(watchId);
-      clearTimeout(timeoutId);
-      setLocatingGps(false);
+    let bestAcc = Infinity;
+    const stopLoadingTimer = setTimeout(() => setLocatingGps(false), 6000);
 
-      if (!pos) {
-        if (err?.code === err?.PERMISSION_DENIED) {
-          setLocationNotice("Location permission was denied. Allow location in browser settings or search your address above.");
-        } else {
-          setLocationNotice("Could not detect precise GPS location. Please search your area above.");
-        }
-        return;
-      }
-
-      const acc = pos.coords.accuracy ?? 0;
-      if (acc > 2000) {
-        const approxKm = Math.max(1, Math.round(acc / 1000));
-        setLocationNotice(
-          `Your Windows PC/Chrome only returned a ±${approxKm} km IP-based location (no hardware GPS / unindexed Wi-Fi). Type your exact area or street in the search box above.`
-        );
-        setTimeout(() => searchInputRef.current?.focus(), 100);
-        return;
-      }
-
-      if (acc > 500) {
-        setLocationNotice(`Approximate location (±${Math.round(acc)} m). Drag the pin if needed.`);
-      } else {
-        setLocationNotice(null);
-      }
-      moveMapPin(pos.coords.latitude, pos.coords.longitude, undefined, 16);
-    };
-
-    const watchId = navigator.geolocation.watchPosition(
+    gpsWatchRef.current = navigator.geolocation.watchPosition(
       (pos) => {
-        if (!bestPos || (pos.coords.accuracy ?? Infinity) < (bestPos.coords.accuracy ?? Infinity)) {
-          bestPos = pos;
-        }
-        // Accept immediately once we get a precise fix (<= 500m)
-        if ((pos.coords.accuracy ?? Infinity) <= 500) {
-          finish(pos);
+        const acc = pos.coords.accuracy ?? Infinity;
+        // Always accept the first fix or any strictly more accurate fix
+        if (acc <= bestAcc || bestAcc === Infinity) {
+          bestAcc = acc;
+          setLocatingGps(false);
+          clearTimeout(stopLoadingTimer);
+
+          const zoom = acc <= 500 ? 16 : acc <= 2000 ? 14 : 12;
+          if (acc > 2000) {
+            const approxKm = Math.max(1, Math.round(acc / 1000));
+            setLocationNotice(
+              `Approximate network location (±${approxKm} km). Still watching for GPS, or search your exact area above.`
+            );
+          } else if (acc > 500) {
+            setLocationNotice(`Approximate location (±${Math.round(acc)} m). Drag the pin if needed.`);
+          } else {
+            setLocationNotice(null);
+          }
+          moveMapPin(pos.coords.latitude, pos.coords.longitude, undefined, zoom);
         }
       },
       (err) => {
-        if (!bestPos) {
-          finish(null, err);
+        clearTimeout(stopLoadingTimer);
+        setLocatingGps(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setLocationNotice("Location permission was denied. Allow location in browser settings or search your address above.");
+        } else {
+          setLocationNotice("Waiting for GPS signal... Turn on device location or search your area above.");
         }
       },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
-
-    const timeoutId = setTimeout(() => {
-      finish(bestPos);
-    }, 5000);
   }
 
   useEffect(() => {
@@ -210,14 +196,18 @@ export function AddressModal({
       });
     }, 350);
 
-    // Prompt for live GPS automatically if user is still on default Bengaluru fallback
-    if (selectedAddress.id === "default-krm") {
+    // Prompt for live GPS automatically when user has no saved address yet
+    if (selectedAddress.id === "default-krm" || selectedAddress.id === "live-gps") {
       useCurrentGps();
     }
 
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
+      if (gpsWatchRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchRef.current);
+        gpsWatchRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
       pinRef.current = null;

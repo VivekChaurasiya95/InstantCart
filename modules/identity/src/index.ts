@@ -147,7 +147,7 @@ export class IdentityService {
     // Use deterministic OTP in Vitest runs so automated suites remain reproducible;
     // generate cryptographic random 6-digit OTP in live dev/prod environments.
     const isTestEnv = process.env.VITEST === "true" || process.env.NODE_ENV === "test";
-    const otp = isTestEnv ? "123456" : String(randomInt(100000, 999999));
+    const otp = isTestEnv ? "123456" : String(randomInt(100000, 1000000));
 
     this.otpChallenges.set(normalized, {
       otpHash: this.hashOtp(normalized, otp),
