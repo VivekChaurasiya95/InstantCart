@@ -66,11 +66,13 @@ export function PaymentModal({
         className="anim-sheet"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 412,
+          width: "100%",
+          maxWidth: 430,
           background: "#fff",
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
-          padding: 22
+          padding: 22,
+          paddingBottom: "calc(22px + env(safe-area-inset-bottom, 0px))"
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

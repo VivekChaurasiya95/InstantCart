@@ -12,6 +12,7 @@ import {
   Plus,
   Power,
   RefreshCw,
+  Star,
   Store,
   Timer,
   Trash2,
@@ -20,6 +21,7 @@ import {
   XCircle
 } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
+import { getDishPhoto, getStoreVisual } from "./foodVisuals";
 import {
   AddDishInput,
   MerchantPayoutRow,
@@ -174,6 +176,7 @@ export function MerchantDashboard({
   onDeleteDish
 }: MerchantDashboardProps) {
   const [tab, setTab] = useState<PortalTab>("INBOX");
+  const [expandedStoreId, setExpandedStoreId] = useState<string | null>(null);
   const [orderFilter, setOrderFilter] = useState<OrderFilter>("ALL_ACTIVE");
   const [storeFilter, setStoreFilter] = useState<string>("ALL");
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("ALL");
@@ -253,8 +256,47 @@ export function MerchantDashboard({
   const uniqueStoreNames = Array.from(new Set(orders.map((o) => o.merchantName)));
   const totalNetPayoutMinor = payouts.reduce((s, p) => s + p.netPayoutMinor, 0);
 
+  const getStoreKitchenStage = (store: MerchantStoreCatalog) => {
+    const storeOrders = activeOrders.filter((o) => o.merchantId === store.id || o.merchantName === store.name);
+    if (storeOrders.length === 0) return null;
+    if (storeOrders.some((o) => o.status === "READY_FOR_PICKUP")) {
+      return {
+        color: "#16a34a",
+        bg: "#dcfce7",
+        barBg: "linear-gradient(90deg, #16a34a 0%, #22c55e 100%)",
+        label: "Ready for Dispatch / Handover",
+        shortLabel: "Ready for Dispatch",
+        count: storeOrders.length
+      };
+    }
+    if (storeOrders.some((o) => o.status === "PREPARING" || o.status === "PACKING")) {
+      return {
+        color: "#a16207",
+        bg: "#fef9c3",
+        barBg: "linear-gradient(90deg, #eab308 0%, #facc15 100%)",
+        label: "Preparing Food",
+        shortLabel: "Preparing",
+        count: storeOrders.length
+      };
+    }
+    return {
+      color: "#dc2626",
+      bg: "#fee2e2",
+      barBg: "linear-gradient(90deg, #dc2626 0%, #ef4444 100%)",
+      label: "About to Start Prep",
+      shortLabel: "About to Prep",
+      count: storeOrders.length
+    };
+  };
+
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", background: dlsTheme.colors.bgSecondary, minHeight: "100vh" }}>
+      <style>{`
+        @keyframes icBlinkDot {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.25; transform: scale(0.8); }
+        }
+      `}</style>
       {/* Top Partner Header */}
       <header
         style={{
@@ -1015,10 +1057,255 @@ export function MerchantDashboard({
               </button>
             </div>
 
-            {stores.map((store) => {
+            {(() => {
+              const selectedStore = expandedStoreId ? stores.find((s) => s.id === expandedStoreId) : undefined;
+              if (!selectedStore) {
+                return (
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+                      gap: 14
+                    }}
+                  >
+                    {stores.map((store) => {
+                      const stage = getStoreKitchenStage(store);
+                      const visual = getStoreVisual(store);
+                      return (
+                        <div
+                          key={store.id}
+                          onClick={() => setExpandedStoreId(store.id)}
+                          style={{
+                            background: "#fff",
+                            borderRadius: 16,
+                            padding: 14,
+                            border: `1.5px solid ${stage ? stage.color + "55" : dlsTheme.colors.borderTertiary}`,
+                            cursor: "pointer",
+                            display: "flex",
+                            gap: 14,
+                            alignItems: "stretch",
+                            boxShadow: "0 4px 14px rgba(2,6,12,0.05)"
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: 110,
+                              height: 116,
+                              borderRadius: 14,
+                              background: visual.gradient,
+                              position: "relative",
+                              flexShrink: 0,
+                              overflow: "hidden",
+                              boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
+                            }}
+                          >
+                            <img
+                              src={visual.photoUrl}
+                              alt={store.name}
+                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).style.display = "none";
+                              }}
+                            />
+                            {store.offerBadgeText && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  bottom: 0,
+                                  left: 0,
+                                  right: 0,
+                                  padding: "16px 6px 6px",
+                                  background: "linear-gradient(to top, rgba(2,6,12,0.9), transparent)",
+                                  color: "#fff",
+                                  fontWeight: 800,
+                                  fontSize: 10.5,
+                                  lineHeight: 1.15
+                                }}
+                              >
+                                {store.offerBadgeText}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                            <div>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6 }}>
+                                <div
+                                  style={{
+                                    fontWeight: 800,
+                                    fontSize: 15.5,
+                                    color: dlsTheme.colors.textHighest,
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis"
+                                  }}
+                                >
+                                  {store.name}
+                                </div>
+                                {stage ? (
+                                  <span
+                                    style={{
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: 5,
+                                      background: stage.bg,
+                                      color: stage.color,
+                                      padding: "3px 8px",
+                                      borderRadius: 999,
+                                      fontSize: 10.5,
+                                      fontWeight: 800,
+                                      flexShrink: 0
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        width: 7,
+                                        height: 7,
+                                        borderRadius: "50%",
+                                        background: stage.color,
+                                        animation: "icBlinkDot 1s ease-in-out infinite"
+                                      }}
+                                    />
+                                    {stage.shortLabel}
+                                  </span>
+                                ) : (
+                                  <span
+                                    style={{
+                                      fontSize: 10.5,
+                                      fontWeight: 800,
+                                      padding: "2px 8px",
+                                      borderRadius: 999,
+                                      background: store.isOpen ? dlsTheme.colors.positiveSub : dlsTheme.colors.negativeSub,
+                                      color: store.isOpen ? dlsTheme.colors.positive : dlsTheme.colors.negativeError,
+                                      flexShrink: 0
+                                    }}
+                                  >
+                                    {store.isOpen ? "Online" : "Offline"}
+                                  </span>
+                                )}
+                              </div>
+                              <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 4, fontSize: 12, fontWeight: 700 }}>
+                                <span
+                                  style={{
+                                    width: 16,
+                                    height: 16,
+                                    borderRadius: "50%",
+                                    background: dlsTheme.colors.positive,
+                                    color: "#fff",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center"
+                                  }}
+                                >
+                                  <Star size={9} fill="#fff" stroke="#fff" />
+                                </span>
+                                <span>
+                                  4.6 • {Math.round((store.baselinePrepSec ?? 900) / 60)} mins prep
+                                </span>
+                              </div>
+                              <div style={{ fontSize: 12, color: dlsTheme.colors.textMed, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                {(store.cuisines ?? ["Indian"]).join(", ")}
+                              </div>
+                              <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                                {store.area}{store.city ? `, ${store.city}` : ""}
+                              </div>
+                            </div>
+
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
+                              <span style={{ color: dlsTheme.colors.textMed, fontWeight: 700, fontSize: 11.5 }}>
+                                {store.items.length} {store.items.length === 1 ? "dish" : "dishes"}
+                                {stage ? ` · ${stage.count} active` : ""}
+                              </span>
+                              <span style={{ color: dlsTheme.colors.primary, fontWeight: 800, fontSize: 11.5 }}>
+                                Open Menu →
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              }
+
+              const store = selectedStore;
               const storeBusy = busyKey === store.id;
+              const stage = getStoreKitchenStage(store);
               return (
-                <div key={store.id} style={{ background: "#fff", borderRadius: 16, padding: 18 }}>
+                <div key={store.id} style={{ background: "#fff", borderRadius: 16, overflow: "hidden", border: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
+                  {/* Top Live Kitchen Status Bar (Red / Yellow / Green) */}
+                  <div
+                    style={{
+                      background: stage ? stage.barBg : dlsTheme.colors.bgSecondary,
+                      color: stage ? (stage.shortLabel === "Preparing" ? "#422006" : "#fff") : dlsTheme.colors.textMed,
+                      padding: "10px 18px",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      fontWeight: 800,
+                      fontSize: 13
+                    }}
+                  >
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      {stage && (
+                        <span
+                          style={{
+                            width: 9,
+                            height: 9,
+                            borderRadius: "50%",
+                            background: stage.shortLabel === "Preparing" ? "#713f12" : "#fff",
+                            animation: "icBlinkDot 1s ease-in-out infinite"
+                          }}
+                        />
+                      )}
+                      <span>
+                        {stage ? `${stage.label} (${stage.count} active order${stage.count > 1 ? "s" : ""})` : "No Active Kitchen Orders"}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      {stage && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStoreFilter(store.name);
+                            setTab("INBOX");
+                          }}
+                          style={{
+                            border: "none",
+                            background: "rgba(255,255,255,0.22)",
+                            color: stage.shortLabel === "Preparing" ? "#422006" : "#fff",
+                            borderRadius: 8,
+                            padding: "4px 10px",
+                            fontSize: 11.5,
+                            fontWeight: 800,
+                            cursor: "pointer"
+                          }}
+                        >
+                          Manage Orders →
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setExpandedStoreId(null)}
+                        style={{
+                          border: "none",
+                          background: "rgba(0,0,0,0.16)",
+                          color: stage ? (stage.shortLabel === "Preparing" ? "#422006" : "#fff") : dlsTheme.colors.textHigh,
+                          borderRadius: 8,
+                          padding: "4px 10px",
+                          fontSize: 11.5,
+                          fontWeight: 800,
+                          cursor: "pointer"
+                        }}
+                      >
+                        ← All Restaurants
+                      </button>
+                    </div>
+                  </div>
+
+                  <div style={{ padding: 18 }}>
                   <div
                     style={{
                       display: "flex",
@@ -1029,43 +1316,57 @@ export function MerchantDashboard({
                       gap: 10
                     }}
                   >
-                    <div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <span style={{ fontWeight: 800, fontSize: 17 }}>{store.name}</span>
-                        {store.isVegOnly && (
-                          <span
-                            style={{
-                              fontSize: 11,
-                              fontWeight: 800,
-                              padding: "2px 8px",
-                              borderRadius: 999,
-                              background: dlsTheme.colors.positiveSub,
-                              color: dlsTheme.colors.positive
-                            }}
-                          >
-                            PURE VEG
-                          </span>
-                        )}
-                        {store.offerBadgeText && (
-                          <span
-                            style={{
-                              fontSize: 11,
-                              fontWeight: 800,
-                              padding: "2px 8px",
-                              borderRadius: 999,
-                              background: dlsTheme.colors.primarySub,
-                              color: dlsTheme.colors.primary
-                            }}
-                          >
-                            {store.offerBadgeText}
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 2 }}>
-                        {store.area}
-                        {store.city ? `, ${store.city}` : ""} ·{" "}
-                        {store.cuisines?.length ? `${store.cuisines.join(", ")} · ` : ""}
-                        Busy prep boost: +{Math.round(store.busyPrepBoostSec / 60)}m · {store.items.length} dishes
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <img
+                        src={getStoreVisual(store).photoUrl}
+                        alt={store.name}
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 9,
+                          objectFit: "cover",
+                          flexShrink: 0,
+                          border: `1px solid ${dlsTheme.colors.borderTertiary}`
+                        }}
+                      />
+                      <div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                          <span style={{ fontWeight: 800, fontSize: 17 }}>{store.name}</span>
+                          {store.isVegOnly && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 800,
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                background: dlsTheme.colors.positiveSub,
+                                color: dlsTheme.colors.positive
+                              }}
+                            >
+                              PURE VEG
+                            </span>
+                          )}
+                          {store.offerBadgeText && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 800,
+                                padding: "2px 8px",
+                                borderRadius: 999,
+                                background: dlsTheme.colors.primarySub,
+                                color: dlsTheme.colors.primary
+                              }}
+                            >
+                              {store.offerBadgeText}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 13, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                          {store.area}
+                          {store.city ? `, ${store.city}` : ""} ·{" "}
+                          {store.cuisines?.length ? `${store.cuisines.join(", ")} · ` : ""}
+                          Busy prep boost: +{Math.round(store.busyPrepBoostSec / 60)}m · {store.items.length} dishes
+                        </div>
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -1254,15 +1555,14 @@ export function MerchantDashboard({
                                 justifyContent: "center"
                               }}
                             >
-                              {item.imageUrl ? (
-                                <img
-                                  src={item.imageUrl}
-                                  alt={item.name}
-                                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                                />
-                              ) : (
-                                <UtensilsCrossed size={18} color={dlsTheme.colors.textLow} />
-                              )}
+                              {<img
+                                src={getDishPhoto(item)}
+                                alt={item.name}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                              />}
                             </div>
                             <div style={{ minWidth: 0 }}>
                               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -1409,9 +1709,10 @@ export function MerchantDashboard({
                       );
                     })
                   )}
+                  </div>
                 </div>
               );
-            })}
+            })()}
           </div>
         )}
 

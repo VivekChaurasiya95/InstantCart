@@ -1209,26 +1209,6 @@ export function buildApp(options?: {
       const assignmentId = asId<AssignmentId>(req.params.assignmentId);
       const merchantOrderId = asMerchantOrderId(req.params.merchantOrderId);
 
-      // Ensure kitchen milestone reaches READY_FOR_PICKUP if rider confirms pickup first
-      const myAssign = dispatch
-        .getRiderAssignments(asId<RiderId>(user.id))
-        .find((x) => x.assignment.id === assignmentId);
-      if (myAssign) {
-        const order = orderCore.getOrder(myAssign.assignment.parentOrderId);
-        const mo = order.merchantOrders.find((m) => m.id === merchantOrderId);
-        if (mo && mo.status === "AWAITING_ACCEPTANCE") {
-          await orderCore.merchantAccept(order.id, mo.id);
-        }
-        const refreshed = orderCore.getOrder(order.id).merchantOrders.find((m) => m.id === merchantOrderId);
-        if (refreshed && (refreshed.status === "READY_TO_PREP" || refreshed.status === "SCHEDULED_HOLD")) {
-          await orderCore.merchantUpdateStatus(order.id, mo!.id, "PREPARING");
-        }
-        const refreshed2 = orderCore.getOrder(order.id).merchantOrders.find((m) => m.id === merchantOrderId);
-        if (refreshed2 && (refreshed2.status === "PREPARING" || refreshed2.status === "PACKING")) {
-          await orderCore.merchantUpdateStatus(order.id, mo!.id, "READY_FOR_PICKUP");
-        }
-      }
-
       return {
         plan: await dispatch.confirmPickup(assignmentId, merchantOrderId)
       };

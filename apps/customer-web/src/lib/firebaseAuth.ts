@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { FirebaseApp, getApps, initializeApp } from "firebase/app";
 import {
   Auth,
@@ -39,11 +40,14 @@ const firebaseConfig = {
 };
 
 export function isFirebaseConfigured(): boolean {
+  if (Capacitor.isNativePlatform()) {
+    return false;
+  }
   return Boolean(
     firebaseConfig.apiKey &&
-      firebaseConfig.authDomain &&
-      firebaseConfig.projectId &&
-      firebaseConfig.appId
+    firebaseConfig.authDomain &&
+    firebaseConfig.projectId &&
+    firebaseConfig.appId
   );
 }
 

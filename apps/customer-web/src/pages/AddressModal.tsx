@@ -365,13 +365,15 @@ export function AddressModal({
         className="anim-sheet"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 412,
+          width: "100%",
+          maxWidth: 430,
           maxHeight: "90vh",
           overflowY: "auto",
           background: "#fff",
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
-          padding: 20
+          padding: 20,
+          paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))"
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>

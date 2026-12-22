@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { ArrowRight, ChevronLeft, RefreshCw, ShieldCheck, Smartphone, User as UserIcon } from "lucide-react";
 import type { ConfirmationResult } from "firebase/auth";
 import { dlsTheme } from "@instantcart/dls-tokens";
+import { getApiBaseUrl } from "../main";
 import {
   completeGoogleRedirectFirebase,
   isFirebaseConfigured,
@@ -37,6 +39,9 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
   const firebaseEnabled = isFirebaseConfigured();
 
   const boxRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const isNative = Capacitor.isNativePlatform();
+  const [serverUrl, setServerUrl] = useState(() => getApiBaseUrl());
+  const [serverSaved, setServerSaved] = useState("");
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -185,12 +190,14 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
   return (
     <div
       style={{
-        width: 412,
+        width: "100%",
+        maxWidth: 430,
         minHeight: "100vh",
         background: "#FFFFFF",
         display: "flex",
         flexDirection: "column",
-        boxShadow: "0 12px 48px rgba(0,0,0,0.45)"
+        boxShadow: "0 12px 48px rgba(0,0,0,0.45)",
+        overflowX: "hidden"
       }}
     >
       {/* Swiggy-style Header */}
@@ -497,6 +504,98 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
               {loading ? "Verifying..." : isNewUser ? "Create Account & Continue" : "Verify & Login"}
             </button>
           </form>
+        )}
+
+        {isNative && (
+          <div
+            style={{
+              marginTop: 24,
+              padding: 12,
+              borderRadius: 12,
+              background: dlsTheme.colors.bgSecondary,
+              border: `1px solid ${dlsTheme.colors.borderTertiary}`
+            }}
+          >
+            <div style={{ fontSize: 11, fontWeight: 800, color: dlsTheme.colors.textMed, marginBottom: 6 }}>
+              API SERVER URL (MOBILE)
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              <input
+                value={serverUrl}
+                onChange={(e) => setServerUrl(e.target.value)}
+                placeholder="http://192.168.1.x:3000"
+                style={{
+                  flex: 1,
+                  padding: "7px 10px",
+                  borderRadius: 8,
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  fontSize: 12
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const clean = serverUrl.trim().replace(/\/+$/, "");
+                  localStorage.setItem("ic_api_base_url", clean);
+                  setServerUrl(clean);
+                  setServerSaved("Saved!");
+                  setTimeout(() => setServerSaved(""), 2000);
+                }}
+                style={{
+                  padding: "7px 12px",
+                  borderRadius: 8,
+                  border: "none",
+                  background: dlsTheme.colors.primary,
+                  color: "#fff",
+                  fontSize: 12,
+                  fontWeight: 700
+                }}
+              >
+                Save
+              </button>
+            </div>
+            <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("ic_api_base_url", "http://10.0.2.2:3000");
+                  setServerUrl("http://10.0.2.2:3000");
+                  setServerSaved("Set for Emulator");
+                }}
+                style={{
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  background: "#fff",
+                  borderRadius: 6,
+                  padding: "4px 8px",
+                  fontSize: 11
+                }}
+              >
+                Emulator (10.0.2.2)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.setItem("ic_api_base_url", "http://127.0.0.1:3000");
+                  setServerUrl("http://127.0.0.1:3000");
+                  setServerSaved("Set for USB adb reverse");
+                }}
+                style={{
+                  border: `1px solid ${dlsTheme.colors.borderSecondary}`,
+                  background: "#fff",
+                  borderRadius: 6,
+                  padding: "4px 8px",
+                  fontSize: 11
+                }}
+              >
+                USB adb (127.0.0.1)
+              </button>
+              {serverSaved && (
+                <span style={{ fontSize: 11, fontWeight: 700, color: dlsTheme.colors.positive, alignSelf: "center" }}>
+                  {serverSaved}
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

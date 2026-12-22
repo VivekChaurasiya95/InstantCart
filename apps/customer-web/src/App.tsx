@@ -262,8 +262,13 @@ function DietaryIcon({ tag }: { tag: "VEG" | "NON_VEG" | "EGG" }) {
 export function App() {
   const [token, setToken] = useState<string>(() => localStorage.getItem("ic_token") ?? "");
   const [user, setUser] = useState<AuthUser | null>(() => {
-    const raw = localStorage.getItem("ic_user");
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
+    try {
+      const raw = localStorage.getItem("ic_user");
+      return raw ? (JSON.parse(raw) as AuthUser) : null;
+    } catch {
+      localStorage.removeItem("ic_user");
+      return null;
+    }
   });
 
   const [screen, setScreen] = useState<Screen>("HOME");
@@ -711,12 +716,14 @@ export function App() {
   return (
     <div
       style={{
-        width: 412,
+        width: "100%",
+        maxWidth: 430,
         minHeight: "100vh",
         background: "#FFFFFF",
         display: "flex",
         flexDirection: "column",
         position: "relative",
+        overflowX: "hidden",
         boxShadow: "0 12px 48px rgba(0,0,0,0.45)"
       }}
     >
@@ -2050,11 +2057,13 @@ export function App() {
             className="anim-sheet"
             onClick={(e) => e.stopPropagation()}
             style={{
-              width: 412,
+              width: "100%",
+              maxWidth: 430,
               background: "#fff",
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
-              padding: 20
+              padding: 20,
+              paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))"
             }}
           >
             <div style={{ fontWeight: 800, fontSize: 17 }}>{customizingItem.name}</div>
@@ -2135,9 +2144,11 @@ export function App() {
           onClick={() => setScreen("CART")}
           style={{
             position: "fixed",
-            bottom: 64,
-            width: 384,
-            marginLeft: 14,
+            bottom: "calc(64px + env(safe-area-inset-bottom, 0px))",
+            left: "50%",
+            transform: "translateX(-50%)",
+            width: "calc(100% - 28px)",
+            maxWidth: 402,
             background: dlsTheme.colors.positive,
             color: "#fff",
             padding: "12px 16px",

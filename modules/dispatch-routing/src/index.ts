@@ -474,8 +474,15 @@ export class DispatchRoutingService {
     const plan = this.plansByOrder.get(a.parentOrderId);
     if (!plan) throw new DomainError("PLAN_NOT_FOUND", "DeliveryPlan not found", 404);
 
-    await this.orderCore.merchantUpdateStatus(a.parentOrderId, merchantOrderId, "PICKED_UP");
     const stop = plan.stops.find((s) => s.stopType === "PICKUP" && s.merchantOrderId === merchantOrderId);
+    const order = this.orderCore.getOrder(a.parentOrderId);
+    const mo = order.merchantOrders.find((m) => m.id === merchantOrderId);
+    if (mo && (mo.status === "PICKED_UP" || mo.status === "COMPLETED")) {
+      if (stop) stop.status = "COMPLETED";
+      return plan;
+    }
+
+    await this.orderCore.merchantUpdateStatus(a.parentOrderId, merchantOrderId, "PICKED_UP");
     if (stop) stop.status = "COMPLETED";
     return plan;
   }
@@ -485,9 +492,13 @@ export class DispatchRoutingService {
     const plan = this.plansByOrder.get(a.parentOrderId);
     if (!plan) throw new DomainError("PLAN_NOT_FOUND", "DeliveryPlan not found", 404);
 
+    if (a.status === "COMPLETED") {
+      return { plan, assignment: a };
+    }
+
     const order = this.orderCore.getOrder(a.parentOrderId);
     for (const mo of order.merchantOrders) {
-      if (mo.status === "REJECTED" || mo.status === "CANCELLED") continue;
+      if (mo.status === "REJECTED" || mo.status === "CANCELLED" || mo.status === "COMPLETED") continue;
       await this.orderCore.merchantUpdateStatus(a.parentOrderId, mo.id, "COMPLETED");
     }
 

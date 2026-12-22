@@ -10,13 +10,14 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
+  Star,
   Store,
   Trash2,
   Users,
-  UtensilsCrossed,
   X
 } from "lucide-react";
 import { dlsTheme } from "@instantcart/dls-tokens";
+import { getDishPhoto, getStoreVisual } from "./foodVisuals";
 import { AdminOverviewResponse, merchantApi } from "./api";
 
 interface AdminPanelModalProps {
@@ -41,6 +42,7 @@ export function AdminPanelModal({
   const [unlocking, setUnlocking] = useState(false);
 
   const [tab, setTab] = useState<AdminTab>("ORDERS");
+  const [selectedStoreId, setSelectedStoreId] = useState<string | null>(null);
   const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [actionMsg, setActionMsg] = useState<{ text: string; isError?: boolean } | null>(null);
@@ -903,17 +905,309 @@ export function AdminPanelModal({
                     )}
                   </div>
 
-                  {overview.merchants.map((m) => (
-                    <div key={m.id} style={{ background: "#fff", borderRadius: 14, padding: 16 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-                        <div>
-                          <div style={{ fontWeight: 800, fontSize: 16 }}>
-                            {m.name} {m.isVegOnly ? "(Pure Veg)" : ""}
-                          </div>
-                          <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed }}>
-                            {m.area}, {m.city} · Owner: <strong>{m.ownerName}</strong> · {m.itemCount} dishes
-                          </div>
+                  <style>{`
+                    @keyframes icAdminBlinkDot {
+                      0%, 100% { opacity: 1; transform: scale(1); }
+                      50% { opacity: 0.25; transform: scale(0.8); }
+                    }
+                  `}</style>
+                  {(() => {
+                    const getMerchantStage = (merchantId: string, merchantName: string) => {
+                      const activeMos = overview.orders.flatMap((o) =>
+                        o.merchantOrders.filter(
+                          (mo) =>
+                            (mo.merchantId === merchantId || mo.merchantName === merchantName) &&
+                            !["COMPLETED", "PICKED_UP", "REJECTED", "CANCELLED", "UNABLE_TO_FULFILL"].includes(mo.status)
+                        )
+                      );
+                      if (activeMos.length === 0) return null;
+                      if (activeMos.some((mo) => mo.status === "READY_FOR_PICKUP")) {
+                        return {
+                          color: "#16a34a",
+                          bg: "#dcfce7",
+                          barBg: "linear-gradient(90deg, #16a34a 0%, #22c55e 100%)",
+                          label: "Ready for Dispatch / Handover",
+                          shortLabel: "Ready for Dispatch",
+                          count: activeMos.length
+                        };
+                      }
+                      if (activeMos.some((mo) => mo.status === "PREPARING" || mo.status === "PACKING")) {
+                        return {
+                          color: "#a16207",
+                          bg: "#fef9c3",
+                          barBg: "linear-gradient(90deg, #eab308 0%, #facc15 100%)",
+                          label: "Preparing Food",
+                          shortLabel: "Preparing",
+                          count: activeMos.length
+                        };
+                      }
+                      return {
+                        color: "#dc2626",
+                        bg: "#fee2e2",
+                        barBg: "linear-gradient(90deg, #dc2626 0%, #ef4444 100%)",
+                        label: "About to Start Prep",
+                        shortLabel: "About to Prep",
+                        count: activeMos.length
+                      };
+                    };
+
+                    const activeStore = selectedStoreId
+                      ? overview.merchants.find((x) => x.id === selectedStoreId)
+                      : undefined;
+
+                    if (!activeStore) {
+                      return (
+                        <div
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+                            gap: 14
+                          }}
+                        >
+                          {overview.merchants.map((m) => {
+                            const stage = getMerchantStage(m.id, m.name);
+                            const vis = getStoreVisual(m);
+                            const photo = vis.photoUrl;
+                            return (
+                              <div
+                                key={m.id}
+                                onClick={() => setSelectedStoreId(m.id)}
+                                style={{
+                                  background: "#fff",
+                                  borderRadius: 16,
+                                  padding: 14,
+                                  border: `1.5px solid ${stage ? stage.color + "55" : dlsTheme.colors.borderTertiary}`,
+                                  display: "flex",
+                                  gap: 14,
+                                  alignItems: "stretch",
+                                  cursor: "pointer",
+                                  boxShadow: "0 4px 14px rgba(2,6,12,0.05)"
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    width: 112,
+                                    height: 118,
+                                    borderRadius: 14,
+                                    background: vis.gradient,
+                                    position: "relative",
+                                    flexShrink: 0,
+                                    overflow: "hidden",
+                                    boxShadow: "0 4px 12px rgba(0,0,0,0.12)"
+                                  }}
+                                >
+                                  {photo && (
+                                    <img
+                                      src={photo}
+                                      alt={m.name}
+                                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                                      onError={(e) => {
+                                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                                      }}
+                                    />
+                                  )}
+                                  {m.offerBadgeText && (
+                                    <div
+                                      style={{
+                                        position: "absolute",
+                                        bottom: 0,
+                                        left: 0,
+                                        right: 0,
+                                        padding: "16px 6px 6px",
+                                        background: "linear-gradient(to top, rgba(2,6,12,0.9), transparent)",
+                                        color: "#fff",
+                                        fontWeight: 800,
+                                        fontSize: 10.5,
+                                        lineHeight: 1.15
+                                      }}
+                                    >
+                                      {m.offerBadgeText}
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                                  <div>
+                                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6 }}>
+                                      <div
+                                        style={{
+                                          fontWeight: 800,
+                                          fontSize: 15.5,
+                                          color: dlsTheme.colors.textHighest,
+                                          whiteSpace: "nowrap",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis"
+                                        }}
+                                      >
+                                        {m.name}
+                                      </div>
+                                      {stage ? (
+                                        <span
+                                          style={{
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            gap: 5,
+                                            background: stage.bg,
+                                            color: stage.color,
+                                            padding: "3px 8px",
+                                            borderRadius: 999,
+                                            fontSize: 10.5,
+                                            fontWeight: 800,
+                                            flexShrink: 0
+                                          }}
+                                        >
+                                          <span
+                                            style={{
+                                              width: 7,
+                                              height: 7,
+                                              borderRadius: "50%",
+                                              background: stage.color,
+                                              animation: "icAdminBlinkDot 1s ease-in-out infinite"
+                                            }}
+                                          />
+                                          {stage.shortLabel}
+                                        </span>
+                                      ) : (
+                                        <span
+                                          style={{
+                                            padding: "2px 8px",
+                                            borderRadius: 999,
+                                            fontSize: 10.5,
+                                            fontWeight: 800,
+                                            background: m.isOpen ? dlsTheme.colors.positiveSub : dlsTheme.colors.negativeSub,
+                                            color: m.isOpen ? dlsTheme.colors.positive : dlsTheme.colors.negativeError,
+                                            flexShrink: 0
+                                          }}
+                                        >
+                                          {m.isOpen ? "Online" : "Offline"}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 4, fontSize: 12, fontWeight: 700 }}>
+                                      <span
+                                        style={{
+                                          width: 16,
+                                          height: 16,
+                                          borderRadius: "50%",
+                                          background: dlsTheme.colors.positive,
+                                          color: "#fff",
+                                          display: "inline-flex",
+                                          alignItems: "center",
+                                          justifyContent: "center"
+                                        }}
+                                      >
+                                        <Star size={9} fill="#fff" stroke="#fff" />
+                                      </span>
+                                      <span>
+                                        4.6 • {Math.round((m.baselinePrepSec ?? 900) / 60)} mins prep
+                                      </span>
+                                    </div>
+
+                                    <div style={{ fontSize: 12, color: dlsTheme.colors.textMed, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                      {(m.cuisines ?? ["Indian"]).join(", ")}
+                                    </div>
+                                    <div style={{ fontSize: 11.5, color: dlsTheme.colors.textMed, marginTop: 2 }}>
+                                      {m.area}, {m.city} · Owner: {m.ownerName}
+                                    </div>
+                                  </div>
+
+                                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
+                                    <span style={{ fontSize: 11.5, fontWeight: 700, color: dlsTheme.colors.textMed }}>
+                                      {m.itemCount} {m.itemCount === 1 ? "dish" : "dishes"}
+                                      {stage ? ` · ${stage.count} active` : ""}
+                                    </span>
+                                    <span style={{ fontSize: 11.5, fontWeight: 800, color: dlsTheme.colors.primary }}>
+                                      Open Menu →
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
+                      );
+                    }
+
+                    const m = activeStore;
+                    const stage = getMerchantStage(m.id, m.name);
+                    return (
+                      <div key={m.id} style={{ background: "#fff", borderRadius: 14, overflow: "hidden", border: `1px solid ${dlsTheme.colors.borderTertiary}` }}>
+                        {/* Top Kitchen Status Bar (Red / Yellow / Green) */}
+                        <div
+                          style={{
+                            background: stage ? stage.barBg : dlsTheme.colors.bgSecondary,
+                            color: stage ? (stage.shortLabel === "Preparing" ? "#422006" : "#fff") : dlsTheme.colors.textMed,
+                            padding: "10px 16px",
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: 8,
+                            fontWeight: 800,
+                            fontSize: 13
+                          }}
+                        >
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                            {stage && (
+                              <span
+                                style={{
+                                  width: 9,
+                                  height: 9,
+                                  borderRadius: "50%",
+                                  background: stage.shortLabel === "Preparing" ? "#713f12" : "#fff",
+                                  animation: "icAdminBlinkDot 1s ease-in-out infinite"
+                                }}
+                              />
+                            )}
+                            <span>
+                              {stage
+                                ? `${stage.label} (${stage.count} active order${stage.count > 1 ? "s" : ""})`
+                                : "No Active Kitchen Orders"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStoreId(null)}
+                            style={{
+                              border: "none",
+                              background: "rgba(0,0,0,0.16)",
+                              color: stage ? (stage.shortLabel === "Preparing" ? "#422006" : "#fff") : dlsTheme.colors.textHigh,
+                              borderRadius: 8,
+                              padding: "5px 10px",
+                              fontSize: 11.5,
+                              fontWeight: 800,
+                              cursor: "pointer"
+                            }}
+                          >
+                            ← All Restaurants
+                          </button>
+                        </div>
+
+                        <div style={{ padding: 16 }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                              <img
+                                src={getStoreVisual(m).photoUrl}
+                                alt={m.name}
+                                style={{
+                                  width: 36,
+                                  height: 36,
+                                  borderRadius: 9,
+                                  objectFit: "cover",
+                                  flexShrink: 0,
+                                  border: `1px solid ${dlsTheme.colors.borderTertiary}`
+                                }}
+                              />
+                              <div>
+                                <div style={{ fontWeight: 800, fontSize: 16 }}>
+                                  {m.name} {m.isVegOnly ? "(Pure Veg)" : ""}
+                                </div>
+                                <div style={{ fontSize: 12.5, color: dlsTheme.colors.textMed }}>
+                                  {m.area}, {m.city} · Owner: <strong>{m.ownerName}</strong> · {m.itemCount} dishes
+                                </div>
+                              </div>
+                            </div>
                         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           <button
                             type="button"
@@ -1136,11 +1430,14 @@ export function AdminPanelModal({
                             >
                               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                                 <div style={{ width: 38, height: 38, borderRadius: 8, background: dlsTheme.colors.bgSecondary, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                  {item.imageUrl ? (
-                                    <img src={item.imageUrl} alt={item.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                  ) : (
-                                    <UtensilsCrossed size={14} color={dlsTheme.colors.textLow} />
-                                  )}
+                                  <img
+                                    src={getDishPhoto(item)}
+                                    alt={item.name}
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = "none";
+                                    }}
+                                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                                  />
                                 </div>
                                 <div>
                                   <div style={{ fontWeight: 700, fontSize: 13 }}>
@@ -1210,8 +1507,10 @@ export function AdminPanelModal({
                           ))}
                         </div>
                       )}
-                    </div>
-                  ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
 
