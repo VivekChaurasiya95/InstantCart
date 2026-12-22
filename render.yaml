@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @instantcart/api... build
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @instantcart/api... build
     startCommand: pnpm --filter @instantcart/api start
     healthCheckPath: /health
     envVars:
