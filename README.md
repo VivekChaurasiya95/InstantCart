@@ -294,6 +294,26 @@ pnpm build
 
 ---
 
+## 📊 Campus User Research & Validation Dataset
+
+InstantCart's multi-restaurant cart design is backed by a primary campus user survey included directly in the repository root:
+
+- 📁 **[`InstantCart_Campus_Research_Pack_Updated.xlsx`](InstantCart_Campus_Research_Pack_Updated.xlsx)** — Survey dataset (`n = 150` student respondents) across 4 structured sheets:
+  - `Multi_Restaurant_Cart_Data`: 150 respondent records across 20 variables
+  - `Survey_Questionnaire`: Full 18-question survey instrument (`Q1`–`Q18`)
+  - `Codebook`: Field definitions and response coding for all 20 columns
+  - `Cart_Summary`: Aggregated breakdown of multi-restaurant ordering demand and feature priorities
+
+| Validation Metric (`Cart_Summary`, `n = 150`) | Result |
+|---|---|
+| Want food from multiple restaurants (`Often` + `Sometimes`) | **74.6%** (`45.3%` + `29.3%`) |
+| Prefer a single unified checkout (`Strongly prefer` + `Prefer`) | **80.0%** (`46.7%` + `33.3%`) |
+| Prefer **2–3 restaurants** per cart (`2` + `3` restaurants) | **78.7%** (`46.0%` + `32.7%`) |
+| Rate multi-restaurant cart as useful (`Useful` + `Very useful`) | **67.3%** (`34.0%` + `33.3%`) |
+| Likely to try InstantCart (`Definitely` + `Probably`) | **71.3%** (`43.3%` + `28.0%`) |
+
+---
+
 ## 📚 Documentation
 
 Detailed product, architecture, domain, and API specifications are available in [`docs/`](docs/README.txt).
