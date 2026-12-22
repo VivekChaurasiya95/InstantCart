@@ -5,7 +5,7 @@ services:
     plan: free
     region: singapore
     buildCommand: pnpm install --frozen-lockfile && pnpm --filter @instantcart/api... build
-    startCommand: pnpm --filter @instantcart/api start
+    startCommand: pnpm --filter @instantcart/api exec tsx src/server.ts
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
